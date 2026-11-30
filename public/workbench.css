@@ -804,3 +804,20 @@ html body .destination-list button+button{position:relative}
 html body .destination-list button+button::before{content:'';position:absolute;left:12px;right:12px;top:-1px;height:1px;background:var(--ax-line)}
 html body .destination-list button:hover{background:var(--ax-raised)!important}
 html body .destination-list button:hover::before,html body .destination-list button:hover+button::before{opacity:0}
+
+/* moving between views (morphGraph in knowledge.js) */
+html body .knowledge-svg :is(.network-edges,.plane-underlay,.orbit-guides,.cluster-guides,.flow-guides,.layout-guides){transition:opacity .38s ease}
+html body .knowledge-svg.is-morphing :is(.network-edges,.plane-underlay,.orbit-guides,.cluster-guides,.flow-guides,.layout-guides){opacity:0!important;transition:none}
+
+/* Files <-> Graph (viewTransition in source-workspace.js) */
+::view-transition-old(root){animation:gp-view-out .2s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:gp-view-in .34s cubic-bezier(.22,1,.36,1) both}
+@keyframes gp-view-out{to{opacity:0;transform:scale(.992)}}
+@keyframes gp-view-in{from{opacity:0;transform:translateY(8px)}}
+/* area names are buttons: they frame their area */
+html body .network-stage[data-layout=map] .plane-territory-name{cursor:pointer;pointer-events:auto;transition:fill .18s ease}
+html body .network-stage[data-layout=map] .plane-territory-name:hover,
+html body .network-stage[data-layout=map] .plane-territory-name:focus-visible{fill:var(--ax-accent);outline:none;text-decoration:underline;text-underline-offset:3px}
+html body .network-stage[data-layout=map] .plane-territory:has(.plane-territory-name:hover) path{
+  fill:color-mix(in srgb,var(--tone) 11%,transparent);stroke:color-mix(in srgb,var(--tone) 55%,transparent)}
+html body .network-stage[data-layout=map] .plane-territory-name:focus{outline:none!important;box-shadow:none!important}

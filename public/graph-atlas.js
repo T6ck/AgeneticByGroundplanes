@@ -365,7 +365,7 @@ function planeArrangement(nodes,links,regions){
       const [x,y]=positions.get(id),w=planeLabelHalf(names.get(id)||'');
       corners.push([x-16,y-16],[x-16,y+16],[x+w*2-14,y-14],[x+w*2-14,y+14]);
     }
-    return {name:g.name.replace(/\.md$/i,''),count:g.ids.length,index:i,hull:planeHull(corners)};
+    return {name:g.name.replace(/\.md$/i,''),count:g.ids.length,index:i,ids:g.ids,hull:planeHull(corners)};
   }).filter(Boolean);
   return {positions,territories,ground};
 }
@@ -397,13 +397,14 @@ function planeUnderlay(nodes){
   const t=(network.territories||[]).map(z=>{
     const top=z.hull.reduce((a,b)=>b[1]<a[1]?b:a),left=Math.min(...z.hull.map(q=>q[0]));
     const label=(z.name.length>30?z.name.slice(0,29)+'…':z.name).toUpperCase();
+    // The name is the way in: clicking it frames just this area.
     return '<g class="plane-territory tone-'+(z.index%5)+'"><path d="'+planeOutline(z.hull)+'"/>'+
-      '<text class="plane-territory-name" x="'+(left+22).toFixed(1)+'" y="'+(top[1]-10).toFixed(1)+'">'+esc(label)+
+      '<text class="plane-territory-name" data-territory="'+z.index+'" role="button" tabindex="0" aria-label="Zoom to '+esc(z.name)+', '+z.count+' records" x="'+(left+22).toFixed(1)+'" y="'+(top[1]-10).toFixed(1)+'">'+esc(label)+
       '<tspan class="plane-territory-count" dx="8">'+z.count+'</tspan></text></g>';
   }).join('');
   const g=network.ground,ground=g&&[...visible].some(id=>network.positions.get(id)?.[1]>g.y)?
-    '<g class="plane-ground"><line x1="'+g.x1+'" x2="'+g.x2+'" y1="'+g.y+'" y2="'+g.y+'"/><text x="'+(g.x1+6)+'" y="'+(g.y-10)+'">NOT LINKED YET<tspan dx="8">'+g.count+'</tspan></text></g>':'';
-  return '<g class="plane-underlay" aria-hidden="true">'+t+ground+'</g>';
+    '<g class="plane-ground" aria-hidden="true"><line x1="'+g.x1+'" x2="'+g.x2+'" y1="'+g.y+'" y2="'+g.y+'"/><text x="'+(g.x1+6)+'" y="'+(g.y-10)+'">NOT LINKED YET<tspan dx="8">'+g.count+'</tspan></text></g>':'';
+  return '<g class="plane-underlay">'+t+ground+'</g>';
 }
 function layoutGuides(nodes){
   const ids=new Set(nodes.map(n=>n.id));
@@ -652,3 +653,4 @@ function orderSpatialNodes(svg){
   }
   graph.first=layer.firstElementChild;
 }
+

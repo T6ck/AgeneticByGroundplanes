@@ -397,6 +397,52 @@ function scheduleGraphPaint() {
     moveGraphCamera();
   });
 }
+// ════════════════════════════════════════════════════════════════════
+// MOVING BETWEEN VIEWS
+// Switching Map to Flow, focusing a record, or showing everything again
+// used to cut from one drawing to the next, so nobody could tell which
+// record went where. Now each record travels from where it was on screen
+// to where the new view puts it. Links and area shading step out for the
+// move and fade back once everything has landed.
+// Measured in screen space and converted through the new camera, so a
+// view that also re-frames the map still starts from the right place.
+// Reduced motion: the old cut, unchanged.
+// ════════════════════════════════════════════════════════════════════
+function morphGraph(change){
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const centre=g=>{const r=(g.querySelector('.node-hit')||g).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+  const before=calm?null:new Map([...document.querySelectorAll('.knowledge-svg [data-knowledge-node]')].map(g=>[g.dataset.knowledgeNode,centre(g)]));
+  change();
+  if(!before?.size)return;
+  // after render's own frame work (the camera fit is queued there), before paint
+  requestAnimationFrame(()=>{
+    const svg=document.querySelector('.knowledge-svg');if(!svg)return;
+    const moving=[];
+    for(const g of svg.querySelectorAll('[data-knowledge-node]')){
+      const from=before.get(g.dataset.knowledgeNode);if(!from)continue;
+      const m=/translate\(\s*([-\d.e]+)[\s,]+([-\d.e]+)\s*\)/.exec(g.getAttribute('transform')||'');if(!m)continue;
+      const ctm=g.parentNode.getScreenCTM?.();if(!ctm||!ctm.a||!ctm.d)continue;
+      const to=centre(g),dx=(from[0]-to[0])/ctm.a,dy=(from[1]-to[1])/ctm.d;
+      if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.hypot(dx,dy)<.5)continue;
+      moving.push({g,x:+m[1],y:+m[2],dx,dy,delay:Math.min(110,moving.length*2.5)});
+    }
+    if(!moving.length)return;
+    svg.classList.add('is-morphing');
+    const start=performance.now(),length=560,ease=t=>1-Math.pow(1-t,3);
+    const step=now=>{
+      let done=true;
+      for(const p of moving){
+        const t=Math.max(0,Math.min(1,(now-start-p.delay)/length)),k=1-ease(t);
+        if(t<1)done=false;
+        p.g.setAttribute('transform','translate('+(p.x+p.dx*k).toFixed(2)+' '+(p.y+p.dy*k).toFixed(2)+')');
+      }
+      if(!done&&svg.isConnected){requestAnimationFrame(step);return}
+      svg.classList.remove('is-morphing');
+      if(svg.isConnected)placeNetworkLabels();
+    };
+    step(start);
+  });
+}
 function applyNetworkCamera() {
   const world=$('.network-world');if(!world)return;
   const c=network.camera;moveGraphCamera();
@@ -519,7 +565,7 @@ function persistNetwork() {
   activeSpace().graphSettings={labels:network.labels,nodeScale:network.nodeScale,edgeOpacity:network.edgeOpacity};
   save().catch(report);
 }
-function fitNetwork(onlyIds) {
+function fitNetwork(onlyIds,glide=false) {
   const stage=$('.network-stage');if(!stage)return;
   const visible=networkData().nodes,nodes=onlyIds instanceof Set?visible.filter(n=>onlyIds.has(n.id)):visible,bounds=stage.getBoundingClientRect();
   if(!nodes.length)return;
@@ -553,12 +599,38 @@ function fitNetwork(onlyIds) {
   const top=Math.min(bounds.height*.42,Math.max(120,(heading?.bottom??bounds.top)-bounds.top+22)),bottom=Math.min(80,bounds.height*.18);
   const availableWidth=Math.max(1,bounds.width-48),availableHeight=Math.max(1,bounds.height-top-bottom);
   const scale=Math.max(.04,Math.min(1.4,availableWidth/(maxX-minX),availableHeight/(maxY-minY)));
-  network.camera={
+  const target={
     x:bounds.width/2-(minX+maxX)*scale/2,
     y:top+availableHeight/2-(minY+maxY)*scale/2,
     scale
   };
+  if(glide){glideCamera(target);return}
+  network.camera=target;
   applyNetworkCamera();persistNetwork();
+}
+// Travel to a camera instead of jumping, so the eye can follow where the
+// map went. Zoom eases in log space, which reads as an even zoom rather
+// than one that rushes at the start.
+function glideCamera(target){
+  const from={...network.camera};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!from.scale){network.camera=target;applyNetworkCamera();persistNetwork();return}
+  const start=performance.now(),length=520,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const l0=Math.log(from.scale),l1=Math.log(target.scale);
+  const token=network.glide=Symbol('glide');
+  let last={...network.camera};
+  const frame=now=>{
+    // Anything else moving the camera (a wheel, a drag, another glide or
+    // a re-render) wins: the glide stops where it is and hands over.
+    const c=network.camera;
+    if(network.glide!==token||c.x!==last.x||c.y!==last.y||c.scale!==last.scale)return;
+    const t=Math.min(1,(now-start)/length),k=ease(t),scale=Math.exp(l0+(l1-l0)*k);
+    network.camera={x:from.x+(target.x-from.x)*k,y:from.y+(target.y-from.y)*k,scale};
+    last={...network.camera};
+    moveGraphCamera();
+    if(t<1&&document.querySelector('.network-world')){requestAnimationFrame(frame);return}
+    network.glide=null;network.camera=target;applyNetworkCamera();persistNetwork();
+  };
+  requestAnimationFrame(frame);
 }
 function zoomNetwork(factor,x,y,continuous=false) {
   const c=network.camera,scale=Math.max(.04,Math.min(3,c.scale*factor));
@@ -696,7 +768,7 @@ studioCommand=async function(action,id) {
       $('#knowledge-query')?.focus();
       return;
     }
-    if(action==='fit'){fitNetwork();return}
+    if(action==='fit'){fitNetwork(null,true);return}
     if(action==='switch-space'){network.focus=null;network.search='';network.positions.clear();network.signature='';network.needFit=true}
   }
   await canvasCommand(action,id);
@@ -723,7 +795,7 @@ function normalizeIcons() {
 }
 async function networkAction(action,key) {
   // Camera controls do not change the editor or require a valid note.
-  if(action==='fit'){fitNetwork();return}
+  if(action==='fit'){fitNetwork(null,true);return}
   if(action==='turn'&&spatialLayout(network.layout)){
     const axes={left:[0,-1,0],right:[0,1,0],up:[1,0,0],down:[-1,0,0],ccw:[0,0,-1],cw:[0,0,1]};
     if(key!=='reset'&&!Object.hasOwn(axes,key))return;
@@ -756,7 +828,7 @@ async function networkAction(action,key) {
     space.graphLayout=key;
     try{await save();}catch(error){space.graphLayout=previous;throw error;}
     if(space!==activeSpace())return;
-    render();document.querySelector('.map-view-switch .active')?.focus({preventScroll:true});return;
+    morphGraph(render);document.querySelector('.map-view-switch .active')?.focus({preventScroll:true});return;
   }
   if(action==='appearance'){appearanceOpen=!appearanceOpen;network.settings=false;studio.inspector=false;render();return}
   if(action==='example')return openExampleSpace();
@@ -768,8 +840,8 @@ async function networkAction(action,key) {
     drawInspector();return;
   }
   if(['focus','all','reset','type','filters'].includes(action))investigationStates.delete(activeSpace());
-  if(action==='focus'){network.search='';network.types=new Set(['file','agent','task','model']);network.focus=key;network.depth=1;studio.inspector=false;network.needFit=true;render();return}
-  if(action==='all'||action==='reset'){network.focus=null;studio.selected.clear();studio.inspector=false;network.search='';network.types=new Set(['file','agent','task','model']);network.needFit=true;render();return}
+  if(action==='focus'){network.search='';network.types=new Set(['file','agent','task','model']);network.focus=key;network.depth=1;studio.inspector=false;network.needFit=true;morphGraph(render);return}
+  if(action==='all'||action==='reset'){network.focus=null;studio.selected.clear();studio.inspector=false;network.search='';network.types=new Set(['file','agent','task','model']);network.needFit=true;morphGraph(render);return}
   if(action==='depth'){network.depth=Number(key);network.needFit=true;render();return}
   if(action==='type'){if(network.types.has(key))network.types.delete(key);else network.types.add(key);render();return}
   if(action==='filters'){network.settings=!network.settings;if(network.settings)studio.inspector=false;render();return}
@@ -1010,3 +1082,11 @@ document.addEventListener('toggle',event=>{
  if(item.open)closed.delete(kind);else closed.add(kind);
  activeSpace().explorerClosed=[...closed];save().catch(report);
 },true);
+
+// Map areas: click or press Enter on an area's name to frame it.
+function zoomToTerritory(el){
+  const z=(network.territories||[]).find(t=>String(t.index)===el.dataset.territory);
+  if(z)fitNetwork(new Set(z.ids),true);
+}
+document.addEventListener('click',e=>{const t=e.target.closest?.('[data-territory]');if(t){e.stopPropagation();zoomToTerritory(t)}},true);
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('[data-territory]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoomToTerritory(t)}});

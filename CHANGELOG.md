@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Switching graph views now moves each record from where it was to where the new view puts it, so you can follow it. Links and shaded areas fade back in once everything lands. Focusing a record and showing everything again move the same way.
+- On Map, click an area's name (or press Enter on it) to zoom to just that area. Center glides back instead of jumping.
+- Files and Graph cross-fade when you switch between them.
+- All of this is off when your system asks for reduced motion.
+
 - Map is the new default graph view. Linked records settle into named areas, records with no links wait on a ground line underneath, and names no longer overlap. Hover a record to light its links. Trace map, Relief map and Clusters now open as Map.
 - Pick a view from one switch: Map, Flow, Orbit, 3D or Freeform. In 3D, turn and tilt with small buttons instead of a dropdown.
 - Files and Graph share one header, with Files and Graph side by side in the same switch.
