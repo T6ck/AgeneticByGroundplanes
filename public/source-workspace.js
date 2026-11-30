@@ -68,12 +68,19 @@ render=function(){
  if(page==='Workspace'){renderSourceWorkspace();return;}
  otherWorkspaceRender();
 };
+// Files and Graph cross-fade with a slight rise instead of swapping in one
+// frame. Uses the browser's view transitions where they exist; anywhere
+// else, or with reduced motion, it is the plain swap it always was.
+function viewTransition(change){
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){change();return;}
+ document.startViewTransition(change);
+}
 async function readingAction(action,id){
  if(!await saveEditor())return;
  const {files,state,primary,beside}=workspaceReading();
- if(action==='map'){page='Graph';activeSpace().viewMode='graph';studio.inspector=false;studio.selected.clear();render();return;}
+ if(action==='map'){page='Graph';activeSpace().viewMode='graph';studio.inspector=false;studio.selected.clear();viewTransition(render);return;}
  if(action==='import'){workflowFilePicker();return;}
- if(action==='home'){page='Workspace';render();return;}
+ if(action==='home'){page='Workspace';viewTransition(render);return;}
  if(action==='open'||action==='beside'||action==='unpin'){
   if(id&&!files.some(f=>f.id===id))return;
   const before={...state};
