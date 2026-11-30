@@ -821,3 +821,54 @@ html body .network-stage[data-layout=map] .plane-territory-name:focus-visible{fi
 html body .network-stage[data-layout=map] .plane-territory:has(.plane-territory-name:hover) path{
   fill:color-mix(in srgb,var(--tone) 11%,transparent);stroke:color-mix(in srgb,var(--tone) 55%,transparent)}
 html body .network-stage[data-layout=map] .plane-territory-name:focus{outline:none!important;box-shadow:none!important}
+/* Research uses the Files bar; its old desk-header rules must not size
+   the switch buttons */
+html body .desk-header.reading-bar .view-switch button{height:auto!important;min-height:0!important;padding:8px 14px!important;margin:0!important;border-radius:999px!important}
+html body .desk-header.reading-bar nav button{border:0!important;background:transparent}
+html body .desk-header.reading-bar nav button:hover{background:var(--ax-raised)}
+
+/* ═══════════════════════════════════════════════════════════════════
+   WORKSPACE HISTORY (history.js)
+   New records get a ring in the accent colour, records that gained a
+   link get a thinner one, new links are drawn in the accent; everything
+   else steps back while changes are shown.
+   ═══════════════════════════════════════════════════════════════════ */
+html body .changes-entry{height:30px;min-height:30px!important;padding:0 12px;border-radius:999px;border:1px solid transparent;background:transparent;
+  color:var(--ax-muted);font-size:13px;display:inline-flex;align-items:center;gap:7px}
+html body .changes-entry:hover{color:var(--ax-ink);background:color-mix(in srgb,var(--ax-ink) 6%,transparent)}
+html body .changes-entry.active{color:var(--ax-ink);border-color:color-mix(in srgb,var(--ax-accent) 45%,transparent);background:color-mix(in srgb,var(--ax-accent) 9%,transparent)}
+html body .changes-entry .changes-count{display:inline-block;min-width:18px;text-align:center;font:600 10.5px/1 "IBM Plex Mono",ui-monospace,monospace;padding:3px 6px;border-radius:999px;background:var(--ax-accent)!important;color:var(--ax-bg)!important;opacity:1!important;visibility:visible!important}
+
+html body #content .knowledge-svg.has-changes .knowledge-node:not(.change-new,.change-touched,.selected,:hover,:focus-visible){opacity:.32!important}
+html body #content .knowledge-svg.has-changes .knowledge-edge:not(.change-link){opacity:.14!important}
+html body .knowledge-svg.has-changes .knowledge-edge.change-link{stroke:var(--ax-accent)!important;stroke-width:1.8px;opacity:1;stroke-dasharray:none}
+html body .knowledge-svg.has-changes .change-new .node-hit{fill:color-mix(in srgb,var(--ax-accent) 14%,transparent);stroke:var(--ax-accent);stroke-width:2px;vector-effect:non-scaling-stroke}
+html body .knowledge-svg.has-changes .change-touched .node-hit{fill:none;stroke:color-mix(in srgb,var(--ax-accent) 55%,transparent);stroke-width:1.2px;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+html body .knowledge-svg.has-changes .change-new text{font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+  html body .knowledge-svg.has-changes .change-new .node-hit{animation:gp-change-pulse 2.4s ease-in-out 2}
+  @keyframes gp-change-pulse{50%{stroke-width:4px}}
+}
+
+/* the dialog */
+#dialog .history-lead,#dialog .history-summary{font-size:14px;line-height:1.55;color:var(--ax-ink);margin:0 0 14px}
+#dialog .history-summary b{font-weight:600}
+#dialog .history-head{margin-bottom:12px}
+#dialog .history-group{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--ax-line)}
+#dialog .history-group h3{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font:600 10.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ax-muted)}
+#dialog .history-group h3 span{color:var(--ax-ink)}
+#dialog .history-group ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:220px;overflow:auto}
+#dialog .history-group li{font-size:13.5px;line-height:1.45;color:var(--ax-ink)}
+#dialog .history-group.is-added li::before,#dialog .history-group.is-linked li::before{content:'+';color:var(--ax-accent);font-weight:600;margin-right:8px}
+#dialog .history-group.is-removed li,#dialog .history-group.is-unlinked li{color:var(--ax-muted)}
+#dialog .history-group [data-history-focus]{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--ax-ink) 30%,transparent)}
+#dialog .history-group [data-history-focus]:focus-visible{outline:2px solid var(--ax-accent);outline-offset:2px;border-radius:4px}
+#dialog .history-more{font-size:12px;color:var(--ax-muted);margin:6px 0 0}
+#dialog .history-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+#dialog .history-save{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--ax-line)}
+#dialog .history-save .field{flex:1;min-width:220px;margin:0}
+#dialog .history-note{font-size:12px;line-height:1.5;color:var(--ax-muted);margin:12px 0 0}
+/* While changes are shown, names of unchanged records step aside (hover still shows them)
+   so the new records can always carry their names. */
+html body #content .knowledge-svg.has-changes .knowledge-node:not(.change-new,.change-touched,.selected,:hover,:focus-visible) :is(text,.node-tether){opacity:0!important}
+html body #content .knowledge-svg.has-changes .knowledge-node.change-new :is(text,.node-tether){opacity:1!important}
