@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Workspace history. Agenetic now keeps checkpoints of each workspace: which records it holds, what they are called, and which links join them. One is saved automatically the first time you open a workspace each day, and you can save your own with a name such as "Before the interviews". Open Changes on the graph to compare now with any checkpoint: new, renamed and removed records, and new and removed links. Show on the map rings the new records, outlines the ones that gained links and draws the new links in the accent colour while everything else steps back.
+- Checkpoints hold names and links only, never note text or files. They stay on this device and are not included when you share or export a workspace. The last 24 are kept, named ones longest.
+- Research has the same header as Files and Graph, so Files, Graph and Research sit in one switch on every screen.
+
 - Switching graph views now moves each record from where it was to where the new view puts it, so you can follow it. Links and shaded areas fade back in once everything lands. Focusing a record and showing everything again move the same way.
 - On Map, click an area's name (or press Enter on it) to zoom to just that area. Center glides back instead of jumping.
 - Files and Graph cross-fade when you switch between them.
