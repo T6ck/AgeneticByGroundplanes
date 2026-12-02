@@ -764,7 +764,7 @@ studioCommand=async function(action,id) {
   if(inNetwork()) {
     if(action==='focus'){await openNetworkNode(id);return}
     if(action==='search'||action==='library'){
-      if(appearance().explorerCollapsed && !await setExplorerCollapsed(false))return;
+      if(explorerHidden() && !await setExplorerCollapsed(false))return;
       $('#knowledge-query')?.focus();
       return;
     }
