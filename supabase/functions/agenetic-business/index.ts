@@ -2,7 +2,7 @@ import {checkoutConflict} from './checkout.mjs';
 import {readTeamRequest} from './request.mjs';
 import Stripe from 'npm:stripe@23.1.0';
 import {createClient} from 'npm:@supabase/supabase-js@2.112.4';
-import {PRICES,seatCount,emailAddress,modelSetup,sha256} from './rules.mjs';
+import {PRICES,LEGACY_PRICES,seatCount,emailAddress,modelSetup,sha256} from './rules.mjs';
 import {validateWorkflow} from './workflow-schema.mjs';
 const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false}});
 const allowed=new Set(['https://groundplanes.com','https://www.groundplanes.com','agenetic://app']);
@@ -65,7 +65,7 @@ Deno.serve(async(req)=>{
    if(action==='seats'){
     const quantity=seatCount(b.seats);if(quantity<Number(ctx.used_seats))throw Error('Remove members or revoke pending invitations before reducing seats.');
     if(!ctx.subscription_id)throw Error('Start a subscription first.');
-    const sub=await stripe.subscriptions.retrieve(ctx.subscription_id);const item=sub.items.data.find(i=>Object.values(PRICES).includes(i.price.id));if(!item)throw Error('Commercial seat item was not found.');
+    const sub=await stripe.subscriptions.retrieve(ctx.subscription_id);const item=sub.items.data.find(i=>[...Object.values(PRICES),...LEGACY_PRICES].includes(i.price.id));if(!item)throw Error('Commercial seat item was not found.');
     // Checkout/portal confirmation is safer than charging from an unreviewed field.
     const session=await stripe.billingPortal.sessions.create({customer:ctx.customer_id,configuration:Deno.env.get('AGENETIC_PORTAL_CONFIGURATION'),return_url:'https://groundplanes.com/team.html',flow_data:{type:'subscription_update_confirm',subscription_update_confirm:{subscription:sub.id,items:[{id:item.id,price:item.price.id,quantity}]},after_completion:{type:'redirect',redirect:{return_url:'https://groundplanes.com/team.html'}}}});
     return json({url:session.url},200,origin);

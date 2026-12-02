@@ -32,3 +32,15 @@ test('current workspace audit withholds unavailable evidence and distinguishes s
  assert.equal(updated.rows[0].check,'exact_quote_present');
  assert.equal(updated.rows[0].review_currency,'needs_recheck');
 });
+
+// The seat prices on screen: the first seat, then each seat after it.
+{
+ const {seatTotal,dollars,PRICES,LEGACY_PRICES}=await import('../public/business-rules.mjs');
+ assert.equal(dollars(seatTotal('month',1)),'$24.99');
+ assert.equal(dollars(seatTotal('month',3)),'$46.99');
+ assert.equal(dollars(seatTotal('year',1)),'$249.90');
+ assert.equal(dollars(seatTotal('year',4)),'$579.90');
+ assert.equal(seatTotal('month',0),null);
+ assert.equal(seatTotal('week',2),null);
+ assert.ok(!LEGACY_PRICES.includes(PRICES.month)&&!LEGACY_PRICES.includes(PRICES.year));
+}
