@@ -808,6 +808,45 @@ try{
   await page.screenshot({path:out+'/'+theme+'-graph.png'});
  }
  await page.evaluate(()=>{appearance().theme='porcelain';render();});
+ await check('the explorer starts closed at the smallest desktop window and never covers the graph controls',async()=>{
+  const state=()=>page.evaluate(()=>{
+   const shown=element=>!!element&&getComputedStyle(element).display!=='none'&&element.getBoundingClientRect().width>0;
+   const explorer=document.querySelector('.knowledge-explorer'),toggle=document.querySelector('[data-explorer-toggle]');
+   const map=[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Map')?.getBoundingClientRect();
+   const panel=shown(explorer)?explorer.getBoundingClientRect():null;
+   return {open:shown(explorer),expanded:toggle?.getAttribute('aria-expanded'),saved:!!appearance().explorerCollapsed,
+    covered:!!panel&&!!map&&map.left<panel.right&&map.right>panel.left&&map.top<panel.bottom&&map.bottom>panel.top};
+  });
+  await page.setViewportSize({width:1440,height:1000});await page.evaluate(()=>render());
+  assert.deepEqual(await state(),{open:true,expanded:'true',saved:false,covered:false});
+  await page.setViewportSize({width:760,height:640});
+  await page.waitForFunction(()=>document.documentElement.dataset.explorerCollapsed==='true');
+  assert.deepEqual(await state(),{open:false,expanded:'false',saved:false,covered:false});
+  await page.locator('[data-explorer-toggle]').click();
+  assert.equal((await state()).open,true);
+  assert.equal((await state()).saved,false,'opening the floating explorer does not change the saved layout');
+  await page.keyboard.press('Escape');
+  assert.equal((await state()).open,false);
+  assert.ok(await page.evaluate(()=>document.activeElement?.hasAttribute('data-explorer-toggle')),'Escape returns focus to the toggle');
+  await page.locator('[data-explorer-toggle]').click();
+  await page.locator('.knowledge-explorer [data-network="open"]').first().click();
+  await page.waitForFunction(()=>document.documentElement.dataset.explorerCollapsed==='true');
+  // A layout collapsed on a wide window must not lock the phone sheet shut.
+  await page.setViewportSize({width:1440,height:1000});
+  await page.locator('[data-explorer-toggle]').click();
+  await page.waitForFunction(()=>appearance().explorerCollapsed===true&&document.documentElement.dataset.explorerCollapsed==='true');
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>document.documentElement.dataset.explorerCollapsed==='false');
+  assert.equal((await state()).open,false);
+  await page.locator('[data-explorer-toggle]').click();
+  assert.equal((await state()).open,true,'the phone sheet opens even when the wide layout is collapsed');
+  await page.locator('[data-explorer-toggle]').click();
+  assert.equal((await state()).open,false);
+  await page.setViewportSize({width:1440,height:1000});
+  await page.locator('[data-explorer-toggle]').click();
+  await page.waitForFunction(()=>appearance().explorerCollapsed===false&&document.documentElement.dataset.explorerCollapsed==='false');
+  assert.equal((await state()).open,true);
+ });
  for(const width of [1024,768,390]){
   await page.setViewportSize({width,height:900});
   await page.evaluate(()=>render());

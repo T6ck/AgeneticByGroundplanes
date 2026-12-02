@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- At the smallest window size the explorer no longer opens on top of the graph. It starts closed, opens from its button, and closes again when you open a record from it or press Esc. Your saved layout for wider windows is not changed by this.
+- On a phone-sized window, the explorer sheet now opens even if you had collapsed the explorer on a wide window, and searching opens it.
+
 - Workspace history. Agenetic now keeps checkpoints of each workspace: which records it holds, what they are called, and which links join them. One is saved automatically the first time you open a workspace each day, and you can save your own with a name such as "Before the interviews". Open Changes on the graph to compare now with any checkpoint: new, renamed and removed records, and new and removed links. Show on the map rings the new records, outlines the ones that gained links and draws the new links in the accent colour while everything else steps back.
 - Checkpoints hold names and links only, never note text or files. They stay on this device and are not included when you share or export a workspace. The last 24 are kept, named ones longest.
 - Research has the same header as Files and Graph, so Files, Graph and Research sit in one switch on every screen.
