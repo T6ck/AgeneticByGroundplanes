@@ -179,6 +179,7 @@ try{
       await page.locator('[data-command=import]').click();
       await (await picker).setFiles({name:'Pier interview.srt',mimeType:'text/plain',buffer:Buffer.from('1\n00:00:03,125 --> 00:00:07,480\nThe tide was already coming in.\n\n2\n00:00:09,200 --> 00:00:12,760\nWe kept the camera on the water.\n\n3\n00:00:15,040 --> 00:00:19,520\nThat was the last boat of the morning.')});
       await page.locator('[data-network=open]').filter({hasText:'Pier interview.srt'}).click();
+      await page.locator('.caption-sheet li').nth(2).waitFor();
       assert.equal(await page.locator('.caption-sheet li').count(),3);
       await screenshot('cut-room');
       await page.locator('[aria-label="Close inspector"]').first().click();

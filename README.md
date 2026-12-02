@@ -25,13 +25,17 @@ Agenetic is a local Windows workspace for connected project files. Trace a resea
 
 Open **Navigate → Releases → Check for updates** to see your installed version. Signed betas download updates in the background and apply them when you close Agenetic. If you have an older unsigned preview, install a signed beta once to switch channels.
 
-## Turning and pulling the graph
+## Reading the graph
 
-**Signal field** groups connected records into strands. Open a record to read its source or follow a saved connection.
+Graph has five views, picked from one switch.
 
-In **Atlas** and **Spatial**, drag the background to rotate the graph. Drag a record to pull its neighbors, then release it to let them settle. Shift-drag pans, the wheel zooms, and **View angle** lets you tilt, roll, or reset.
+- **Map** is the default. Linked records settle into named areas, and records with no links wait on a ground line underneath. Hover a record to light its links. Click an area's name to zoom to that area.
+- **Flow** lays out sources, agents, models and tasks in columns, so saved links read across the work sequence.
+- **Orbit** shows how many links separate each record from the one you select. Open another record to put it at the center.
+- **3D** turns the graph. Drag empty space to turn it, drag a record to pull its linked records forward, and use the small buttons to tilt.
+- **Freeform** keeps records where you put them.
 
-**Clusters** groups related records. **Orbit** shows how many links separate each record from a starting point. **Flow** lays out sources, agents, models, and tasks in columns. **Freeform** keeps records where you put them.
+**Changes** compares the workspace with a saved checkpoint: new, renamed and removed records, and new and removed links. Checkpoints hold names and links only, and stay on your device.
 
 [See the graph layouts and the research screens](docs/screenshots/README.md) · [Work through a research project](docs/research-desk.md)
 
