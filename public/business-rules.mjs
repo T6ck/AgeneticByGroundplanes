@@ -1,7 +1,14 @@
 export const BUSINESS_API='https://tejsbytmtcdzvgzlpkgp.supabase.co/functions/v1/agenetic-business';
 export const AUTH_URL='https://tejsbytmtcdzvgzlpkgp.supabase.co/auth/v1';
 export const PUBLISHABLE_KEY='sb_publishable_Wu9i_AiY83mk7NwPRuq4qw_I7C0Eu7R';
-export const PRICES={month:'price_1UbpJgLQL7spGHgnM76dgQY6',year:'price_1UbpJtLQL7spGHgnHJIY70CT'};
+// One price per billing period. Each is graduated: the first seat, then every seat after it.
+export const PRICES={month:'price_1UiGkeLQL7spGHgnqJwA4vfY',year:'price_1UiGmrLQL7spGHgnLhEcDTMq'};
+// The earlier flat per-seat prices. Not sold any more; still recognised so a subscription that began on one keeps working.
+export const LEGACY_PRICES=['price_1UbpJgLQL7spGHgnM76dgQY6','price_1UbpJtLQL7spGHgnHJIY70CT'];
+// What those prices charge, in cents, for the words on screen. Stripe is what bills.
+export const SEAT_CENTS={month:{first:2499,extra:1100},year:{first:24990,extra:11000}};
+export function seatTotal(interval,seats){const p=SEAT_CENTS[interval];if(!p||!Number.isSafeInteger(seats)||seats<1)return null;return p.first+(seats-1)*p.extra;}
+export const dollars=cents=>'$'+(cents/100).toFixed(2).replace(/\.00$/,'');
 export const PRODUCT='prod_Vd5UrlnWrmhCki';
 export const PERSONAL_FEATURES=['notes','graph','canvas','models','research','claim_review','workflow_export','themes','backup'];
 export function paidAccess(team,now=Date.now()) {return !!team&&['active','trialing'].includes(team.status)&&!team.risk_hold&&team.seats>0&&Date.parse(team.period_end)>now;}

@@ -1,6 +1,7 @@
 import Stripe from 'npm:stripe@23.1.0';
 import {createClient} from 'npm:@supabase/supabase-js@2.112.4';
-const prices=new Set(['price_1UbpJgLQL7spGHgnM76dgQY6','price_1UbpJtLQL7spGHgnHJIY70CT']);
+// The two prices on sale (first seat, then each extra seat), and the two flat per-seat prices they replaced.
+const prices=new Set(['price_1UiGkeLQL7spGHgnqJwA4vfY','price_1UiGmrLQL7spGHgnLhEcDTMq','price_1UbpJgLQL7spGHgnM76dgQY6','price_1UbpJtLQL7spGHgnHJIY70CT']);
 const events=new Set(['checkout.session.completed','checkout.session.async_payment_succeeded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.paid','invoice.payment_failed','charge.dispute.created','charge.refunded','radar.early_fraud_warning.created']);
 const id=(v:any)=>typeof v==='string'?v:v?.id;
 Deno.serve(async req=>{
