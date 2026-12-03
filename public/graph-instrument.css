@@ -1,0 +1,30 @@
+/* The graph, drawn as a survey sheet.
+   For the two house palettes only. The stage is a ruled sheet in place
+   of a coloured haze, an area is a contour line in place of a soft
+   cloud, and a link is a hairline whose kind is told by how it is
+   broken, not by glow or weight. Every value comes from the palette. */
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage{
+  --sheet:color-mix(in srgb,var(--ax-ink) 5%,transparent);
+  background-color:var(--ax-bg)!important;
+  background-image:linear-gradient(var(--sheet) 1px,transparent 1px),linear-gradient(90deg,var(--sheet) 1px,transparent 1px)!important;
+  background-size:64px 64px!important;background-position:0 0!important}
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .plane-territory path{
+  fill:color-mix(in srgb,var(--ax-ink) 2.5%,transparent)!important;
+  stroke:color-mix(in srgb,var(--ax-ink) 34%,transparent)!important;stroke-width:1!important;filter:none!important;opacity:1!important}
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .plane-territory-name{
+  font-family:var(--font-mono,ui-monospace,monospace)!important;letter-spacing:.16em;fill:var(--ax-muted)!important}
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-edge{filter:none!important}
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-edge.wikilink{
+  stroke:color-mix(in srgb,var(--ax-ink) 30%,transparent)!important;stroke-width:1!important;stroke-opacity:1!important}
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-edge.context{
+  stroke:var(--sheet-warn)!important;stroke-width:1.1!important;stroke-opacity:.9!important;stroke-dasharray:5 4!important}
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-edge.assignment{
+  stroke:var(--ax-accent)!important;stroke-width:1.2!important;stroke-opacity:.9!important;stroke-dasharray:1.5 4!important}
+html[data-theme=porcelain] body .network-stage{--sheet-warn:#915f27}
+html[data-theme=graphite] body .network-stage{--sheet-warn:#d09a57}
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-node .orb-body{
+  stroke:var(--ax-bg)!important;stroke-width:2!important;filter:none!important}
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-node .atlas-halo{
+  fill:none!important;stroke:color-mix(in srgb,var(--ax-ink) 22%,transparent)!important;stroke-width:1!important;filter:none!important}
+html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-node:is(:hover,:focus-visible,[aria-pressed=true]) .atlas-halo{
+  stroke:var(--ax-accent)!important;stroke-width:1.6!important}

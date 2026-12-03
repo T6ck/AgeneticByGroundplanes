@@ -34,3 +34,11 @@ test('the two house palettes share the Field Instrument colours',()=>{
   assert.match(appearance,/bg:"#f3f2ed"[^}]*ink:"#172126"/);
   assert.match(appearance,/bg:"#172126"[^}]*ink:"#f3f2ed"/);
 });
+test('the survey sheet styles the two house palettes only and takes every colour from the palette',async()=>{
+  const sheet=await readFile('public/graph-instrument.css','utf8');
+  assert.match(html,/href="graph-instrument\.css"/);
+  for(const rule of sheet.split('}').map(r=>r.trim()).filter(r=>r&&!r.startsWith('/*')&&r.includes('{')))
+    assert.match(rule.replace(/\/\*[\s\S]*?\*\//g,'').trim(),/^html(:is\(\[data-theme=porcelain\],\[data-theme=graphite\]\)|\[data-theme=(porcelain|graphite)\])/,'scoped: '+rule.slice(0,60));
+  assert.ok(!/filter:\s*(blur|drop-shadow)/.test(sheet),'no glow');
+  assert.ok(!/gradient\((?!var\(--sheet\))/.test(sheet.replace(/linear-gradient\((90deg,)?var\(--sheet\)/g,'')),'no coloured haze');
+});
