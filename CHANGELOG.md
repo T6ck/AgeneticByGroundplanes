@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The two house palettes match the Groundplanes site and dashboards. Groundplane is warm mineral with signal teal. Graphite is graphite with signal teal, where it was charcoal and copper. Your own custom palette and the other built-in palettes are unchanged.
+- Graph has a Reading. It is closed until you open it from the top right of the graph. It counts what the graph on screen holds: records, links, records with no links, the most linked record, and links by kind. A ruled plot shows the links on each record, most linked first, with a numbered scale. Point at a bar and that record is named and marked on the graph.
+- The Reading is built from the drawing itself. It does not read or store anything else, and it hides on a narrow window so it never sits over the graph there.
+
 - At the smallest window size the explorer no longer opens on top of the graph. It starts closed, opens from its button, and closes again when you open a record from it or press Esc. Your saved layout for wider windows is not changed by this.
 - On a phone-sized window, the explorer sheet now opens even if you had collapsed the explorer on a wide window, and searching opens it.
 

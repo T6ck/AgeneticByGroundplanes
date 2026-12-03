@@ -1,11 +1,11 @@
 /* Groundplane materials. Source tokens supplied in the visual brief. */
 :root{
- --k0:#030303;--k1:#060607;--k2:#0a0a0c;--k3:#0e0f11;--k4:#131417;--k5:#191a1e;
- --line-1:rgba(245,243,238,.055);--line-2:rgba(245,243,238,.10);--line-3:rgba(245,243,238,.18);
- --w0:#f4f2ed;--w1:#d6d5d0;--w2:#9a9c99;--w3:#818482;
- --g0:#6ae0ad;--g1:#4ec79a;--g2:#1aa878;--g-edge:rgba(78,199,154,.40);--g-wash:rgba(78,199,154,.14);
- --a0:#9fcdf0;--a1:#7fb6de;--a2:#5c9ecd;--amber:#e0a33e;--crit:#e56a5a;
- --mat-bg:rgba(14,15,17,.72);--mat-blur:20px;--mat-edge:rgba(245,243,238,.09);--mat-hi:rgba(255,255,255,.045);
+ --k0:#10181c;--k1:#172126;--k2:#1b272d;--k3:#202d34;--k4:#26343b;--k5:#2d3c44;
+ --line-1:rgba(243,242,237,.06);--line-2:rgba(243,242,237,.11);--line-3:rgba(243,242,237,.20);
+ --w0:#f3f2ed;--w1:#d3d8d6;--w2:#9aa7aa;--w3:#7f8e92;
+ --g0:#8db49a;--g1:#6f9a7b;--g2:#668b70;--g-edge:rgba(111,154,123,.40);--g-wash:rgba(111,154,123,.14);
+ --a0:#84c1ba;--a1:#5fa9a1;--a2:#347e78;--amber:#c58a45;--crit:#d26d57;
+ --mat-bg:rgba(27,39,45,.74);--mat-blur:20px;--mat-edge:rgba(245,243,238,.09);--mat-hi:rgba(255,255,255,.045);
  --mat-shadow:0 1px 2px rgba(0,0,0,.5),0 12px 32px -12px rgba(0,0,0,.7);
  --mat-raise:0 1px 0 rgba(255,255,255,.05) inset,0 18px 44px -16px rgba(0,0,0,.85);
  --elev-1:var(--mat-shadow);--elev-2:var(--mat-raise);
@@ -36,7 +36,7 @@ html body .local-indicator i,html body .live-dot{background:var(--g1)!important}
 html body .draft-save-status{color:var(--g1)!important}
 html body :is(.danger,[data-message-remove]){color:var(--crit)!important}
 html body .research-suggestions small{color:var(--amber)!important}
-html[data-theme=porcelain] body,html[data-theme=ember] body{--g0:#277567;--g1:#277567;--mat-edge:var(--ax-line);--mat-hi:rgba(255,255,255,.045);--material:var(--ax-panel)}
+html[data-theme=porcelain] body,html[data-theme=ember] body{--g0:#53715b;--g1:#53715b;--mat-edge:var(--ax-line);--mat-hi:rgba(255,255,255,.045);--material:var(--ax-panel)}
 html body .line-icon{width:18px;height:18px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
 html body .community-nav nav .line-icon{width:20px;height:20px;flex:0 0 20px}
 *{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:var(--r-xs)}::-webkit-scrollbar-thumb:hover{background:var(--line-3)}
