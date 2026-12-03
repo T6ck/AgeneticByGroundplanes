@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- In the Groundplane and Graphite palettes the graph is drawn as a survey sheet. The stage is a plain ruled sheet where it was a coloured haze. An area is a contour line where it was a soft cloud. A reference link is a hairline, a context link is a dashed ochre line and an assignment is a dotted teal line, so the kind of a link is read from how it is drawn. Other palettes are unchanged.
+- The screenshots in the gallery are retaken with the new look.
+
 - The two house palettes match the Groundplanes site and dashboards. Groundplane is warm mineral with signal teal. Graphite is graphite with signal teal, where it was charcoal and copper. Your own custom palette and the other built-in palettes are unchanged.
 - Graph has a Reading. It is closed until you open it from the top right of the graph. It counts what the graph on screen holds: records, links, records with no links, the most linked record, and links by kind. A ruled plot shows the links on each record, most linked first, with a numbered scale. Point at a bar and that record is named and marked on the graph.
 - The Reading is built from the drawing itself. It does not read or store anything else, and it hides on a narrow window so it never sits over the graph there.
