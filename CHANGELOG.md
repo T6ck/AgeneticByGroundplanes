@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Muted text and the green status colour now meet the 4.5:1 contrast minimum: a touch lighter in the dark themes and a touch darker for the light Groundplane theme, the same values as the website and dashboard.
 - Graph labels no longer sit on top of each other. On Freeform a record's name was never placed, only the small kind line above it, so names piled up; the name and its kind now move together. Every layout now checks where each label was actually drawn and moves any that still land on another. On the example workspace that takes Map from 6 hidden labels to 1, and Freeform from about 25 overlapping to none.
 - Zooming keeps labels beside their own marks: each label's scale is read from the label itself, because some layouts keep labels the same size as you zoom and some do not.
 - A chosen record is shown by a teal ring, its links in teal, and everything else stepping back. The endless pulse and glow on the chosen record are gone.
