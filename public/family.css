@@ -87,7 +87,7 @@ html[data-scheme=light] body .grid-field,html[data-scheme=light] body .space-sta
 html[data-scheme=light] body :is(.primary,.editor-save .save-button,.community-compose button[type=submit]){background:var(--ax-ink)!important;color:var(--ax-panel)!important}
 html[data-scheme=light] body :is(.mind-card,.community-compose,#space-inspector){box-shadow:0 1px 2px #2030390b,0 7px 22px -15px #20303933!important}
 html[data-scheme=light] body .knowledge-edge{stroke:var(--ax-muted)!important}
-html[data-scheme=light] body{--g0:#277567;--g1:#277567;--mat-edge:var(--ax-line);--material:var(--ax-panel)}
+html[data-scheme=light] body{--g0:#53715b;--g1:#53715b;--mat-edge:var(--ax-line);--material:var(--ax-panel)}
 html[data-scheme=light] *{scrollbar-color:var(--ax-line) transparent}
 
 /* Keep the empty-state controls above the interactive graph plane. */

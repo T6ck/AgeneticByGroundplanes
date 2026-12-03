@@ -3,8 +3,8 @@ const themePresets={
  linen:{name:'Plotter',note:'Chalk, vermilion and drafting blue',scheme:'light',bg:'#f3f0e6',panel:'#fffdf5',raised:'#e8e3d4',ink:'#242b32',muted:'#565852',line:'#ccc8b9',accent:'#a63c22',colors:['#335f8b','#a83d28','#647126','#815276']},
  cobalt:{name:'Blueprint',note:'Midnight ink, glacier and signal orange',scheme:'dark',bg:'#111e34',panel:'#172841',raised:'#20344d',ink:'#f2f3e8',muted:'#b0c1ce',line:'#405773',accent:'#a9d7f2',colors:['#a7d9f4','#f1a478','#cdd779','#d0b2d3']},
 
- porcelain:{name:'Groundplane',note:'Warm paper and dark teal',scheme:'light',bg:"#f3f2ed",panel:"#fdfcf8",raised:"#e9e8e0",ink:"#202825",muted:"#505b55",line:"#d1d3c9",accent:"#31564c",colors:["#31564c","#80543c","#40577c","#594a6d"]},
- graphite:{name:'Graphite',note:'Neutral charcoal and copper',scheme:'dark',bg:"#171817",panel:"#222320",raised:"#2e302b",ink:"#f2efe6",muted:"#bcbeb3",line:"#484b43",accent:"#d8a17e",colors:["#c7caba","#d8a17e","#aebfdf","#9ec7b1"]},
+ porcelain:{name:'Groundplane',note:'Warm mineral and signal teal',scheme:'light',bg:"#f3f2ed",panel:"#fbfaf7",raised:"#e8e7e0",ink:"#172126",muted:"#53636a",line:"#cfd3cd",accent:"#2f746e",colors:["#2f746e","#915f27","#4f6578","#53715b"]},
+ graphite:{name:'Graphite',note:'Graphite and signal teal',scheme:'dark',bg:"#172126",panel:"#1c282e",raised:"#27353c",ink:"#f3f2ed",muted:"#a9b5b7",line:"#3b4b53",accent:"#6cb3ab",colors:["#84c1ba","#d09a57","#a3b6ca","#8db49a"]},
  midnight:{name:'Slate',note:'Blue-black with steel accents',scheme:'dark',bg:'#1b2229',panel:'#252e37',raised:'#323e49',ink:'#eff3f5',muted:'#b1c0ca',line:'#485b69',accent:'#bad5e2',colors:['#bad5e2','#c6cbd2','#b4bedd','#adcbbb']},
  ember:{name:'Paper',note:'Ivory with dark ink',scheme:'light',bg:'#f7f3ec',panel:'#fffcf7',raised:'#ebe3d7',ink:'#302c26',muted:'#6c6053',line:'#d9cfc0',accent:'#765a43',colors:['#765a43','#756a5d','#536b80','#536f59']},
  forest:{name:'Tide',note:'Green-grey with spruce accents',scheme:'light',bg:'#edf4f1',panel:'#f9fcfa',raised:'#dce9e2',ink:'#203b33',muted:'#4d685e',line:'#c2d5cb',accent:'#326b59',colors:['#326b59','#5b7066','#4d6d80','#6b724a']}
