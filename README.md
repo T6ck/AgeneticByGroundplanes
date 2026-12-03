@@ -47,6 +47,6 @@ Browse posts from the Community tab. To publish, sign in with the code sent to y
 
 Workspaces and local model runs stay on your device. Updates, model downloads, community posts, team services, and remote tools use the network. Use a vault backup to keep a copy of your files and research history.
 
-Agenetic is free for personal use. Commercial use requires a Groundplanes license. [Contact Groundplanes](mailto:hello@groundplanes.com).
+Agenetic is free for personal use. Using it at work needs an Agenetic Commercial licence: $24.99 a month for the first user and $11 for each user after that, or $249.90 and $110 a year. [Get a licence](https://groundplanes.com/team) or [email Groundplanes](mailto:hello@groundplanes.com).
 
 [Build and test](CONTRIBUTING.md) · [Report a bug](https://github.com/T6ck/AgeneticByGroundplanes/issues/new/choose) · [Report a security issue privately](SECURITY.md)
