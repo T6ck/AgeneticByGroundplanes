@@ -1,30 +1,41 @@
-/* The graph, drawn as a survey sheet.
-   For the two house palettes only. The stage is a ruled sheet in place
+/* The graph, drawn as a survey sheet, in every palette. The stage is a ruled sheet in place
    of a coloured haze, an area is a contour line in place of a soft
    cloud, and a link is a hairline whose kind is told by how it is
    broken, not by glow or weight. Every value comes from the palette. */
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage{
+html body .network-stage{
   --sheet:color-mix(in srgb,var(--ax-ink) 5%,transparent);
   background-color:var(--ax-bg)!important;
   background-image:linear-gradient(var(--sheet) 1px,transparent 1px),linear-gradient(90deg,var(--sheet) 1px,transparent 1px)!important;
   background-size:64px 64px!important;background-position:0 0!important}
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .plane-territory path{
+html body .network-stage .plane-territory path{
   fill:color-mix(in srgb,var(--ax-ink) 2.5%,transparent)!important;
   stroke:color-mix(in srgb,var(--ax-ink) 34%,transparent)!important;stroke-width:1!important;filter:none!important;opacity:1!important}
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .plane-territory-name{
+html body .network-stage .plane-territory-name{
   font-family:var(--font-mono,ui-monospace,monospace)!important;letter-spacing:.16em;fill:var(--ax-muted)!important}
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-edge{filter:none!important}
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-edge.wikilink{
+html body .network-stage .knowledge-edge{filter:none!important}
+html body .network-stage .knowledge-edge.wikilink{
   stroke:color-mix(in srgb,var(--ax-ink) 30%,transparent)!important;stroke-width:1!important;stroke-opacity:1!important}
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-edge.context{
+html body .network-stage .knowledge-edge.context{
   stroke:var(--sheet-warn)!important;stroke-width:1.1!important;stroke-opacity:.9!important;stroke-dasharray:5 4!important}
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-edge.assignment{
+html body .network-stage .knowledge-edge.assignment{
   stroke:var(--ax-accent)!important;stroke-width:1.2!important;stroke-opacity:.9!important;stroke-dasharray:1.5 4!important}
-html[data-theme=porcelain] body .network-stage{--sheet-warn:#915f27}
-html[data-theme=graphite] body .network-stage{--sheet-warn:#d09a57}
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-node .orb-body{
+html body .network-stage{--sheet-warn:var(--node-agent,var(--ax-muted))}
+html body .network-stage .knowledge-node .orb-body{
   stroke:var(--ax-bg)!important;stroke-width:2!important;filter:none!important}
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-node .atlas-halo{
+html body .network-stage .knowledge-node .atlas-halo{
   fill:none!important;stroke:color-mix(in srgb,var(--ax-ink) 22%,transparent)!important;stroke-width:1!important;filter:none!important}
-html:is([data-theme=porcelain],[data-theme=graphite]) body .network-stage .knowledge-node:is(:hover,:focus-visible,[aria-pressed=true]) .atlas-halo{
+html body .network-stage .knowledge-node:is(:hover,:focus-visible,[aria-pressed=true]) .atlas-halo{
   stroke:var(--ax-accent)!important;stroke-width:1.6!important}
+
+/* selection: the chosen record and what it links to stay in full; the rest steps back */
+html body .knowledge-svg.has-node-highlight .knowledge-node:not(.graph-neighbor):not(.selected){opacity:.3!important;transition:opacity var(--t-fast,170ms) ease}
+html body .knowledge-svg.has-node-highlight .knowledge-edge:not(.related){opacity:.14!important}
+html body .network-stage .knowledge-edge.related{stroke:var(--ax-accent)!important;stroke-opacity:1!important;stroke-width:1.6!important;stroke-dasharray:none!important}
+html body .network-stage .knowledge-node.selected .atlas-halo{stroke:var(--ax-accent)!important;stroke-width:2!important}
+html body .network-stage .knowledge-node.selected text{font-weight:600}
+html body .network-stage .knowledge-node .node-tether{stroke:color-mix(in srgb,var(--ax-ink) 35%,transparent)!important;stroke-width:1!important}
+/* a chosen record is marked by its ring, not by a glow or a pulse */
+html body .network-stage .knowledge-node :is(.orb-body,.atlas-halo,.node-pulse-ring,.node-surface){filter:none!important}
+html body .network-stage .knowledge-node .node-pulse-ring{display:none!important}
+/* a caption already names the kind; the second state line under it would sit on the name */
+html body .network-stage .node-caption .node-state-label{display:none!important}

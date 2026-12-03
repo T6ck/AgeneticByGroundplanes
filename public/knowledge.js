@@ -332,7 +332,7 @@ function renderNetwork() {
   const layoutTools='<div class="graph-view-tools">'+layoutSwitch+viewControl+investigateEntry+(typeof historyButton==='function'?historyButton():'')+'</div>';
   const selected=!investigation&&studioNodes().find(n=>n.id===network.focus);
   $('#content').innerHTML='<header class="knowledge-header"><div class="knowledge-brand">'+brandMark()+'<div class="brand-family"><strong>Agenetic</strong><small>by Groundplanes</small></div></div><button data-command="spaces" class="knowledge-space">'+esc(space.name)+lineIcon('chevron')+'</button><div class="view-switch" aria-label="Workspace view">'+'<button type="button" data-reading="home" aria-pressed="false">'+lineIcon('note')+'Files</button>'+networkButton('graph',lineIcon('graph')+'Graph','','class="active" aria-pressed="true"')+networkButton('canvas',lineIcon('canvas')+'Canvas','','aria-pressed="false"')+'</div><div class="knowledge-header-actions"><span class="private-label">'+(space.id===data.exampleSpaceId?'Example data':'Local workspace')+'</span>'+networkButton('appearance',lineIcon('palette')+'Appearance','','aria-label="Appearance"')+''+networkButton('filters',lineIcon('settings'),'','aria-label="Graph settings" aria-expanded="'+network.settings+'"')+studioButton('share',lineIcon('download')+'Export','','aria-label="Export workflow"')+'</div></header>'+
-  '<aside id="graph-explorer" class="knowledge-explorer" aria-label="Graph explorer"><div class="explorer-title"><span>EXPLORER</span>'+studioButton('note',lineIcon('plus'),'','aria-label="New note"')+'</div><label class="knowledge-search">'+lineIcon('search')+'<input id="knowledge-query" type="search" value="'+esc(network.search)+'" placeholder="Search this space" aria-label="Search this space"></label><div class="space-navigation">'+networkButton('all',lineIcon('graph')+'All connections','','class="'+(!network.focus?'current':'')+'"')+'</div><div class="knowledge-file-list">'+['file','agent','task','model'].map(kind=>{
+  '<aside id="graph-explorer" class="knowledge-explorer" aria-label="Graph explorer"><div class="explorer-title"><span>Explorer</span>'+studioButton('note',lineIcon('plus'),'','aria-label="New note"')+'</div><label class="knowledge-search">'+lineIcon('search')+'<input id="knowledge-query" type="search" value="'+esc(network.search)+'" placeholder="Search this space" aria-label="Search this space"></label><div class="space-navigation">'+networkButton('all',lineIcon('graph')+'All connections','','class="'+(!network.focus?'current':'')+'"')+'</div><div class="knowledge-file-list">'+['file','agent','task','model'].map(kind=>{
     const items=explorerNodes.filter(n=>n.kind===kind);if(!items.length)return '';
     return '<details data-explorer-kind="'+kind+'" '+(space.explorerClosed?.includes(kind)?'':'open')+'><summary>'+({file:'Notes and sources',agent:'Agents',task:'Tasks',model:'Models'}[kind])+'<span>'+items.length+'</span></summary>'+items.map(n=>networkButton('open',lineIcon({file:'note',agent:'agent',task:'task',model:'model'}[kind])+'<span>'+esc(n.name)+'</span>'+(n.research?'<small class="research-state">'+esc(researchStateLabel(n))+'</small>':''),n.id,'class="'+(studio.selected.has(n.id)?'selected':'')+'"')).join('')+'</details>';
   }).join('')+(!explorerNodes.length&&query?'<p role="status">No matching items in this workspace.</p>':'')+'</div><div class="knowledge-explorer-footer">'+studioButton('import',lineIcon('folder')+'Import files')+studioButton('runtime',lineIcon('model')+'Local models')+networkButton('example',lineIcon('graph')+'Explore example space')+'</div></aside>'+
@@ -466,6 +466,11 @@ const graphLabelSlots=new WeakMap();
 function placeNetworkLabels() {
   const {scale,x:panX,y:panY}=network.camera;
   const groups=[...document.querySelectorAll('[data-knowledge-node]')];
+  // Screen pixels per unit of a label. Some layouts keep a label's size as
+  // you zoom and some draw it inside the zoomed world (Freeform captions),
+  // so it is read from each label itself, not assumed.
+  const rootA=document.querySelector('.knowledge-svg')?.getScreenCTM?.()?.a||1;
+  const unitOf=el=>{const a=el?.getScreenCTM?.()?.a;return a>0?a/rootA:1};
   const overview=(network.layout==='signal'||network.layout==='atlas'||network.layout==='spatial'&&network.positions.size>80)&&scale<1.6&&network.labels==='auto';
   const viewport = $('.network-stage').getBoundingClientRect();
   const heading = document.querySelector('.network-context')?.getBoundingClientRect();
@@ -494,27 +499,35 @@ function placeNetworkLabels() {
     const id=group.dataset.knowledgeNode,point=network.positions.get(id),r=nodeRadius(group)*(network.depths&&spatialLayout(network.layout)?network.depths.get(id)?.scale??1:1);
     insert({id,x:(point[0]-r)*scale+panX,y:(point[1]-r)*scale+panY,width:r*2*scale,height:r*2*scale});
   }
-  const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+  const overlap=(a,b)=>a.x+2<b.x+b.width&&a.x+a.width-2>b.x&&a.y+2<b.y+b.height&&a.y+a.height-2>b.y;
   const focused=document.activeElement?.closest('[data-knowledge-node]')?.dataset.knowledgeNode;
   // In an overview only landmarks, query hits and active labels can be visible.
   // Keep all marker obstacles, but avoid measuring and positioning hidden text.
   const labels=overview?groups.filter(g=>g.matches('.landmark,.invest-hit,.selected')||
     g.dataset.knowledgeNode===focused||g.dataset.knowledgeNode===network.hovered):groups;
-  if(overview||network.layout==='orbit'||$('.knowledge-svg').classList.contains('has-investigation')){
-    const priority=g=>g.classList.contains('orbit-center')?4:g.classList.contains('invest-endpoint')?3:g.classList.contains('invest-hit')?2:Number(g.classList.contains('landmark'));
-    labels.sort((a,b)=>priority(b)-priority(a));
+  {
+    const links=g=>+(/(\d+) connection/.exec(g.querySelector('title')?.textContent||'')?.[1]||0);
+    const priority=g=>(g.dataset.knowledgeNode===focused||g.dataset.knowledgeNode===network.hovered||g.classList.contains('selected')?60:0)+(g.classList.contains('orbit-center')?50:g.classList.contains('invest-endpoint')?40:g.classList.contains('invest-hit')?30:g.classList.contains('landmark')?10:0)+Math.min(9,links(g));
+    const rank=new Map(labels.map(g=>[g,priority(g)]));
+    labels.sort((a,b)=>rank.get(b)-rank.get(a));
   }
   // SVG text measurements can flush layout. Read all missing metrics before writes.
   const full=scale>=.8&&!['signal','atlas','spatial','orbit','clusters'].includes(network.layout),fontStatus=document.fonts?.status;
+  const svgEl=document.querySelector('.knowledge-svg');if(svgEl)svgEl.dataset.labelLines=full?'2':'1';
+  // A record drawn with a caption (kind above, name below) is placed as one
+  // block. Placing only its first line left the name where it was drawn.
+  const nameOf=group=>group.querySelector('.node-caption .node-label')||group.querySelector('text');
   for(const group of labels){
-    const text=group.querySelector('text'),state=full&&text.querySelector('.node-state-label');
+    const text=nameOf(group),cap=group.querySelector('.node-caption'),state=!cap&&full&&text.querySelector('.node-state-label');
     const metric=graphLabelMetrics.get(text);
     if(metric&&metric.full===!!state&&metric.fontStatus===fontStatus)continue;
-    const length=text.firstChild?.textContent.length||0;
-    graphLabelMetrics.set(text,{full:!!state,fontStatus,width:Math.max(length?text.getSubStringLength(0,length):0,state?state.getComputedTextLength():0)});
+    const length=text.firstChild?.textContent.length||0,kind=cap?.querySelector('.node-kind');
+    const kindLength=kind?.firstChild?.textContent.length||0;
+    graphLabelMetrics.set(text,{full:!!state,cap:!!cap,fontStatus,width:Math.max(length?text.getSubStringLength(0,length):0,state?state.getComputedTextLength():0,kindLength?kind.getSubStringLength(0,kindLength):0)});
   }
+  const placed=new Map();
   for(const group of labels) {
-    const id=group.dataset.knowledgeNode,[worldX,worldY]=network.positions.get(id),text=group.querySelector('text');
+    const id=group.dataset.knowledgeNode,[worldX,worldY]=network.positions.get(id),text=nameOf(group),cap=group.querySelector('.node-caption');
     const r=nodeRadius(group)*(network.depths&&spatialLayout(network.layout)?network.depths.get(id)?.scale??1:1)*scale,gap=12;
     const x=worldX*scale+panX,y=worldY*scale+panY;
     if(x < -96 || y < -64 || x > viewport.width+96 || y > viewport.height+64){
@@ -522,13 +535,14 @@ function placeNetworkLabels() {
     }
     const state = text.querySelector('.node-state-label');
     const metric=graphLabelMetrics.get(text);
-    const width=metric.width,height=metric.full?32:16;
+    const unit=unitOf(cap||text),width=metric.width*unit,height=metric.cap?32:metric.full?32:16,top=metric.cap?22:13;
     // On the map a label that cannot sit beside its own dot waits for hover:
     // a name several rows away reads as belonging to a different record.
     const extraSlots=network.layout==='atlas'||network.layout==='map'?[]:[-2,2,-3,3,-4,4,-5,5,-6,6];
-    const candidates=[{x:r+gap,y:4},{x:-width/2,y:-r-gap},{x:-width/2,y:r+gap+height/2},{x:-r-gap-width,y:4},...extraSlots.map(step=>({x:r+gap,y:step*height}))];
+    const corners=[{x:r*.7+gap*.5,y:-r*.7-2},{x:r*.7+gap*.5,y:r*.7+12},{x:-r*.7-gap*.5-width,y:-r*.7-2},{x:-r*.7-gap*.5-width,y:r*.7+12}];
+    const candidates=[{x:r+gap,y:4},{x:-width/2,y:-r-gap},{x:-width/2,y:r+gap+height/2},{x:-r-gap-width,y:4},...corners,...extraSlots.map(step=>({x:r+gap,y:step*height}))];
     const cost=candidate=>{
-      const box={x:x+candidate.x-3,y:y+candidate.y-13,width:width+6,height};
+      const box={x:x+candidate.x-3,y:y+candidate.y-top,width:width+6,height};
       const outside=box.x<16||box.x+box.width>viewport.width-16||box.y<16||box.y+box.height>viewport.height-100;
       let hits=outside?10:0;
       const checked=new Set();
@@ -550,14 +564,38 @@ function placeNetworkLabels() {
     }
     graphLabelSlots.set(group,slot);
     const selected=candidates[slot];
-    text.setAttribute('x',selected.x);text.setAttribute('y',selected.y);
-    if (state) {
-      state.setAttribute('x', selected.x);
-      state.setAttribute('dy', 15);
-    }
+    const put=at=>{
+      if(cap)cap.setAttribute('transform','translate('+at.x/unit+' '+(at.y-4)/unit+')');
+      else{text.setAttribute('x',at.x/unit);text.setAttribute('y',at.y/unit);}
+      if(state){state.setAttribute('x',at.x/unit);state.setAttribute('dy',15/unit);}
+    };
+    put(selected);
+    if(!best.hits)placed.set(group,{candidates,put,slot});
     if(!best.hits&&(!overview||group.matches('.landmark,.invest-hit')))insert(best.box);
-    const tether=group.querySelector('.node-tether');if(tether){const tx=selected.x<0?selected.x+width/2:selected.x-4,ty=selected.y-4,d=Math.hypot(tx,ty)||1;tether.setAttribute('x1',tx/d*(r+4));tether.setAttribute('y1',ty/d*(r+4));tether.setAttribute('x2',tx);tether.setAttribute('y2',ty)}
+    const tether=group.querySelector('.node-tether');if(tether){const tx=selected.x<0?selected.x+width/2:selected.x-4,ty=selected.y-4,d=Math.hypot(tx,ty)||1;tether.setAttribute('x1',tx/d*(r+4)/unit);tether.setAttribute('y1',ty/d*(r+4)/unit);tether.setAttribute('x2',tx/unit);tether.setAttribute('y2',ty/unit)}
     group.classList.toggle('label-collision',best.hits>0);
+  }
+  // The estimate above works in assumed sizes. Check what was really drawn:
+  // a label that still lands on one already shown tries its other places,
+  // and is left for hover only when none of them is clear.
+  if(placed.size&&placed.size<=250){
+    const clash=(a,b)=>a.left+2<b.right&&a.right-2>b.left&&a.top+2<b.bottom&&a.bottom-2>b.top;
+    const rectOf=group=>(group.querySelector('.node-caption')||nameOf(group)).getBoundingClientRect();
+    const shown=[];
+    for(const group of labels){
+      const entry=placed.get(group);if(!entry)continue;
+      let box=rectOf(group);
+      if(shown.some(other=>clash(box,other))){
+        let clear=false;
+        for(let k=0;k<entry.candidates.length&&!clear;k++){
+          if(k===entry.slot)continue;
+          entry.put(entry.candidates[k]);box=rectOf(group);
+          if(!shown.some(other=>clash(box,other))){clear=true;graphLabelSlots.set(group,k);}
+        }
+        if(!clear){entry.put(entry.candidates[entry.slot]);group.classList.add('label-collision');continue;}
+      }
+      shown.push(box);
+    }
   }
 }
 function persistNetwork() {

@@ -603,10 +603,8 @@ html body .signal-node:is(.selected,:focus-visible,:hover) .node-shell {
 }
 html body .signal-node:is(.selected,:focus-visible) .node-pulse-ring {
   opacity: .7;
-  animation: map-node-pulse 2.2s ease-out infinite;
 }
 html body .network-stage .knowledge-edge.related {
-  animation: map-edge-breathe 2.4s ease-in-out infinite;
 }
 html[data-motion=false] .network-stage .signal-node,
 html[data-motion=false] .network-stage .knowledge-edge.related { animation: none; }
@@ -615,8 +613,8 @@ html[data-motion=false] .network-stage .knowledge-edge.related { animation: none
   html body .network-stage .knowledge-edge.related { animation: none; }
 }
 @keyframes map-node-arrive { from { opacity: 0; } to { opacity: 1; } }
-@keyframes map-node-pulse { 0%,100% { transform: scale(1); opacity: .56; } 55% { transform: scale(1.12); opacity: .12; } }
-@keyframes map-edge-breathe { 0%,100% { stroke-opacity: .72; } 50% { stroke-opacity: 1; } }
+
+
 html body .network-stage[data-layout=signal] .knowledge-svg[data-labels=auto] .landmark text {font-weight:650}
 .reading-workspace {position:fixed;inset:0;z-index:8;background:var(--ax-bg);color:var(--ax-ink);display:grid;grid-template-rows:auto minmax(0,1fr);padding:16px clamp(12px,2vw,32px) 20px;gap:18px;font-family:var(--font-sans)}
 .reading-workspace button,.reading-workspace select {font:inherit;color:var(--ax-ink);background:var(--ax-panel);border:1px solid var(--ax-line);border-radius:20px;padding:7px 13px;cursor:pointer}
@@ -872,3 +870,5 @@ html body .knowledge-svg.has-changes .change-new text{font-weight:600}
    so the new records can always carry their names. */
 html body #content .knowledge-svg.has-changes .knowledge-node:not(.change-new,.change-touched,.selected,:hover,:focus-visible) :is(text,.node-tether){opacity:0!important}
 html body #content .knowledge-svg.has-changes .knowledge-node.change-new :is(text,.node-tether){opacity:1!important}
+
+.knowledge-svg[data-label-lines="1"] .node-state-label{display:none}

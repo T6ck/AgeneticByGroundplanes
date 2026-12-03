@@ -2,18 +2,19 @@
    A ruled plot of links per record and the counts beside it, built from
    the records and links on screen. It uses the appearance variables, so
    it follows whichever palette the person chose. */
-.network-stage>.graph-reading{position:absolute;right:20px;top:64px;bottom:auto;left:auto;height:auto;max-height:calc(100% - 84px);overflow:auto;align-self:start;justify-self:end;z-index:3;width:372px;padding:14px 16px 12px;background:var(--ax-panel);border:1px solid var(--ax-line);border-radius:14px;color:var(--ax-ink);font-family:var(--font-sans,inherit);pointer-events:auto}
-.graph-reading h2{margin:0;font:500 10.5px/1.2 var(--font-mono,ui-monospace,monospace);letter-spacing:.18em;text-transform:uppercase;color:var(--ax-muted)}
+.network-stage>.graph-reading{position:absolute;right:20px;top:64px;bottom:auto;left:auto;height:auto;max-height:calc(100% - 84px);overflow:auto;align-self:start;justify-self:end;z-index:3;width:372px;padding:14px 16px 12px;background:var(--mat-bg,var(--ax-panel));-webkit-backdrop-filter:blur(var(--mat-blur,20px));backdrop-filter:blur(var(--mat-blur,20px));border:1px solid var(--glass-edge,var(--ax-line));box-shadow:inset 0 1px 0 var(--glass-hi,transparent);border-radius:18px;color:var(--ax-ink);font-family:var(--font-sans,inherit);pointer-events:auto}
+.graph-reading h2{margin:0;font:600 12px/1.2 var(--font-sans,inherit);color:var(--ax-ink)}
 .graph-reading .gr-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.graph-reading .gr-toggle{font:inherit;font-size:11.5px;color:var(--ax-muted);background:none;border:0;padding:6px 0 6px 10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.graph-reading .gr-toggle{font:500 12px/1 var(--font-sans,inherit);color:var(--ax-ink);background:color-mix(in srgb,var(--ax-ink) 6%,transparent);border:1px solid var(--glass-edge,var(--ax-line));border-radius:999px;padding:7px 12px;cursor:pointer}
 .graph-reading .gr-toggle:hover{color:var(--ax-ink)}
 .graph-reading .gr-toggle:focus-visible{outline:2px solid var(--ax-accent);outline-offset:2px;border-radius:4px}
 .graph-reading .gr-out{margin:8px 0 0;min-height:1.5em;font:11.5px/1.5 var(--font-mono,ui-monospace,monospace);color:var(--ax-ink);white-space:pre;overflow:hidden;text-overflow:ellipsis}
 .graph-reading .gr-out span{color:var(--ax-muted)}
+.graph-reading .gr-out[data-idle] span{font-family:var(--font-sans,inherit);white-space:normal}
 .graph-reading .gr-plot{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 6px;margin-top:8px}
 .graph-reading .gr-y{position:relative;height:74px;font:10px/1 var(--font-mono,ui-monospace,monospace);color:var(--ax-muted);font-variant-numeric:tabular-nums}
 .graph-reading .gr-y span{position:absolute;right:0;transform:translateY(-50%)}
-.graph-reading .gr-bars{position:relative;display:flex;align-items:flex-end;gap:1px;height:74px;border:1px solid var(--ax-line);background:var(--ax-bg);background-image:linear-gradient(var(--ax-line),var(--ax-line));background-size:100% 1px;background-position:0 50%;background-repeat:no-repeat}
+.graph-reading .gr-bars{position:relative;display:flex;align-items:flex-end;gap:1px;height:74px;border:1px solid var(--ax-line);border-radius:6px;overflow:hidden;background:var(--ax-bg);background-image:linear-gradient(var(--ax-line),var(--ax-line));background-size:100% 1px;background-position:0 50%;background-repeat:no-repeat}
 .graph-reading .gr-bars i{flex:1;min-width:0;display:block;background:var(--ax-ink);opacity:.62}
 .graph-reading .gr-bars i.none{height:2px!important;background:var(--ax-muted);opacity:.5}
 .graph-reading .gr-bars i.on{background:var(--ax-accent);opacity:1}

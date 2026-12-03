@@ -1,0 +1,23 @@
+/* The house system, the same rules the Groundplanes site and dashboards
+   follow, for every palette including custom ones. Loaded last.
+
+   Glass is for what floats: the dock, the inspector, the navigation and
+   menus. It is the palette's own panel colour at three quarters, blurred
+   and never saturated, with one hairline edge and one top highlight.
+   Labels are sentence case in the text face; the code face is for values,
+   IDs and times. */
+html body{--mat-bg:color-mix(in srgb,var(--ax-panel) 76%,transparent);--mat-blur:20px;
+  --glass-edge:color-mix(in srgb,var(--ax-ink) 11%,transparent);--glass-hi:color-mix(in srgb,#fff 7%,transparent)}
+html[data-scheme=light] body{--glass-hi:rgba(255,255,255,.85)}
+html body :is(.space-dock,#space-library,#space-inspector,.library-navigation,.network-add,.graph-navigation,.research-companion,.appearance-panel,.graph-settings),
+html body.mindspace #content .family-header{
+  -webkit-backdrop-filter:blur(var(--mat-blur))!important;backdrop-filter:blur(var(--mat-blur))!important}
+@media (prefers-reduced-transparency:reduce){
+  html body :is(.space-dock,#space-library,#space-inspector,.library-navigation,.network-add,.graph-navigation,.research-companion,.appearance-panel,.graph-settings),
+  html body.mindspace #content .family-header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--ax-panel)!important}}
+
+/* labels: sentence case, text face */
+html body .explorer-title,html body .network-context>span{font-family:var(--font-sans,inherit)!important;font-size:11.5px!important;font-weight:500;letter-spacing:0!important;text-transform:none!important}
+html body .exchange-item small{font:500 11px/1.3 var(--font-sans,inherit)!important;text-transform:none!important;letter-spacing:0!important}
+html body .canvas-card .kind{font:500 11px/1.3 var(--font-sans,inherit)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ax-muted)!important}
+html body #dialog .history-group h3{font:600 12px/1.2 var(--font-sans,inherit)!important;letter-spacing:0!important;text-transform:none!important}

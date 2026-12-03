@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Graph labels no longer sit on top of each other. On Freeform a record's name was never placed, only the small kind line above it, so names piled up; the name and its kind now move together. Every layout now checks where each label was actually drawn and moves any that still land on another. On the example workspace that takes Map from 6 hidden labels to 1, and Freeform from about 25 overlapping to none.
+- Zooming keeps labels beside their own marks: each label's scale is read from the label itself, because some layouts keep labels the same size as you zoom and some do not.
+- A chosen record is shown by a teal ring, its links in teal, and everything else stepping back. The endless pulse and glow on the chosen record are gone.
+- Every palette now draws the graph as a survey sheet, including Blueprint, Slate, Paper, Tide and your own. Context links take the palette's own second colour.
+- Glass is the same everywhere: the dock, inspector, navigation and menus are the palette's own panel colour at three quarters, blurred, never saturated, with one edge and one highlight.
+- Labels are in sentence case: Explorer, Example workspace, and the kind names on the graph. The second line under a label only shows when there is room for it.
+
 - In the Groundplane and Graphite palettes the graph is drawn as a survey sheet. The stage is a plain ruled sheet where it was a coloured haze. An area is a contour line where it was a soft cloud. A reference link is a hairline, a context link is a dashed ochre line and an assignment is a dotted teal line, so the kind of a link is read from how it is drawn. Other palettes are unchanged.
 - The screenshots in the gallery are retaken with the new look.
 
