@@ -23,7 +23,6 @@ const page=await browser.newPage({viewport:{width:1440,height:1000}});
 const errors=[];page.on('pageerror',error=>errors.push(error.message));
 const checks=[];
 const pickLayout=key=>page.locator('.map-view-switch [data-key="'+key+'"]').click();
-const turn=key=>page.locator('.orientation-control [data-key="'+key+'"]').click();
 async function check(name,run){await run();checks.push(name);console.log('PASS '+name);}
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
@@ -69,20 +68,20 @@ try{
      const row={records:count,links:links.length,path:stats(pathTimes)};
      if(count<=1200){
       data=freshProfile('Atlas benchmark');data.files=files;data.links=links;ensureStudio();
-      activeSpace().graphLayout='spatial';activeSpace().spatialCamera={x:460,y:350,scale:.9};
+      activeSpace().graphLayout='map';activeSpace().mapCamera={x:460,y:350,scale:.9};
       network.space=null;network.signature='';network.focus=null;network.search='';render();
       await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       const svg=document.querySelector('.knowledge-svg'),times=[],labels=[];
       for(let i=0;i<14;i++){
-       const t=performance.now();network.orientation=homeOrientation(atlasHomeAngle+i*.02);paintSpatialGraph(svg,true);
+       const t=performance.now();network.camera={...network.camera,scale:.9+i*.01};moveGraphCamera();
        const t1=performance.now();placeNetworkLabels();const t2=performance.now();
        if(i>=2){times.push(t1-t);labels.push(t2-t1);}
        await new Promise(requestAnimationFrame);
       }
-      const start=performance.now();paintSpatialGraph(svg);
+      const start=performance.now();calculateNetwork(true);
       const finished=performance.now();placeNetworkLabels();
       row.releaseMs=+(performance.now()-start).toFixed(1);row.releaseGeometryMs=+(finished-start).toFixed(1);
-      Object.assign(row,{orbitUpdate:stats(times),labelPlacement:stats(labels),svgNodes:svg.querySelectorAll('*').length});
+      Object.assign(row,{cameraUpdate:stats(times),labelPlacement:stats(labels),svgNodes:svg.querySelectorAll('*').length});
      }
      rows.push(row);
     }
@@ -92,20 +91,22 @@ try{
   console.log('GRAPH BENCHMARK '+JSON.stringify(metrics));
   await writeFile(out+'/investigation-benchmark.json',JSON.stringify(metrics,null,2));
  }
- await check('atlas rotates actual records, Flow preserves links, and Freeform retains manual positions',async()=>{
+ await check('Map, Matrix, Flow and Freeform show the same records and links, and Freeform retains manual positions',async()=>{
   const layout=async key=>{
     await pickLayout(key);
     await page.locator('.network-stage[data-layout="'+key+'"]').waitFor();
   };
-  await layout('spatial');
+  await layout('map');
   const ids=await page.locator('.knowledge-node').evaluateAll(nodes=>nodes.map(n=>n.dataset.knowledgeNode).sort());
   const count=await page.locator('.knowledge-edge').count();
-  const first=page.locator('.knowledge-node').first(),before=await first.getAttribute('transform');
-  await turn('right');
-  assert.notEqual(await first.getAttribute('transform'),before);
   await page.evaluate(()=>{appearance().theme='graphite';render();});
-  await page.screenshot({path:out+'/atlas-dark.png'});
-  const angle=await page.evaluate(()=>activeSpace().spatialOrientation);
+  await page.screenshot({path:out+'/map-dark.png'});
+  await layout('matrix');await page.locator('.matrix-svg').waitFor();
+  const marks=await page.evaluate(()=>{const {nodes,links}=networkData();return matrixOrder(nodes,links).total;});
+  assert.ok(marks>0);
+  assert.equal(await page.locator('.matrix-cell').count(),marks);
+  assert.equal(await page.locator('.matrix-row-label').count(),ids.length);
+  await page.screenshot({path:out+'/matrix-dark.png'});
   await layout('flow');
   assert.equal(await page.locator('.flow-columns text').count(),3);
   assert.equal(await page.locator('path.knowledge-edge').count(),count);
@@ -125,117 +126,60 @@ try{
   await page.locator('[data-network="arrange"]').first().click();
   await page.locator('[data-network="undo-arrange"]').waitFor();
   const manual=await page.evaluate(()=>JSON.stringify(activeSpace().graphPositions));
-  await layout('spatial');
-  assert.ok(await page.evaluate(q=>network.orientation.every((v,i)=>Math.abs(v-q[i])<1e-10),angle));
+  await layout('map');
   assert.deepEqual(await page.locator('.knowledge-node').evaluateAll(nodes=>nodes.map(n=>n.dataset.knowledgeNode).sort()),ids);
-  await page.reload();await page.locator('.reading-bar [data-reading=map]').click();await page.locator('.network-stage[data-layout=spatial]').waitFor();
-  assert.ok(await page.evaluate(q=>network.orientation.every((v,i)=>Math.abs(v-q[i])<1e-10),angle));
+  await page.reload();await page.locator('.reading-bar [data-reading=map]').click();await page.locator('.network-stage[data-layout=map]').waitFor();
   assert.equal(await page.evaluate(()=>JSON.stringify(activeSpace().graphPositions)),manual);
   await page.evaluate(()=>{appearance().theme='porcelain';render()});
-  await page.screenshot({path:out+'/atlas-light.png'});
+  await page.screenshot({path:out+'/map-light.png'});
  });
- await check('vertical drags, roll and record pulls move the visible geometry and keep real links attached',async()=>{
-  const angle={selectOption:turn};
-  const svg=page.locator('.knowledge-svg');
-  const snapshot=()=>page.evaluate(()=>{
-    const svg=document.querySelector('.knowledge-svg'),nodes={},edges={};
-    for(const node of svg.querySelectorAll('.knowledge-node')){
-      const m=node.transform.baseVal.consolidate().matrix;
-      nodes[node.dataset.knowledgeNode]=[m.e,m.f];
-    }
-    for(const edge of svg.querySelectorAll('.knowledge-edge')){
-      const a=edge.getPointAtLength(0),b=edge.getPointAtLength(edge.getTotalLength());
-      const {source,target,kind}=edge.dataset;
-      if(Math.hypot(a.x-nodes[source][0],a.y-nodes[source][1])>.15||Math.hypot(b.x-nodes[target][0],b.y-nodes[target][1])>.15)throw Error('Detached '+source+' → '+target);
-      edges[[source,target,kind]]=edge.getAttribute('d');
-    }
-    return {nodes,edges,q:network.orientation,face:svg.querySelector('#solid-file').innerHTML};
+ await check('Matrix reads the cell under the pointer, opens a record from its name and fits a phone',async()=>{
+  await pickLayout('matrix');await page.locator('.matrix-svg').waitFor();
+  const probe=await page.evaluate(()=>{
+    const m=document.querySelector('.link-matrix').__matrix,[key]=m.cells.keys(),[from,to]=key.split('\u0000'),name=id=>m.order[m.index.get(id)].name.replace(/\.md$/i,'');
+    return {i:m.index.get(from),j:m.index.get(to),from:name(from),to:name(to),cell:parseFloat(document.querySelector('.matrix-svg').style.getPropertyValue('--cell'))};
   });
-  const saveShot=async name=>{await page.screenshot({path:out+'/'+name+'.png'});};
-  await angle.selectOption('reset');
-  await page.locator('[data-network=fit]').first().click();
-  await page.mouse.move(2,2);
-  const initial=await snapshot();await saveShot('atlas-front');
-  const box=await svg.boundingBox(),x=box.x+box.width*.65,y=box.y+box.height*.54;
-  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y+140,{steps:10});await page.mouse.up();
-  const pitched=await snapshot();assert.notDeepEqual(pitched.q,initial.q);assert.notDeepEqual(pitched.edges,initial.edges);assert.notEqual(pitched.face,initial.face);
-  const ids=Object.keys(initial.nodes);
-  assert.ok(ids.some(id=>Math.abs(pitched.nodes[id][1]-initial.nodes[id][1])>25));
-  await page.mouse.move(2,2);await saveShot('atlas-tilt');
-  await page.keyboard.down('Alt');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+105,y,{steps:8});await page.mouse.up();await page.keyboard.up('Alt');
-  const rolled=await snapshot();assert.notDeepEqual(rolled.q,pitched.q);
-  await page.mouse.move(2,2);await saveShot('atlas-roll');
-  await page.keyboard.down('Shift');await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+30,y+21,{steps:4});await page.mouse.up();await page.keyboard.up('Shift');
-  assert.deepEqual((await snapshot()).q,rolled.q);
-  await angle.selectOption('reset');
-  await pickLayout('spatial');await page.locator('.network-stage[data-layout=spatial]').waitFor();
-  await page.mouse.move(2,2);await saveShot('spatial-home');
-  await angle.selectOption('up');await angle.selectOption('right');await saveShot('spatial-turned');
-  const start=await snapshot();
-  const hit=await page.evaluate(()=>{
-    const graph=indexedGraph(document.querySelector('.knowledge-svg'));
-    for(const [id,el] of [...graph.nodes].sort((a,b)=>graph.edges.get(b[0]).length-graph.edges.get(a[0]).length)){
-      const {e:x,f:y}=el.getScreenCTM();
-      if(!graph.edges.get(id).length||document.elementFromPoint(x,y)?.closest('.knowledge-node')!==el)continue;
-      const weights=neighborWeights(graph,id);
-      if([...weights.values()].includes(.42))return {id,x,y,weights:[...weights]};
-    }
-  });
-  assert.ok(hit,'a visible connected record must be draggable');
-  await page.mouse.move(hit.x,hit.y);
-  const traces=await page.locator('.spatial-signals mpath').evaluateAll(paths=>paths.map(p=>document.querySelector(p.getAttribute('href'))?.classList.contains('related')));
-  assert.ok(traces.length>0&&traces.every(Boolean));
-  await page.mouse.move(hit.x,hit.y);await page.mouse.down();await page.mouse.move(hit.x+82,hit.y-46,{steps:10});
-  await page.waitForFunction(()=>!!network.pull);
-  const pulled=await snapshot(),dist=(id,a,b)=>Math.hypot(...a.nodes[id].map((v,i)=>v-b.nodes[id][i]));
-  const travel=dist(hit.id,pulled,start);assert.ok(travel>40);
-  for(const [id,w] of hit.weights.filter(([,w])=>w===.42)){
-    const motion=dist(id,pulled,start);assert.ok(motion>3&&motion<travel);
-  }
-  for(const id of Object.keys(start.nodes))if(!hit.weights.some(([member])=>member===id))assert.deepEqual(pulled.nodes[id],start.nodes[id]);
-  assert.notDeepEqual(pulled.edges,start.edges);await saveShot('spatial-pull');
-  await page.mouse.up();await page.waitForFunction(()=>!network.pull);
-  assert.deepEqual((await snapshot()).nodes,start.nodes);
-  assert.equal(await page.locator('#space-inspector:visible').count(),0);
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.mouse.move(1,1);await page.mouse.move(hit.x,hit.y);
-  await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches&&document.querySelectorAll('.spatial-signals mpath').length===0);
-  await page.mouse.down();await page.mouse.move(hit.x+28,hit.y-16,{steps:3});await page.mouse.up();
-  assert.equal(await page.evaluate(()=>network.pull),null);
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.reload();await page.locator('.reading-bar [data-reading=map]').click();await page.locator('.network-stage[data-layout=spatial]').waitFor();
-  const restored=await snapshot();
-  assert.ok(restored.q.every((v,i)=>Math.abs(v-start.q[i])<1e-10));
-  await pickLayout('spatial');await page.locator('.network-stage[data-layout=spatial]').waitFor();
+  const grid=await page.locator('.matrix-hit').boundingBox();
+  await page.mouse.move(grid.x+(probe.j+.5)*probe.cell,grid.y+(probe.i+.5)*probe.cell);
+  assert.ok((await page.locator('.matrix-readout').innerText()).startsWith(probe.from+' links to '+probe.to+' ('));
+  assert.equal(await page.locator('.matrix-row-band').getAttribute('visibility'),'visible');
+  await page.screenshot({path:out+'/matrix-read.png'});
+  const name=page.locator('.matrix-row-label').first();
+  await name.click();
+  await page.waitForSelector('#space-inspector:not([hidden])');
+  await page.locator('[aria-label="Close inspector"]').click();
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.matrix-svg').waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:out+'/matrix-phone.png'});
+  await page.setViewportSize({width:1440,height:1000});
+  await pickLayout('map');await page.locator('.network-stage[data-layout=map]').waitFor();
  });
- await check('all five graph views keep the same records, investigation and keyboard targets, and Orbit remembers its center',async()=>{
+ await check('every graph view keeps the same records and investigation, and the view switch fits a phone',async()=>{
   const layouts=page.locator('.map-view-switch'),pane=page.locator('#investigation-pane');
   assert.equal(await layouts.count(),1);
   await page.locator('.invest-entry').click();
   const ids=async()=>page.locator('.knowledge-node').evaluateAll(ns=>ns.map(n=>n.dataset.knowledgeNode).sort());
   const original=await ids(),edges=await page.locator('.knowledge-edge').count();
-  for(const name of ['map','spatial','orbit','flow','freeform']){
+  for(const name of ['map','flow','freeform']){
     await pickLayout(name);
     await page.locator('.network-stage[data-layout='+name+']').waitFor();
     assert.deepEqual(await ids(),original);assert.equal(await page.locator('.knowledge-edge').count(),edges);
     assert.ok(await page.locator('.invest-link').count()>0);
     assert.equal(await page.locator('.knowledge-node[tabindex="0"]').count(),1);
   }
+  await pickLayout('matrix');await page.locator('.matrix-svg').waitFor();
+  assert.equal(await page.locator('.matrix-row-label').count(),original.length);
+  assert.ok(await page.locator('.matrix-cell.is-traced').count()>0);
   await pane.locator('[data-invest=close]').click();
-  await pickLayout('orbit');
-  const target=await page.locator('.atlas-record:not(.orbit-center)').first().getAttribute('data-knowledge-node');
-  await page.locator('.knowledge-file-list [data-network=open][data-key="'+target+'"]').click();
-  await page.locator('[data-network=orbit-root]').click();
-  await page.waitForFunction(id=>network.orbit.root===id,target);
-  await page.reload();await page.locator('.reading-bar [data-reading=map]').click();await page.locator('.network-stage[data-layout=orbit]').waitFor();
-  assert.equal(await page.locator('.orbit-center').getAttribute('data-knowledge-node'),target);
   await page.setViewportSize({width:390,height:844});
-  for(const name of ['map','spatial','orbit','flow','freeform']){
+  for(const name of ['map','matrix','flow','freeform']){
     const control=page.locator('.map-view-switch');await pickLayout(name);
     await page.locator('.network-stage[data-layout='+name+']').waitFor();
     const box=await control.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=391);
   }
   await page.setViewportSize({width:1440,height:1000});
+  await pickLayout('map');await page.locator('.network-stage[data-layout=map]').waitFor();
  });
  await check('Investigate explains a live route, restores the query after reload and detects a missing endpoint',async()=>{
   const baseline=await page.evaluate(()=>structuredClone(data));
@@ -263,15 +207,13 @@ try{
    assert.equal(await page.locator('#invest-to option:checked').innerText(),'Record unavailable');
   }finally{await page.evaluate(async base=>{data=base;network.search='';await save();render();},baseline);}
  });
- await check('region membership lights actual records and stays aligned while rotating or framing on mobile',async()=>{
-  await pickLayout('spatial');await page.locator('.network-stage[data-layout=spatial]').waitFor();
+ await check('region membership lights actual records and stays aligned while framing, including on mobile',async()=>{
+  await pickLayout('map');await page.locator('.network-stage[data-layout=map]').waitFor();
   const pane=page.locator('#investigation-pane'),entry=page.locator('.invest-entry');
   await entry.click();await pane.locator('[data-invest=tab][data-key=regions]').click();
   const rows=await pane.locator('.region-members li').count();
   assert.ok(rows>0);assert.equal(await page.locator('.invest-hit').count(),rows);
-  // The region outline was drawn only in the retired Relief map; in 3D the
-  // highlighted members themselves must survive a turn.
-  await turn('right');assert.equal(await page.locator('.invest-hit').count(),rows);
+  await page.locator('[data-network=fit]').first().click();assert.equal(await page.locator('.invest-hit').count(),rows);
   await page.screenshot({path:out+'/investigation-region.png'});
   await page.setViewportSize({width:390,height:844});await pane.locator('[data-invest=frame]').click();
   assert.equal(await pane.isVisible(),false);assert.ok(await page.locator('.invest-hit').count()>0);
@@ -370,7 +312,7 @@ try{
    assert.equal(await page.locator('#invest-to').inputValue(),'transcript-149');
   }finally{await page.evaluate(async base=>{data=base;await save();render();},source);}
  });
- await check('a search result can recover its neighbors, including on a narrow Atlas',async()=>{
+ await check('a search result can recover its neighbors, including on a phone',async()=>{
   const note='Project brief';
   await page.locator('#knowledge-query').fill(note);
   await page.locator('.knowledge-file-list [data-network=open]').filter({hasText:note}).first().click();
@@ -380,15 +322,15 @@ try{
   await page.locator('.depth-control [data-network=all]').click();
   await page.setViewportSize({width:390,height:844});
   await page.locator('[data-network=fit]').click();
-  await turn('left');
   await pickLayout('flow');
   await page.locator('.network-stage[data-layout=flow]').waitFor();
-  await pickLayout('spatial');
-  await page.locator('.network-stage[data-layout=spatial]').waitFor();
+  await pickLayout('matrix');
+  await page.locator('.network-stage[data-layout=matrix] .matrix-svg').waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.doesNotMatch(await page.locator('#toast').textContent(),/Cannot set properties/);
-  await page.screenshot({path:out+'/atlas-mobile.png'});
+  await page.screenshot({path:out+'/matrix-mobile.png'});
   await page.setViewportSize({width:1440,height:1000});
+  await pickLayout('map');await page.locator('.network-stage[data-layout=map]').waitFor();
   await page.locator('[data-network=fit]').click();
  });
  await check('dense graph keeps labels and the cursor anchor stable through a wheel burst', async()=>{
@@ -802,7 +744,7 @@ try{
   await check(theme+' respects independent grid and heading settings',async()=>{
    assert.notEqual(await page.locator('.grid-field').first().evaluate(e=>getComputedStyle(e).display),'none');
    await page.evaluate(()=>navigateDialog());
-   assert.match(await page.locator('#dialog h2').evaluate(e=>getComputedStyle(e).fontFamily),/Instrument Sans/);
+   assert.match(await page.locator('#dialog h2').evaluate(e=>getComputedStyle(e).fontFamily),/IBM Plex Sans/);
    await page.locator('#dialog [data-act="close"]').click();
   });
   await page.screenshot({path:out+'/'+theme+'-graph.png'});

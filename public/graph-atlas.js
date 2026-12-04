@@ -2,11 +2,12 @@
 
 // The atlas surface supplies orientation. Only workspace records and saved links
 // participate in selection, counts, search, and traversal.
-// Map is the default: a flat, readable plan of the workspace. Trace map,
-// Relief map and Clusters drew the same groups in harder-to-read ways and
-// now open as Map; their saved settings are left in place, unused.
-const graphLayouts = {map:'Map',flow:'Flow',orbit:'Orbit',spatial:'3D',freeform:'Freeform'};
-const retiredLayouts = new Set(['signal','atlas','clusters']);
+// Map is the default: a flat, readable plan of the workspace. Matrix lists
+// every saved link as a cell. Trace map, Relief map, Clusters, Orbit and
+// 3D drew the same links in harder-to-read ways and now open as Map; their
+// saved settings are left in place, unused.
+const graphLayouts = {map:'Map',matrix:'Matrix',flow:'Flow',freeform:'Freeform'};
+const retiredLayouts = new Set(['signal','atlas','clusters','orbit','spatial']);
 const graphLayoutHelp = {
   map:'Each shaded area is a group of linked records. Records with no links wait on the ground line. Hover a record to see what it connects to.',
   signal:'Saved links form the trace. Select a record to isolate its immediate evidence.',
@@ -15,6 +16,7 @@ const graphLayoutHelp = {
   clusters:'Compare connected groups and open a record to inspect the source.',
   orbit:'Read outward from a selected record. Open another record to recenter.',
   flow:'Read saved links across the work sequence.',
+  matrix:'Each row is a record and each filled cell is a saved link to the record in that column. Point at a cell to read it. Select a name to open the record.',
   freeform:'Arrange records yourself, then save the workspace.'
 };
 const atlasHomeAngle = -.28;
