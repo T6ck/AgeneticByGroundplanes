@@ -7,11 +7,11 @@ const source=readFileSync('public/graph-atlas.js','utf8');
 const api=runInNewContext(source+'\n({planeArrangement,atlasCloud,homeOrientation,savedOrientation,composeRotation,axisRotation,viewMatrix,projectPoint,spatialCloud,flowArrangement,orbitArrangement,clusterArrangement,workspaceGraphLayout,graphCameraKey})');
 test('new spaces open in Map, retired views open as Map, and manual layouts keep their camera',()=>{
   assert.equal(api.workspaceGraphLayout({}), 'map');
-  for(const old of ['signal','atlas','clusters'])assert.equal(api.workspaceGraphLayout({graphLayout:old}),'map');
+  for(const old of ['signal','atlas','clusters','orbit','spatial'])assert.equal(api.workspaceGraphLayout({graphLayout:old}),'map');
   assert.equal(api.workspaceGraphLayout({graphPositions:{a:[10,4]}}),'freeform');
   assert.equal(api.workspaceGraphLayout({graphCamera:{scale:.5,x:0,y:0}}),'freeform');
   assert.equal(api.workspaceGraphLayout({graphLayout:'flow',graphPositions:{a:[1,2]}}),'flow');
-  assert.equal(new Set(['map','spatial','orbit','flow','freeform'].map(api.graphCameraKey)).size,5);
+  assert.equal(new Set(['map','matrix','flow','freeform'].map(api.graphCameraKey)).size,4);
 });
 test('every record has finite stable coordinates, including unlinked notes and disconnected pairs',()=>{
   const nodes=Array.from({length:1500},(_,i)=>({id:'n'+i,name:'Item '+i,kind:i%11?'file':'agent'}));

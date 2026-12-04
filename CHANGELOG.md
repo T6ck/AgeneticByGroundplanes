@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New graph view: Matrix. Every record is a row and a column, and each filled cell is one saved link from the row to the column, coloured by its kind: saved link, wiki link, context, model or assignment. Rows are grouped by record type with the most linked first. The margin counts each record's links out and in, and the line above gives the total, the density and how many records have no links. Point at a cell and the line below names both records and the kind of link, and says when the link also runs the other way. Select a name to open the record. An open investigation outlines the links on its route. On a phone the names give way to row numbers so the grid still fits.
+- Orbit and 3D are retired. A workspace saved in either opens in Map, and its saved settings are left in place, unused.
+- The two house palettes match the current Groundplanes site and dashboards: neutral grey with steel blue, and neutral graphite with steel blue, where they were warm mineral and graphite with signal teal.
+- Type is IBM Plex Sans for the interface and Source Serif 4 for titles, the same as the site. Both ship with the app under the SIL Open Font License.
+- Surfaces are plain: the top bar runs flush across the window with one line under it, view switches are tabs with an underline, controls have square corners, and panels are solid instead of frosted. The coloured haze behind the graph is gone; the dot grid is still there if you turn it on in Appearance.
+- The screenshots in the gallery are retaken with the new look.
+
 - Muted text and the green status colour now meet the 4.5:1 contrast minimum: a touch lighter in the dark themes and a touch darker for the light Groundplane theme, the same values as the website and dashboard.
 - Graph labels no longer sit on top of each other. On Freeform a record's name was never placed, only the small kind line above it, so names piled up; the name and its kind now move together. Every layout now checks where each label was actually drawn and moves any that still land on another. On the example workspace that takes Map from 6 hidden labels to 1, and Freeform from about 25 overlapping to none.
 - Zooming keeps labels beside their own marks: each label's scale is read from the label itself, because some layouts keep labels the same size as you zoom and some do not.

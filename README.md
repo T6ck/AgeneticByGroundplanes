@@ -27,12 +27,11 @@ Open **Navigate → Releases → Check for updates** to see your installed versi
 
 ## Reading the graph
 
-Graph has five views, picked from one switch.
+Graph has four views, picked from one switch.
 
 - **Map** is the default. Linked records settle into named areas, and records with no links wait on a ground line underneath. Hover a record to light its links. Click an area's name to zoom to that area.
+- **Matrix** lists every record as a row and a column. A filled cell is a saved link from the row to the column, coloured by its kind. Rows are grouped by type with the most linked first, and the margin counts each record's links out and in. Point at a cell to read it, and select a name to open the record.
 - **Flow** lays out sources, agents, models and tasks in columns, so saved links read across the work sequence.
-- **Orbit** shows how many links separate each record from the one you select. Open another record to put it at the center.
-- **3D** turns the graph. Drag empty space to turn it, drag a record to pull its linked records forward, and use the small buttons to tilt.
 - **Freeform** keeps records where you put them.
 
 **Changes** compares the workspace with a saved checkpoint: new, renamed and removed records, and new and removed links. Checkpoints hold names and links only, and stay on your device.

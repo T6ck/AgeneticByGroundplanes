@@ -1,0 +1,99 @@
+/* Plain surfaces, matching groundplanes.com (December 2026).
+   Loaded last. Frosted glass, capsule bars, pill buttons and the grid
+   behind the graph are what every generated interface shares; the app
+   now uses the same solid panels, hairlines, underline tabs and square
+   controls as the Groundplanes site and dashboards. Colour still comes
+   from the chosen palette. Rules here start with html:not(#_) so they
+   outrank the older sheets without a selector race. */
+html:not(#_) body *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* the top bar: full width, flush to the top, one hairline under it */
+html:not(#_) body #content .knowledge-header,html:not(#_) body .knowledge-header{
+  top:0!important;left:0!important;right:0!important;height:66px!important;
+  border-radius:0!important;border:0!important;border-bottom:1px solid var(--ax-line)!important;
+  box-shadow:none!important;background:var(--ax-panel)!important;padding:0 20px!important}
+
+/* view switches are tabs: an underline under the chosen one */
+html:not(#_) body :is(.view-switch,.map-view-switch){
+  border:0!important;border-radius:0!important;background:none!important;padding:0!important;gap:16px!important;
+  box-shadow:inset 0 -1px 0 var(--ax-line)!important}
+html:not(#_) body :is(.view-switch,.map-view-switch) button{
+  border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+  padding:8px 2px!important;color:var(--ax-muted)!important}
+html:not(#_) body :is(.view-switch,.map-view-switch) :is(button.active,button[aria-pressed=true],button[aria-checked=true]){
+  color:var(--ax-ink)!important;box-shadow:inset 0 -2px 0 var(--ax-ink)!important}
+
+/* controls are square-cornered, not capsules */
+html:not(#_) body :is(button,.button,select,input,textarea,.network-add,.graph-navigation,.reading-panel,.graph-reading,.knowledge-space,.type-filters button,.chip,.pill){border-radius:6px!important}
+html:not(#_) body :is(.network-add,.graph-navigation,.graph-reading,.reading-panel){background:var(--ax-panel)!important;box-shadow:none!important}
+
+/* panels that floated as glass are solid sheets */
+html:not(#_) body :is(.research-companion,.appearance-panel,.graph-settings,.space-dock,dialog,#space-inspector,#space-library,.mind-card,.community-compose){
+  background:var(--ax-panel)!important;border:1px solid var(--ax-line)!important;border-radius:10px!important;
+  box-shadow:0 12px 28px -18px rgba(0,0,0,.35)!important}
+
+/* no grid behind the graph unless the person turned it on in Appearance */
+html[data-grid=false]:not(#_) body .grid-field{display:none!important}
+
+/* small labels are sentences, not tracked capitals */
+html:not(#_) body :is(.network-context>span,.section-kicker,.layout-kicker){text-transform:none!important;letter-spacing:0!important;font-family:var(--font-sans)!important;font-size:12px!important}
+
+/* the row that holds the layout tabs is not a card */
+html:not(#_) body .graph-view-tools{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+
+/* Matrix view. Every colour comes from the chosen palette. */
+.network-stage[data-layout=matrix] :is(.graph-navigation,.edge-key){display:none!important}
+.link-matrix{position:absolute;left:32px;right:24px;top:300px;bottom:60px;display:flex;flex-direction:column;gap:10px;min-height:0;z-index:2}
+.matrix-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;font-size:12px;color:var(--ax-muted);padding-bottom:9px;border-bottom:1px solid var(--ax-line)}
+.matrix-summary b{font-family:var(--font-mono);font-weight:400;color:var(--ax-ink)}
+.matrix-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto}
+.matrix-legend span{display:inline-flex;align-items:center;gap:6px}
+.matrix-swatch{width:9px;height:9px;border-radius:2px;display:inline-block}
+.matrix-scroll{flex:1;min-height:0;overflow:auto}
+.matrix-svg{display:block;font-family:var(--font-sans);user-select:none}
+.matrix-field{fill:var(--ax-panel);stroke:var(--ax-line)}
+.matrix-hair{stroke:var(--ax-line);stroke-width:1;opacity:.45}
+.matrix-diagonal rect{fill:var(--ax-raised)}
+.matrix-blocks line{stroke:var(--ax-muted);stroke-width:1;opacity:.55}
+.matrix-block-name{font-size:10.5px;fill:var(--ax-muted)}
+.matrix-block-tick{fill:var(--ax-muted)}
+.matrix-band{fill:var(--ax-ink);opacity:.06;pointer-events:none}
+.matrix-cell.reference,.matrix-swatch.reference{fill:var(--ax-accent);background:var(--ax-accent)}
+.matrix-cell.context,.matrix-swatch.context{fill:var(--node-agent);background:var(--node-agent)}
+.matrix-cell.model,.matrix-swatch.model{fill:var(--node-model);background:var(--node-model)}
+.matrix-cell.assignment,.matrix-swatch.assignment{fill:var(--node-task);background:var(--node-task)}
+.matrix-cells{pointer-events:none}
+.matrix-row-label,.matrix-col-label{font-size:11px;fill:var(--ax-muted);cursor:pointer}
+.matrix-row-label:hover,.matrix-col-label:hover,.matrix-labels .is-lit{fill:var(--ax-ink)}
+.matrix-labels .is-selected{fill:var(--ax-ink);font-weight:600}
+.matrix-row-label:focus-visible{outline:none;fill:var(--ax-accent);text-decoration:underline}
+.matrix-margin-head{font-size:10.5px;fill:var(--ax-muted)}
+.matrix-out{fill:var(--ax-ink);opacity:.7}
+.matrix-in{fill:var(--ax-muted);opacity:.45}
+.matrix-count{font-family:var(--font-mono);font-size:10px;fill:var(--ax-muted)}
+.matrix-hit{fill:transparent;cursor:crosshair}
+.matrix-readout{margin:0;min-height:18px;font-size:12px;color:var(--ax-ink);font-family:var(--font-sans)}
+/* the cells fill in row by row when the view opens */
+.matrix-svg.is-entering .matrix-cell{animation:matrixIn .32s cubic-bezier(.2,0,0,1) both;animation-delay:calc(min(var(--row),40) * 12ms)}
+@keyframes matrixIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.matrix-svg.is-entering .matrix-cell{animation:none}}
+html[data-motion=false] .matrix-svg.is-entering .matrix-cell{animation:none}
+@media (max-width:760px){.link-matrix{left:12px;right:12px}.matrix-legend{margin-left:0}}
+.matrix-index{font-family:var(--font-mono);font-size:10px;fill:var(--ax-muted);opacity:.8}
+.matrix-col-label{font-family:var(--font-mono);font-size:9.5px}
+.matrix-cell.wikilink,.matrix-swatch.wikilink{fill:color-mix(in srgb,var(--ax-accent) 58%,var(--ax-panel));background:color-mix(in srgb,var(--ax-accent) 58%,var(--ax-panel))}
+.matrix-cell:not(.reference):not(.wikilink):not(.context):not(.model):not(.assignment){fill:var(--ax-muted)}
+
+/* no colour haze behind the work; the dot grid stays for people who turn it on */
+html:not(#_):not([data-grid=true]) body :is(.network-stage,.space-stage){background-image:none!important;background-color:var(--ax-bg)!important}
+html:not(#_)[data-grid=true] body .network-stage{background-color:var(--ax-bg)!important}
+html:not(#_) body .community-shell{background:var(--ax-bg)!important}
+html:not(#_) body :is(.depth-wash,.theme-preview::before){display:none!important}
+/* the graph starts right under the flat top bar */
+html:not(#_) body .network-stage{top:66px!important}
+.matrix-cell.is-traced{stroke:var(--ax-ink);stroke-width:1.5}
+
+/* the Files view's top bar matches the graph's: flush, full width, one hairline */
+html:not(#_) body :is(.desk-header,.reading-bar){
+  top:0!important;margin:0!important;border-radius:0!important;border:0!important;border-bottom:1px solid var(--ax-line)!important;
+  box-shadow:none!important;background:var(--ax-panel)!important}

@@ -1,17 +1,17 @@
 /* Groundplane materials. Source tokens supplied in the visual brief. */
 :root{
- --k0:#10181c;--k1:#172126;--k2:#1b272d;--k3:#202d34;--k4:#26343b;--k5:#2d3c44;
- --line-1:rgba(243,242,237,.06);--line-2:rgba(243,242,237,.11);--line-3:rgba(243,242,237,.20);
- --w0:#f3f2ed;--w1:#d3d8d6;--w2:#9aa7aa;--w3:#829195;
- --g0:#8db49a;--g1:#6f9a7b;--g2:#668b70;--g-edge:rgba(111,154,123,.40);--g-wash:rgba(111,154,123,.14);
- --a0:#84c1ba;--a1:#5fa9a1;--a2:#347e78;--amber:#c58a45;--crit:#d26d57;
- --mat-bg:rgba(27,39,45,.74);--mat-blur:20px;--mat-edge:rgba(245,243,238,.09);--mat-hi:rgba(255,255,255,.045);
- --mat-shadow:0 1px 2px rgba(0,0,0,.5),0 12px 32px -12px rgba(0,0,0,.7);
- --mat-raise:0 1px 0 rgba(255,255,255,.05) inset,0 18px 44px -16px rgba(0,0,0,.85);
- --elev-1:var(--mat-shadow);--elev-2:var(--mat-raise);
- --r-xs:6px;--r-sm:10px;--r-md:14px;--r-lg:20px;
- --font-serif:'Playfair Display',Georgia,serif;--font-sans:'Instrument Sans',Arial,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace;
- --t-fast:170ms;--t-mid:420ms;--ease-out:cubic-bezier(.22,1,.36,1);--grid:64px;--grid-ink:rgba(245,243,238,.05);
+ --k0:#111113;--k1:#18181b;--k2:#1d1d21;--k3:#232327;--k4:#29292e;--k5:#303036;
+ --line-1:rgba(255,255,255,.06);--line-2:rgba(255,255,255,.10);--line-3:rgba(255,255,255,.18);
+ --w0:#ededef;--w1:#c9c9ce;--w2:#9d9da5;--w3:#8e8e96;
+ --g0:#7fca97;--g1:#5cb87d;--g2:#469a64;--g-edge:rgba(92,184,125,.40);--g-wash:rgba(92,184,125,.14);
+ --a0:#9ab8e6;--a1:#6f9bd8;--a2:#4c79b8;--amber:#d9a24a;--crit:#e5655a;
+ --mat-bg:var(--ax-panel,#18181b);--mat-blur:0px;--mat-edge:var(--ax-line,rgba(255,255,255,.10));--mat-hi:transparent;
+ --mat-shadow:0 1px 2px rgba(0,0,0,.25);
+ --mat-raise:0 12px 28px -18px rgba(0,0,0,.45);
+ --elev-1:none;--elev-2:var(--mat-raise);
+ --r-xs:6px;--r-sm:8px;--r-md:10px;--r-lg:14px;
+ --font-serif:'Source Serif 4',Georgia,serif;--font-sans:'IBM Plex Sans',Arial,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace;
+ --t-fast:170ms;--t-mid:420ms;--ease-out:cubic-bezier(.22,1,.36,1);--grid:64px;--grid-ink:rgba(255,255,255,.05);
 }
 /* Other user-selected palettes keep their identity and the same plane hierarchy. */
 html body{--plane-field:var(--ax-bg);--plane-rail:var(--ax-bg);--plane-main:var(--ax-panel);--plane-panel:var(--ax-panel);--plane-hover:var(--ax-raised);--hairline:var(--ax-line);--body-copy:var(--ax-ink);--material:color-mix(in srgb,var(--ax-panel) 92%,transparent);--grid-color:color-mix(in srgb,var(--ax-ink) 5%,transparent)}

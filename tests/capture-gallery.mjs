@@ -85,6 +85,7 @@ try{
       await page.locator('.map-view-switch [data-key="'+name+'"]').click({timeout:6000});
     }
     await page.locator('.network-stage[data-layout="'+name+'"]').waitFor();
+    if(name==='matrix'){await page.locator('.matrix-svg').waitFor();await settle();assert.ok(await page.locator('.matrix-cell').count()>5);return;}
     await page.locator('[data-network=fit]').first().click();
     await settle();
     assert.ok(await page.locator('.knowledge-node').count()>5);
@@ -96,7 +97,7 @@ try{
     if(wants('map'))await screenshot('map');
     if(wants('map-graphite')){await theme('graphite');await screenshot('map-graphite');await theme('porcelain');}
   }
-  for(const name of ['flow','orbit','freeform']){
+  for(const name of ['flow','matrix','freeform']){
     if(!wants(name))continue;
     await layout(name);
     if(name==='freeform'){

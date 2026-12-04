@@ -8,9 +8,9 @@ Select a screenshot to open the full-size capture.
 
 ## Other layouts
 
-| Map in Graphite | Orbit |
+| Map in Graphite | Matrix |
 | --- | --- |
-| [![The same map in the dark Graphite palette](gallery/map-graphite.webp)](gallery/map-graphite.webp) | [![Records arranged by distance from the center](gallery/orbit.webp)](gallery/orbit.webp) |
+| [![The same map in the dark Graphite palette](gallery/map-graphite.webp)](gallery/map-graphite.webp) | [![Every saved link as a cell, rows grouped by record type](gallery/matrix.webp)](gallery/matrix.webp) |
 | **Flow** | **Freeform** |
 | [![Sources, agents, and tasks in columns](gallery/flow.webp)](gallery/flow.webp) | [![Manually positioned records](gallery/freeform.webp)](gallery/freeform.webp) |
 

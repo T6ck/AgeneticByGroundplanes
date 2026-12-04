@@ -283,6 +283,8 @@ function renderInvestigation(state,nodes,links){
     (saved.length?'<details class="invest-saved" '+(state.savedOpen?'open':'')+'><summary>Saved investigations ('+saved.length+')</summary>'+
       saved.map(s=>'<div>'+investigationButton('restore',s.name,s.id)+investigationButton('forget','Remove',s.id,'aria-label="Remove saved investigation '+esc(s.name)+'"')+'</div>').join('')+'</details>':'');
   const svg=$('.knowledge-svg');
+  // Matrix draws without the node-link picture: it reads the model itself.
+  if(!svg){if(document.querySelector('.link-matrix .matrix-svg'))placeLinkMatrix();return}
   svg.classList.toggle('has-investigation',!!model.ids.size);
   const graph=indexedGraph(svg);
   for(const [id,node] of graph.nodes){
