@@ -64,7 +64,7 @@ document.addEventListener('click',event=>{
  const toggle=event.target.closest('button[data-reader-mode]');if(toggle){
   (async()=>{if(toggle.dataset.readerMode==='read'&&!await saveEditor())return;const el=$('#space-inspector');if(!el)return;el.dataset.readerMode=toggle.dataset.readerMode;el.querySelectorAll('[data-reader-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===toggle)));const n=data.files.find(f=>f.id===readingNode);if(n){el.querySelector('.reader-content').innerHTML=readerPassageHtml(n);el.querySelector('.source-reader h2').textContent=n.name;}})().catch(report);
  }
- const original=event.target.closest('[data-reader-original]');if(original)(async()=>{const file=data.files.find(f=>f.id===original.dataset.readerOriginal);if(!file)return;const stored=await blob(file.id);download(stored||file.text,stored?.name||file.name+'.txt',stored?.type||'text/plain');})().catch(report);
+ const original=event.target.closest('[data-reader-original]');if(original)(async()=>{const file=data.files.find(f=>f.id===original.dataset.readerOriginal);if(!file)return;const stored=await blob(file.id);download(stored||file.text,stored?.name||(/\.[a-z0-9]{1,8}$/i.test(file.name)?file.name:file.name+'.txt'),stored?.type||'text/plain');})().catch(report);
  if(event.target.closest('[data-community-compose]')){document.querySelector('.community-shell')?.classList.toggle('compose-open');document.querySelector('.compose-open textarea')?.focus();}
 });
 // Stop scheduling at a workspace boundary; completed checkpoints remain in that workspace.

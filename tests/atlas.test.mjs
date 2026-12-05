@@ -7,7 +7,8 @@ const source=readFileSync('public/graph-atlas.js','utf8');
 const api=runInNewContext(source+'\n({planeArrangement,atlasCloud,homeOrientation,savedOrientation,composeRotation,axisRotation,viewMatrix,projectPoint,spatialCloud,flowArrangement,orbitArrangement,clusterArrangement,workspaceGraphLayout,graphCameraKey})');
 test('new spaces open in Map, retired views open as Map, and manual layouts keep their camera',()=>{
   assert.equal(api.workspaceGraphLayout({}), 'map');
-  for(const old of ['signal','atlas','clusters','orbit','spatial'])assert.equal(api.workspaceGraphLayout({graphLayout:old}),'map');
+  for(const old of ['signal','atlas','clusters','orbit'])assert.equal(api.workspaceGraphLayout({graphLayout:old}),'map');
+  assert.equal(api.workspaceGraphLayout({graphLayout:'spatial'}),'spatial');
   assert.equal(api.workspaceGraphLayout({graphPositions:{a:[10,4]}}),'freeform');
   assert.equal(api.workspaceGraphLayout({graphCamera:{scale:.5,x:0,y:0}}),'freeform');
   assert.equal(api.workspaceGraphLayout({graphLayout:'flow',graphPositions:{a:[1,2]}}),'flow');

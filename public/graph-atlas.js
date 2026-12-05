@@ -6,8 +6,8 @@
 // every saved link as a cell. Trace map, Relief map, Clusters, Orbit and
 // 3D drew the same links in harder-to-read ways and now open as Map; their
 // saved settings are left in place, unused.
-const graphLayouts = {map:'Map',matrix:'Matrix',flow:'Flow',freeform:'Freeform'};
-const retiredLayouts = new Set(['signal','atlas','clusters','orbit','spatial']);
+const graphLayouts = {map:'Map',spatial:'3D',matrix:'Matrix',flow:'Flow',freeform:'Freeform'};
+const retiredLayouts = new Set(['signal','atlas','clusters','orbit']);
 const graphLayoutHelp = {
   map:'Each shaded area is a group of linked records. Records with no links wait on the ground line. Hover a record to see what it connects to.',
   signal:'Saved links form the trace. Select a record to isolate its immediate evidence.',

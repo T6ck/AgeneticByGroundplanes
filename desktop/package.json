@@ -32,7 +32,8 @@
       "renderer/**/*",
       "package.json",
       "updates.cjs",
-      "community.cjs"
+      "community.cjs",
+      "vault.cjs"
     ],
     "asar": true,
     "extraResources": [
