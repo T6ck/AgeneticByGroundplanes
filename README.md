@@ -25,11 +25,28 @@ Agenetic is a local Windows workspace for connected project files. Trace a resea
 
 Open **Navigate → Releases → Check for updates** to see your installed version. Signed betas download updates in the background and apply them when you close Agenetic. If you have an older unsigned preview, install a signed beta once to switch channels.
 
+## Writing notes
+
+**Notes** is a Markdown editor that never needs the graph. Write in one pane and read the result beside it, or switch to Write or Read on their own. Link with `[[Note name]]`, pick from the list that opens as you type, and tag with `#topic`. Properties go between `---` lines at the top of a note, and the panel on the right edits them for you. The same panel shows the note's outline, the notes that link to it, places that mention its title without a link, links to notes that do not exist yet, and saved versions you can compare or restore. Renaming a note updates every link to it.
+
+Search covers note text as well as titles. Use `tag:name`, `"exact words"` and `-word` to narrow it. A note with `template: true` in its properties is a template, and **Today** opens a note for the date.
+
+On the desktop, **Open a folder** reads an Obsidian vault or any folder of Markdown files. The notes stay plain files: saving in Agenetic writes the file, and **Read changes** picks up edits made in another editor. A file changed elsewhere is never overwritten; your text is kept as a separate conflict note. Agenetic only reads and writes inside the folder you picked, and skips hidden folders such as `.obsidian`. **Export Markdown** writes every note in the workspace to a new folder.
+
+![A field note written in Markdown beside its reading view, with properties, links and history](docs/screenshots/gallery/notes.webp)
+
+## The reading room
+
+Open **Reading room** on a research task to see the run as a desk. The sources the model read lie on the table with the passages each claim quotes marked on the page, and a thread runs from every claim to its passage. The strip along the bottom is the run itself: drag through it to replay which sources each pass read and what it wrote. Context size, characters written and time are measured at the request boundary; nothing is estimated. Drag the desk, or use the arrow keys, to tilt and turn it.
+
+![Three interview sources on the desk with each claim threaded to its quoted passage](docs/screenshots/gallery/reading-room.webp)
+
 ## Reading the graph
 
-Graph has four views, picked from one switch.
+Graph has five views, picked from one switch.
 
 - **Map** is the default. Linked records settle into named areas, and records with no links wait on a ground line underneath. Hover a record to light its links. Click an area's name to zoom to that area.
+- **3D** places the same records in depth. Drag empty space to turn it, and drag a record to pull its linked evidence forward.
 - **Matrix** lists every record as a row and a column. A filled cell is a saved link from the row to the column, coloured by its kind. Rows are grouped by type with the most linked first, and the margin counts each record's links out and in. Point at a cell to read it, and select a name to open the record.
 - **Flow** lays out sources, agents, models and tasks in columns, so saved links read across the work sequence.
 - **Freeform** keeps records where you put them.

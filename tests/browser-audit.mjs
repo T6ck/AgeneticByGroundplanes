@@ -23,6 +23,7 @@ const page=await browser.newPage({viewport:{width:1440,height:1000}});
 const errors=[];page.on('pageerror',error=>errors.push(error.message));
 const checks=[];
 const pickLayout=key=>page.locator('.map-view-switch [data-key="'+key+'"]').click();
+const turn=key=>page.locator('.orientation-control [data-key="'+key+'"]').click();
 async function check(name,run){await run();checks.push(name);console.log('PASS '+name);}
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
@@ -155,6 +156,22 @@ try{
   await page.setViewportSize({width:1440,height:1000});
   await pickLayout('map');await page.locator('.network-stage[data-layout=map]').waitFor();
  });
+ await check('3D keeps every record and link, turns the real records and keeps its angle after a reload',async()=>{
+  await pickLayout('map');await page.locator('.network-stage[data-layout=map]').waitFor();
+  const ids=async()=>page.locator('.knowledge-node').evaluateAll(ns=>ns.map(n=>n.dataset.knowledgeNode).sort());
+  const original=await ids(),edges=await page.locator('.knowledge-edge').count();
+  await pickLayout('spatial');await page.locator('.network-stage[data-layout=spatial]').waitFor();
+  assert.deepEqual(await ids(),original);assert.equal(await page.locator('.knowledge-edge').count(),edges);
+  assert.equal(await page.locator('.map-view-switch [data-key=orbit]').count(),0);
+  const first=page.locator('.knowledge-node').first(),before=await first.getAttribute('transform');
+  await turn('right');
+  assert.notEqual(await first.getAttribute('transform'),before);
+  const angle=await page.evaluate(()=>activeSpace().spatialOrientation);
+  await page.screenshot({path:out+'/spatial.png'});
+  await page.reload();await page.locator('.reading-bar [data-reading=map]').click();await page.locator('.network-stage[data-layout=spatial]').waitFor();
+  assert.ok(await page.evaluate(q=>network.orientation.every((v,i)=>Math.abs(v-q[i])<1e-10),angle));
+  await pickLayout('map');await page.locator('.network-stage[data-layout=map]').waitFor();
+ });
  await check('every graph view keeps the same records and investigation, and the view switch fits a phone',async()=>{
   const layouts=page.locator('.map-view-switch'),pane=page.locator('#investigation-pane');
   assert.equal(await layouts.count(),1);
@@ -173,7 +190,7 @@ try{
   assert.ok(await page.locator('.matrix-cell.is-traced').count()>0);
   await pane.locator('[data-invest=close]').click();
   await page.setViewportSize({width:390,height:844});
-  for(const name of ['map','matrix','flow','freeform']){
+  for(const name of ['map','spatial','matrix','flow','freeform']){
     const control=page.locator('.map-view-switch');await pickLayout(name);
     await page.locator('.network-stage[data-layout='+name+']').waitFor();
     const box=await control.boundingBox();assert.ok(box.x>=0&&box.x+box.width<=391);
@@ -788,6 +805,98 @@ try{
   await page.locator('[data-explorer-toggle]').click();
   await page.waitForFunction(()=>appearance().explorerCollapsed===false&&document.documentElement.dataset.explorerCollapsed==='false');
   assert.equal((await state()).open,true);
+ });
+ const restoreGraph=async baseline=>{
+  await page.evaluate(async b=>{data=b;await save();},baseline);
+  await page.reload();await page.locator('.reading-bar [data-reading=map]').click();await page.locator('.knowledge-node').first().waitFor();
+ };
+ await check('Notes writes Markdown with links, tasks and properties, finds note text, renames every link and keeps a history',async()=>{
+  const baseline=await page.evaluate(()=>structuredClone(data));
+  const text=()=>page.evaluate(()=>data.files.find(f=>f.name==='Field visit west.md')?.text||'');
+  try{
+   await page.locator('[data-open-notes]').first().click();
+   await page.locator('.notes-workspace').waitFor();
+   await page.locator('.notes-library [data-notes=new]').click();
+   const title=page.locator('#notes-title');await title.fill('Field visit west');await title.press('Enter');
+   await page.waitForFunction(()=>data.files.some(f=>f.name==='Field visit west.md'));
+   const area=page.locator('#notes-source');await area.click();
+   await area.pressSequentially('# Visit\nMet about [[Back',{delay:4});
+   await page.locator('#notes-picker [aria-selected=true]').waitFor();
+   await page.keyboard.press('Enter');
+   await area.pressSequentially(' and #fieldwork.\n- [ ] Send the summary',{delay:2});
+   await page.waitForFunction(()=>!notesState.dirty&&/^Saved/.test(document.querySelector('#notes-status').textContent));
+   assert.ok((await text()).includes('Met about [[Backup procedure]] and #fieldwork.'));
+   await page.locator('#notes-preview a.md-link[data-note-id]').filter({hasText:'Backup procedure'}).waitFor();
+   await page.locator('#notes-preview input[data-task-line]').check();
+   await page.waitForFunction(()=>data.files.find(f=>f.name==='Field visit west.md').text.includes('- [x] Send the summary'));
+   await page.locator('#notes-add-prop [name=key]').fill('status');await page.locator('#notes-add-prop [name=value]').fill('draft');await page.locator('#notes-add-prop button').click();
+   await page.waitForFunction(()=>data.files.find(f=>f.name==='Field visit west.md').text.startsWith('---\nstatus: draft\n---\n'));
+   assert.equal(await page.locator('[data-prop=status]').inputValue(),'draft');
+   await page.locator('#notes-preview a.md-link').filter({hasText:'Backup procedure'}).click();
+   await page.waitForFunction(()=>document.querySelector('#notes-title')?.value==='Backup procedure');
+   assert.equal(await page.locator('#notes-context .notes-ref').filter({hasText:'Field visit west'}).count(),1);
+   await page.locator('#notes-title').fill('Backup runbook');await page.locator('#notes-title').press('Enter');
+   await page.waitForFunction(()=>data.files.find(f=>f.name==='Field visit west.md').text.includes('[[Backup runbook]]'));
+   assert.ok(!(await text()).includes('[[Backup procedure]]'));
+   await page.locator('#notes-search').fill('"Send the summary"');
+   assert.deepEqual(await page.locator('#notes-list .notes-item span').allTextContents(),['Field visit west']);
+   await page.locator('#notes-search').fill('tag:fieldwork');
+   assert.deepEqual(await page.locator('#notes-list .notes-item span').allTextContents(),['Field visit west']);
+   await page.locator('#notes-list .notes-item').first().click();
+   assert.ok(await page.locator('.notes-history li').count()>=1);
+   await page.locator('[data-notes=mode][data-mode=read]').click();
+   assert.equal(await page.locator('#notes-source').isVisible(),false);
+   await page.screenshot({path:out+'/notes-read.png'});
+   await page.locator('[data-notes=mode][data-mode=split]').click();
+   await page.screenshot({path:out+'/notes-split.png'});
+   await page.reload();await page.locator('[data-open-notes]').first().click();
+   await page.locator('#notes-list .notes-item').filter({hasText:'Field visit west'}).click();
+   assert.ok((await page.locator('#notes-source').inputValue()).includes('[[Backup runbook]]'));
+  }finally{await restoreGraph(baseline);}
+ });
+ await check('the reading room lays a measured run on the desk, threads every claim to its passage and replays each pass',async()=>{
+  const baseline=await page.evaluate(()=>structuredClone(data));
+  try{
+   await page.evaluate(()=>{
+    const by=n=>data.files.find(f=>f.name===n);
+    const srcs=['Interview · Mira','Interview · Leon','Interview · Sol','Research plan'].map(by);
+    const frag=(f,from,len)=>{const t=f.text,i=t.indexOf(' ',Math.floor(t.length*from))+1,j=t.indexOf(' ',i+len);return t.slice(i,j>0?j:i+len).trim();};
+    const t0=Date.now()-600000,q='Compare interview findings';
+    const steps=[{stage:'Evidence review',output:'Observations from three interviews with filenames.'},{stage:'Critical review',output:'Checks against the excerpts.'},{stage:'Synthesis',output:'All three want answers tied to their own files.'}];
+    deskState().jobs=[{id:'room-job',question:q,sources:srcs.map(f=>f.id),revision:'r',context:'',quotes:[],parent:'',depth:0,task:'',setup:'',status:'needs_review',steps,createdAt:t0,model:'',performance:'balanced',output:'room-draft'}];
+    data.runTraces=[[0,2000,68000,srcs.slice(0,3)],[1,71000,41000,srcs.slice(0,2)],[2,114000,52000,srcs]].map(([i,at,ms,read])=>({id:'trace-'+i,started:t0+at,label:steps[i].stage+': '+q,model:'Test model',sources:read.map(f=>f.id),contextChars:5000+i*900,status:'completed',duration:ms,outputChars:steps[i].output.length}));
+    data.files.push({id:'room-draft',name:'Draft · '+q,text:steps[2].output,size:1,research:{state:'pending',sources:srcs.map(f=>f.id),quotes:[]}});
+    [['Mira needs to see which document supports a decision.','supported',0,.35],['Leon needs editable notes that work offline.','supported',1,.2],['Sol wants summaries only from notes she picks.','pending',2,.3]].forEach(([statement,state,k,from],n)=>
+     data.files.push({id:'room-claim-'+n,name:'Claim · '+statement,text:statement,size:1,research:{state,draft:'room-draft',statement,sources:[srcs[k].id],quotes:[{id:srcs[k].id,excerpt:frag(srcs[k],from,46)}]}}));
+    return save();
+   });
+   await page.locator('[data-open-research]').first().click();
+   await page.locator('[data-project-tab="plan"]').first().click();
+   await page.locator('.desk-job[data-job="room-job"]').waitFor();
+   await page.locator('[data-room-open="room-job"]').click();
+   await page.locator('#room').waitFor();
+   assert.equal(await page.locator('.room-card').count(),4);
+   assert.equal(await page.locator('#room mark').count(),3);
+   await page.waitForFunction(()=>document.querySelectorAll('.room-thread').length===3);
+   assert.equal(await page.locator('#room-passline').textContent(),'Run finished in 2:44 · 3 claims · 3 of 3 quotes still in their sources');
+   await page.waitForTimeout(700);await page.screenshot({path:out+'/reading-room.png'});
+   const track=await page.locator('#room-track').boundingBox();
+   await page.mouse.click(track.x+track.width*.18,track.y+track.height/2);
+   assert.match(await page.locator('#room-passline').textContent(),/^Pass 1 · Evidence review · /);
+   assert.equal(await page.locator('.room-card.is-reading').count(),3);
+   assert.equal(await page.locator('.room-thread').count(),0);
+   assert.equal(await page.locator('#room-sheet-title').textContent(),'Evidence review');
+   assert.equal(await page.locator('#room-read').textContent(),'3 of 4');
+   await page.waitForTimeout(700);await page.screenshot({path:out+'/reading-room-pass1.png'});
+   await page.locator('#room-track').press('End');
+   await page.waitForFunction(()=>document.querySelectorAll('.room-thread').length===3);
+   const before=await page.locator('#room-table').getAttribute('style');
+   await page.locator('#room-stage').press('ArrowUp');
+   assert.notEqual(await page.locator('#room-table').getAttribute('style'),before);
+   await page.locator('.room-claim-list li').first().hover();
+   assert.equal(await page.locator('.room-thread.is-focus').count(),1);
+   await page.locator('[data-room=back]').click();await page.locator('.desk-job').first().waitFor();
+  }finally{await restoreGraph(baseline);}
  });
  for(const width of [1024,768,390]){
   await page.setViewportSize({width,height:900});

@@ -2,8 +2,17 @@
 
 ## Unreleased
 
+- Notes. A Markdown editor of its own, separate from the graph: write and read side by side, or one at a time. Wiki links with a picker as you type, tags, tasks you can tick in the reading view, tables, code, callouts and math. Properties between `---` lines are read and edited without rewriting the rest of the note. The side panel shows the outline, properties, notes that link here, plain mentions you can turn into links with one click, links to notes that do not exist yet, and saved versions you can compare or restore. Renaming a note updates every link to it.
+- Search reads note text. The search in Notes ranks titles first and understands `tag:`, quoted phrases and `-word`. The quick search now matches note text as well as names.
+- Folder vaults on the desktop. Open an Obsidian vault or any folder of Markdown files and the notes stay plain files: saving writes the file, Read changes picks up edits made elsewhere, and a file changed in another editor is never overwritten. Agenetic reads and writes only inside the folder chosen in the system dialog, writes through a temporary file, refuses paths outside the folder and skips hidden folders. Export Markdown writes every note to a new folder and never replaces a file that is already there.
+- The reading room. Open a research task as a desk: the sources lie on the table with each claim's quoted passage marked, threads run from claims to their passages, and the run along the bottom can be dragged to replay what each pass read and wrote. Every figure in it is measured; nothing is estimated.
+- Templates and daily notes. A note with `template: true` is a template; `{{title}}`, `{{date}}` and `{{time}}` are filled in when you use it. Today opens a note for the date.
+- Links to a name that two notes share were silently dropped from the graph. Notes now lists them with the other link problems.
+- Downloading a note no longer adds a second extension, so Brief.md stays Brief.md.
+- The app page in the source folder now matches the one the desktop app loads, and a test keeps them the same.
+
 - New graph view: Matrix. Every record is a row and a column, and each filled cell is one saved link from the row to the column, coloured by its kind: saved link, wiki link, context, model or assignment. Rows are grouped by record type with the most linked first. The margin counts each record's links out and in, and the line above gives the total, the density and how many records have no links. Point at a cell and the line below names both records and the kind of link, and says when the link also runs the other way. Select a name to open the record. An open investigation outlines the links on its route. On a phone the names give way to row numbers so the grid still fits.
-- Orbit and 3D are retired. A workspace saved in either opens in Map, and its saved settings are left in place, unused.
+- Orbit is retired. A workspace saved in Orbit opens in Map, and its saved settings are left in place, unused. 3D stays.
 - The two house palettes match the current Groundplanes site and dashboards: neutral grey with steel blue, and neutral graphite with steel blue, where they were warm mineral and graphite with signal teal.
 - Type is IBM Plex Sans for the interface and Source Serif 4 for titles, the same as the site. Both ship with the app under the SIL Open Font License.
 - Surfaces are plain: the top bar runs flush across the window with one line under it, view switches are tabs with an underline, controls have square corners, and panels are solid instead of frosted. The coloured haze behind the graph is gone; the dot grid is still there if you turn it on in Appearance.

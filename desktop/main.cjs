@@ -3,6 +3,7 @@ protocol.registerSchemesAsPrivileged([{scheme:'agenetic',privileges:{standard:tr
 let window,child,connectionError='',closing=false;
 let connectionResolve;const connection=new Promise(resolve=>connectionResolve=resolve);
 const {makeCommunity, callbackTokens, signIn} = require('./community.cjs');
+const {makeVault} = require('./vault.cjs');
 const primary = app.requestSingleInstanceLock();
 let communityAccount;
 let pendingCallback = process.argv.map(callbackTokens).find(Boolean);
@@ -61,6 +62,11 @@ app.whenReady().then(async()=>{
  communityAccount = makeCommunity({directory:app.getPath('userData'), storage:safeStorage,
   changed:()=>{if(window && !window.isDestroyed())window.webContents.send('community:changed');}});
  ipcMain.handle('community:logout',event=>{verify(event);communityAccount.logout();});
+ const vault = makeVault({directory:app.getPath('userData'), choose:async title=>{const picked=await dialog.showOpenDialog(window,{title,properties:['openDirectory','createDirectory']});return picked.canceled?null:picked.filePaths[0]||null;}});
+ const vaultCall=(name,fn)=>ipcMain.handle('vault:'+name,async(event,value)=>{verify(event);return fn(value);});
+ vaultCall('current',()=>vault.current());vaultCall('choose',()=>vault.choose());vaultCall('forget',()=>vault.forget());
+ vaultCall('list',()=>vault.list());vaultCall('read',paths=>vault.read(paths));vaultCall('write',value=>vault.write(value||{}));
+ vaultCall('rename',value=>vault.rename(value||{}));vaultCall('image',rel=>vault.image(rel));vaultCall('export',notes=>vault.exportNotes(notes));
 
  session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));session.defaultSession.setPermissionCheckHandler(()=>false);
  protocol.handle('agenetic',async request=>{try{const u=new URL(request.url);if(!isLocal(u.href))return new Response('Denied',{status:403});if(['/api/session','/api/community','/api/community/session'].includes(u.pathname))return communityAccount.handle(request);if(u.pathname==='/api/models'){const {modelCatalog}=await import(pathToFileURL(path.join(__dirname,'renderer/model-catalog.mjs')).href);try{return Response.json(await modelCatalog(u.searchParams))}catch(e){return Response.json({error:e.message},{status:502})}}
