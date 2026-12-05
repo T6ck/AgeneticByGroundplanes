@@ -108,7 +108,7 @@ export function createDesk(canvas, {theme = NIGHT, reduced = () => false, onFram
 
   function resize() {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 4);
+    const dpr = Math.min(window.devicePixelRatio || 1, 5);
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     if (w === size.w && h === size.h && dpr === size.dpr) return;
     size = {w, h, dpr};
