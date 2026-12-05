@@ -110,7 +110,7 @@ function roomInLamp(x, y) { const dx = (x - ROOM_LAMP.x) / ROOM_LAMP.rx, dy = (y
 
 function roomLibraryScene(areas) {
   const cards = [], cols = 4, W = 270, H = 168, gx = 54, gy = 62;
-  const left = -(cols * W + (cols - 1) * gx) / 2, rows = Math.ceil(areas.length / cols), top = -330 - rows * (H + gy);
+  const left = -(cols * W + (cols - 1) * gx) / 2, rows = Math.ceil(areas.length / cols), dealing = roomDealt(areas).some(f => !roomState.picked.includes(f.id)), top = (dealing ? -330 : -60) - rows * (H + gy);
   areas.forEach((a, i) => {
     const c = i % cols, r = Math.floor(i / cols), inRow = Math.min(cols, areas.length - r * cols), rowLeft = -(inRow * W + (inRow - 1) * gx) / 2;
     const lit = a.files.some(f => roomState.picked.includes(f.id));
@@ -397,7 +397,7 @@ function roomLibraryPaint(areas, notes, refit) {
   const focusArea = roomState.area && cards.find(c => c.area === roomState.area);
   if (refit || !roomState.view) {
     roomState.view = true;
-    requestAnimationFrame(() => roomFitAll(cards, {}));
+    requestAnimationFrame(() => roomFitAll([...cards, {x: -ROOM_LAMP.rx * .6, y: ROOM_LAMP.y - ROOM_LAMP.ry * .7, w: ROOM_LAMP.rx * 1.2, h: ROOM_LAMP.ry * 1.2}], {}));
   } else if (focusArea && roomState.flownArea !== roomState.area) {
     roomState.flownArea = roomState.area;
     const dealt = cards.filter(c => c.note_id && !roomState.picked.includes(c.note_id));

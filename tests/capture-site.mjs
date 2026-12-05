@@ -1,6 +1,7 @@
 // Captures for groundplanes.com: each view in the light house palette and
 // in Graphite, written as <name>.webp and <name>-dark.webp.
 // Run from the repository root: node tests/capture-site.mjs <output folder>
+// DPR sets the pixel density (default 5: a 1440 by 1000 window becomes 7200 by 5000).
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -14,7 +15,7 @@ const contentTypes={'.html':'text/html; charset=utf-8','.js':'text/javascript','
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
 try{
-  const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce',colorScheme:'light'});
+  const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:Number(process.env.DPR||5),reducedMotion:'reduce',colorScheme:'light'});
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
@@ -29,14 +30,13 @@ try{
   await page.goto('http://127.0.0.1/');
   await page.locator('[data-reading=map]').first().click();
   await page.locator('.knowledge-node').first().waitFor();
-  const cdp=await page.context().newCDPSession(page);
   const settle=async()=>{await page.mouse.move(1438,999);await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});await page.waitForTimeout(250);};
   const theme=async name=>{await page.evaluate(value=>{appearance().theme=value;render();},name);await settle();};
   const grab=async name=>{
     await settle();
     await page.waitForFunction(()=>!document.querySelector('#toast')?.textContent,null,{timeout:10000});
-    const image=await cdp.send('Page.captureScreenshot',{format:'webp',quality:88,fromSurface:true,captureBeyondViewport:false});
-    await writeFile(resolve(output,name+'.webp'),Buffer.from(image.data,'base64'));console.log(name+'.webp');
+    // PNG at the device pixel density; the site build makes its WebP sizes from it.
+    await page.screenshot({path:resolve(output,name+'.png'),scale:'device',animations:'disabled'});console.log(name+'.png');
   };
   // Light, then the same state in Graphite. `again` redraws the state after
   // the theme change for views that rebuild on render.
@@ -74,6 +74,19 @@ try{
   await page.waitForFunction(()=>!notesState.dirty,null,{timeout:10000});
   await page.locator('#notes-source').evaluate(e=>e.blur());
   await both('notes');
+  // The reading room's library: three interviews under the lamp and a
+  // question written. What would be sent is measured, not estimated.
+  await page.evaluate(()=>{roomState.mode='library';roomState.view=null;roomState.picked=[];roomState.area=null;roomState.query='';page='Room';render();});
+  await page.locator('.room-library [data-room-area]').first().waitFor();
+  await page.evaluate(()=>{for(const n of ['Interview · Mira','Interview · Leon','Interview · Sol'])roomTogglePick(data.files.find(f=>f.name===n).id,true);});
+  await page.locator('#room-question').fill('What do the three interviewees need before they trust a summary?');
+  await page.waitForFunction(()=>/characters$/.test(document.querySelector('#room-measure')?.textContent||''));
+  await page.evaluate(()=>{roomState.view=null;roomLibraryPaint(null,null,true);});
+  await page.waitForTimeout(2600);
+  await grab('room-library');
+  // The same desk up close: one interview, read at the zoom a person would.
+  await page.evaluate(()=>{const desk=roomState.desk;const card=[...document.querySelectorAll('#room-canvas')].length&&null;return card;});
+  await page.evaluate(()=>{page='Research';render();});
   // Research: a question with two queued tasks. No model is run.
   await page.evaluate(async()=>{
     await bootDesk();

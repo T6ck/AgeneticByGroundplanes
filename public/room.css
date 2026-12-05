@@ -145,3 +145,28 @@ body.room-page .layout>aside,body.room-page .layout>main>header{display:none}
 }
 @media (prefers-reduced-motion:reduce){.room *{transition:none!important}}
 .room[data-flown] .room-claims{background:linear-gradient(180deg,rgba(9,9,11,.9) 70%,rgba(9,9,11,0))}
+
+/* The room is always night, whatever the app's palette: these hold against
+   the house rules for headers, asides, headings, buttons and fields. */
+html:not(#_) body .room{color:var(--ink)!important;background:#09090b!important}
+html:not(#_) body .room .room-bar{background:rgba(12,12,14,.78)!important;color:var(--ink)!important;border:0!important}
+html:not(#_) body .room .room-bar .reading-brand,html:not(#_) body .room .room-bar .reading-brand span{color:var(--ink)!important}
+html:not(#_) body .room .room-bar .reading-brand svg{fill:var(--ink)!important;color:var(--ink)!important}
+html:not(#_) body .room .room-library{background:linear-gradient(90deg,rgba(9,9,11,.9),rgba(9,9,11,.6))!important;color:var(--ink)!important;border:0!important;position:absolute!important;height:auto!important}
+html:not(#_) body .room :is(.room-instruments,.room-start,.room-steps){background:linear-gradient(0deg,rgba(9,9,11,.94) 30%,rgba(9,9,11,0))!important;border:0!important}
+html:not(#_) body .room :is(h1,h2,h3,b,strong,p,span,small,label,li,dt,dd){border-color:var(--line)}
+html:not(#_) body .room .room-lede h2,html:not(#_) body .room .room-claim-text,html:not(#_) body .room .room-gauge b{color:var(--ink)!important}
+html:not(#_) body .room .room-lede p,html:not(#_) body .room .room-gauge span,html:not(#_) body .room .room-gauge small{color:var(--muted)!important}
+html:not(#_) body .room button{color:var(--ink)!important;background:rgba(255,255,255,.035)!important;border:var(--hair) solid var(--line-2)!important;border-radius:999px!important;box-shadow:none!important}
+html:not(#_) body .room button:hover{background:rgba(255,255,255,.08)!important}
+html:not(#_) body .room button.primary{background:#ecebe7!important;color:#111114!important;border-color:#ecebe7!important}
+html:not(#_) body .room .room-modes button{border:0!important;background:none!important;color:var(--muted)!important}
+html:not(#_) body .room .room-modes button[aria-pressed=true]{background:rgba(255,255,255,.1)!important;color:var(--ink)!important}
+html:not(#_) body .room .room-library li button{border:0!important;border-radius:8px!important;background:none!important;color:#cfced3!important;width:100%}
+html:not(#_) body .room .room-library li button[aria-pressed=true]{background:rgba(255,255,255,.08)!important;color:var(--ink)!important}
+html:not(#_) body .room input{color:var(--ink)!important;background:rgba(255,255,255,.04)!important;border:var(--hair) solid var(--line-2)!important;box-shadow:none!important}
+html:not(#_) body .room .room-find input{border-radius:999px!important}
+html:not(#_) body .room .room-question input{border-radius:10px!important}
+html:not(#_) body .room .room-foot{color:#0c1510!important}
+html:not(#_) body .room .room-foot[data-found=false]{color:var(--red)!important}
+html:not(#_) body .room .room-bar h1{color:var(--ink)!important;font:500 14px var(--font-sans)!important}
