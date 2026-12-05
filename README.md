@@ -35,6 +35,17 @@ On the desktop, **Open a folder** reads an Obsidian vault or any folder of Markd
 
 ![A field note written in Markdown beside its reading view, with properties, links and history](docs/screenshots/gallery/notes.webp)
 
+## Agents, from set-up to work
+
+Research opens on one line of four steps and a Start button.
+
+1. **Agent.** A name, a role, standing instructions and the local model it runs on. The agent can live in a note: give a note `type: agent` in its properties and its text becomes the standing instructions, read fresh before every pass, so you edit the agent in Notes like any other file. **Write one in Notes** opens a ready-made one.
+2. **Sources.** One to four notes you choose, or an area that keeps growing. An area is the first tag in each note, or the part of its name before " · ". At each check the agent reads the notes there that are new or changed since the last check, four at a time, newest first.
+3. **Question.** What it keeps answering each time new material arrives, and who the result is for.
+4. **Rules.** How often it checks, how many runs a day at most, whether exact quotes may be kept as evidence by themselves, and whether follow-up questions run.
+
+With the evidence rule on, a claim whose exact quote appears once in the named source is kept as evidence and labelled as checked automatically. Anything else waits for your review, and Supported is only ever your decision. The agent stops and waits while five drafts are waiting for review. Nothing reaches the web, runs tools or is published without you. A short feed under the line says what the agent did.
+
 ## The reading room
 
 Open **Reading room** on a research task to see the run as a desk. The sources the model read lie on the table with the passages each claim quotes marked on the page, and a thread runs from every claim to its passage. The strip along the bottom is the run itself: drag through it to replay which sources each pass read and what it wrote. Context size, characters written and time are measured at the request boundary; nothing is estimated.

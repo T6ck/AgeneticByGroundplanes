@@ -18,6 +18,9 @@ const roomState = {job: null, mode: 'desk', time: null, focus: null, replay: 0, 
 const roomReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ROOM_MAX_SOURCES = 4;
 
+// The room follows the app's palette: a night desk for the dark palettes,
+// a day desk for the light ones.
+function roomTone() { return document.documentElement.dataset.scheme === 'light' ? 'day' : 'night'; }
 function roomPlain(text) { return String(text).replace(/\[\[(?:[^\]|]*\|)?|\]\]/g, ''); }
 function roomJob() { return deskState().jobs.find(j => j.id === roomState.job) || null; }
 function roomWords(text) { return (String(text || '').match(/\S+/g) || []).length; }
@@ -228,6 +231,7 @@ function renderRoom() {
   roomState.dealt ??= new Map();
   const key = roomState.mode + ':' + (roomState.mode === 'desk' ? job.id : activeSpace().id);
   let root = $('#room');
+  if (root && root.dataset.tone !== roomTone()) { root.dataset.tone = roomTone(); roomState.desk?.setTheme(roomTone() === 'day' ? deskRender.DAY : deskRender.NIGHT); }
   if (roomState.mode === 'desk') {
     const model = roomModule.roomModel({job, files: data.files, traces: data.runTraces || []});
     roomState.model = model;
@@ -248,9 +252,9 @@ function renderRoom() {
 
 function roomMount(host, key, html) {
   roomState.desk?.destroy(); roomState.desk = null; roomState.threads = new Map(); roomState.flown = null;
-  host.innerHTML = '<main class="room" id="room" data-tone="night" data-mode="' + roomState.mode + '" data-key="' + esc(key) + '">' + html + '</main>';
+  host.innerHTML = '<main class="room" id="room" data-tone="' + roomTone() + '" data-mode="' + roomState.mode + '" data-key="' + esc(key) + '">' + html + '</main>';
   const canvas = $('#room-canvas');
-  roomState.desk = deskRender.createDesk(canvas, {reduced: roomReduced});
+  roomState.desk = deskRender.createDesk(canvas, {reduced: roomReduced, theme: roomTone() === 'day' ? deskRender.DAY : deskRender.NIGHT});
   roomState.desk.setView({tilt: roomState.mode === 'desk' ? 50 : 46, turn: -2, zoom: .6, fx: 0, fy: -200}, {animate: false});
   if (document.fonts?.ready) document.fonts.ready.then(() => roomState.desk?.wake());
   Promise.all(['15px "Source Serif 4"', '600 12px "Instrument Sans"', '10px "IBM Plex Mono"'].map(f => document.fonts?.load?.(f))).then(() => roomState.desk?.wake()).catch(() => {});

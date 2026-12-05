@@ -19,7 +19,18 @@ export const NIGHT = {
   hair: 'rgba(20,20,24,.18)',
   ink: '#1c1c21', inkSoft: '#4c4c55', meta: '#76767f', bar: 'rgba(28,28,33,.16)',
   tone: {ok: '#6f9fe6', pending: '#e3a64c', warn: '#e3a64c', bad: '#e2675a', found: '#5fbf8b', focus: '#9cc0ff'},
-  lamp: 'rgba(255,236,204,', drop: 'rgba(236,235,229,'
+  lamp: 'rgba(255,236,204,', drop: 'rgba(236,235,229,', shadow: .62, glow: 'rgba(255,255,255,.045)'
+};
+
+// The same desk by day: pale wood-free surface, white paper, softer shadows.
+export const DAY = {
+  desk: ['#f6f5f1', '#ebe9e2', '#dcd9cf'],
+  paper: '#fcfbf8', paperLit: '#ffffff', paperShade: '#f1efe8',
+  edge: '#e2ded4', edgeDark: '#c8c3b6', layer: 'rgba(60,55,45,.18)',
+  hair: 'rgba(20,20,24,.16)',
+  ink: '#1c1c21', inkSoft: '#55555e', meta: '#7a7a83', bar: 'rgba(28,28,33,.14)',
+  tone: {ok: '#3f74c9', pending: '#c98a2c', warn: '#c98a2c', bad: '#c9503f', found: '#3f9a68', focus: '#3f74c9'},
+  lamp: 'rgba(255,196,120,', drop: 'rgba(28,28,33,', shadow: .26, glow: 'rgba(255,255,255,.5)'
 };
 
 export const FONTS = {
@@ -96,7 +107,8 @@ function stepSpring(s, dt, stiffness = 120) {
 }
 
 // ── renderer ──────────────────────────────────────────────────────────
-export function createDesk(canvas, {theme = NIGHT, reduced = () => false, onFrame = null} = {}) {
+export function createDesk(canvas, {theme: initialTheme = NIGHT, reduced = () => false, onFrame = null} = {}) {
+  let theme = initialTheme;
   const ctx = canvas.getContext('2d', {alpha: false});
   const mctx = document.createElement('canvas').getContext('2d');
   const measure = (text, size, kind = 'body') => { mctx.font = font(kind, size); return mctx.measureText(text).width; };
@@ -207,7 +219,7 @@ export function createDesk(canvas, {theme = NIGHT, reduced = () => false, onFram
     // light falling on the near half of the desk
     const [lx, ly, lk] = cam.project(view.fx.v, view.fy.v + 180);
     const glow = ctx.createRadialGradient(lx, ly, 0, lx, ly, Math.max(w, h) * .55 * lk);
-    glow.addColorStop(0, 'rgba(255,255,255,.045)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    glow.addColorStop(0, theme.glow); glow.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
   }
 
@@ -259,7 +271,7 @@ export function createDesk(canvas, {theme = NIGHT, reduced = () => false, onFram
     const S = (u, v) => { const [x, y] = local(u, v); return cam.project(x + sOff * .3, y + sOff, 0); };
     const sh = [S(0, 0), S(W, 0), S(W, H), S(0, H)];
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.shadowColor = 'rgba(0,0,0,' + (.62 * alpha) + ')'; ctx.shadowBlur = blur * size.dpr; ctx.shadowOffsetX = 100000;
+    ctx.shadowColor = 'rgba(0,0,0,' + (theme.shadow * alpha) + ')'; ctx.shadowBlur = blur * size.dpr; ctx.shadowOffsetX = 100000;
     ctx.beginPath(); sh.forEach((p, i) => { const x = p[0] * size.dpr - 100000, y = p[1] * size.dpr; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
     ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
     ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
@@ -292,7 +304,7 @@ export function createDesk(canvas, {theme = NIGHT, reduced = () => false, onFram
     const scale = Math.hypot(face[1][0] - face[0][0], face[1][1] - face[0][1]) / W;
     cardBoxes.push({id: card.id, card, face, base, top, it});
     drawCardText(cam, card, it, top, scale);
-    if (lit < .999) { poly(face); ctx.fillStyle = 'rgba(8,8,10,' + ((1 - lit) * .55) + ')'; ctx.fill(); }
+    if (lit < .999) { poly(face); ctx.fillStyle = theme === NIGHT ? 'rgba(8,8,10,' + ((1 - lit) * .55) + ')' : 'rgba(225,222,213,' + ((1 - lit) * .6) + ')'; ctx.fill(); }
     if (card.note) drawNote(cam, card, it, top);
     if (card.selected) { poly(face); ctx.lineWidth = 1.2; ctx.strokeStyle = theme.tone.focus; ctx.stroke(); }
     ctx.globalAlpha = 1;
@@ -430,6 +442,7 @@ export function createDesk(canvas, {theme = NIGHT, reduced = () => false, onFram
   resize();
   return {
     setScene, setView, getView, fit, pick, deskPoint, setHover, moveItem, wake,
+    setTheme(next) { if (next && next !== theme) { theme = next; wake(); } },
     marks: () => marks, size: () => size, camera: () => camera || camNow(),
     destroy() { ro.disconnect(); cancelAnimationFrame(raf); raf = 0; }
   };

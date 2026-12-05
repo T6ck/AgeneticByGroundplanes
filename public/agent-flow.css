@@ -1,0 +1,44 @@
+/* The agent line on Research: four steps and Start, one row on a wide
+   window, then a short feed of what the agent did. Glass panes and pills,
+   in the house palette, with hairlines. */
+.agent-flow{margin:0 0 22px;display:flex;flex-direction:column;gap:12px;container-type:inline-size}
+.agent-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(170px,.8fr);gap:10px;align-items:stretch}
+.agent-step{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 16px 15px;border-radius:16px;
+  background:color-mix(in srgb,var(--ax-panel) 82%,transparent);border:1px solid var(--ax-line);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 10px 26px -20px rgba(0,0,0,.35);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:border-color .2s ease,transform .25s cubic-bezier(.2,.7,.2,1)}
+@media (min-resolution:2dppx){.agent-step{border-width:.5px}}
+.agent-step[data-done=true]{border-color:color-mix(in srgb,var(--ax-accent) 38%,var(--ax-line))}
+.agent-step:hover{transform:translateY(-1px)}
+.agent-step header{display:flex;align-items:center;gap:9px}
+.agent-step h3{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 12.5px var(--font-sans)!important;letter-spacing:0!important;color:var(--ax-muted)!important;text-transform:none!important}
+.agent-n{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:11px var(--font-mono);color:var(--ax-muted);box-shadow:inset 0 0 0 1px var(--ax-line)}
+.agent-step[data-done=true] .agent-n{background:var(--ax-accent);color:var(--ax-panel);box-shadow:none}
+html:not(#_) body .agent-step header button{padding:3px 11px!important;font-size:11.5px!important;border-radius:999px!important;min-height:0!important;height:auto!important}
+.agent-value{margin:2px 0 0;font:500 14.5px/1.35 var(--font-sans);color:var(--ax-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.agent-note{margin:0;font:12px/1.45 var(--font-sans);color:var(--ax-muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.agent-go{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px 6px 12px 10px}
+html:not(#_) body .agent-go button.primary{border-radius:999px!important;padding:10px 22px!important;font-size:14px!important}
+.agent-go p{margin:0;font:12px var(--font-mono);color:var(--ax-muted)}
+html:not(#_) body .agent-go .agent-waiting{align-self:flex-start;border-radius:999px!important;font-size:12px!important;padding:5px 12px!important;color:var(--ax-ink)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,#e3a64c 70%,transparent)!important}
+.agent-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:18px 20px;border-radius:16px;background:color-mix(in srgb,var(--ax-panel) 90%,transparent);border:1px solid var(--ax-line);animation:agentOpen .28s cubic-bezier(.2,.7,.2,1)}
+.agent-editor .wide,.agent-editor fieldset,.agent-editor .agent-editor-actions{grid-column:1/-1}
+.agent-editor textarea{min-height:84px}
+.agent-choice{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.agent-choice legend{font:12px var(--font-sans);color:var(--ax-muted);margin-bottom:8px}
+.agent-choice label{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;border:1px solid var(--ax-line);cursor:pointer;font:500 13.5px var(--font-sans)}
+.agent-choice label:has(input:checked){border-color:var(--ax-accent);background:color-mix(in srgb,var(--ax-accent) 7%,transparent)}
+.agent-choice input{position:absolute;opacity:0;pointer-events:none}
+.agent-choice small{font:12px/1.4 var(--font-sans);color:var(--ax-muted)}
+.agent-hint{margin:0;font:12px/1.5 var(--font-sans);color:var(--ax-muted)}
+.agent-editor-actions{display:flex;gap:8px}
+.agent-feed{list-style:none;margin:0;padding:0 4px;display:flex;flex-direction:column;gap:4px}
+.agent-feed li{display:grid;grid-template-columns:52px 1fr;gap:10px;font:12.5px/1.45 var(--font-sans);color:var(--ax-ink);animation:agentOpen .4s cubic-bezier(.2,.7,.2,1) both}
+.agent-feed li:nth-child(n+2){color:var(--ax-muted)}
+.agent-feed time{font:11.5px var(--font-mono);color:var(--ax-muted)}
+@keyframes agentOpen{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.agent-editor,.agent-feed li{animation:none}.agent-step{transition:none}}
+@container (max-width:980px){.agent-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.agent-go{grid-column:1/-1;flex-direction:row;align-items:center;padding:4px 2px}}
+@container (max-width:520px){.agent-steps{grid-template-columns:1fr}.agent-editor,.agent-choice{grid-template-columns:1fr}}
+.agent-hint code{font:11.5px var(--font-mono);padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--ax-ink) 7%,transparent)}
+html:not(#_) body .agent-hint button{padding:3px 10px!important;font-size:11.5px!important;border-radius:999px!important;margin-left:6px;min-height:0!important;height:auto!important}
