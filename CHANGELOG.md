@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reading room: highlighted passages no longer run into the words around them when the room opens before its fonts have finished loading. Text measured with the stand-in font is measured again with the real one.
 - One line on Research takes an agent from set-up to work: 1 Agent (name, role, standing instructions, local model), 2 Sources (notes you choose, or an area that keeps growing), 3 Question, 4 Rules, then Start. A short feed underneath says what the agent did.
 - Agent files. An agent can live in a note with `type: agent` in its properties: its text is the agent's standing instructions, read fresh before every pass, and its role and model fill the agent. Write one in Notes opens a ready-made one.
 - A constant feed: an agent set to watch an area reads the notes there that are new or changed since the last check, four at a time, newest first, at the interval you set and within the daily limit. It stops and waits while five drafts are waiting for review.

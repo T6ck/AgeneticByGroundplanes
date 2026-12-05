@@ -74,7 +74,10 @@ export function makeCamera(v) {
 // character ranges so highlights land on the right words.
 const measureCache = new Map();
 export function layoutText(measure, segments, width, size, lineHeight) {
-  const key = JSON.stringify([segments.map(s => [s.text, s.claims || null]), width, size]);
+  // The probe width changes when a web font finishes loading, so a layout
+  // measured with the fallback face is never reused with the real one.
+  const probe = measure('Hamburgefontsiv 0123', size);
+  const key = JSON.stringify([segments.map(s => [s.text, s.claims || null]), width, size, probe]);
   if (measureCache.has(key)) return measureCache.get(key);
   const space = measure(' ', size), lines = [];
   let line = {runs: [], width: 0};
