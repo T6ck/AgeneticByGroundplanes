@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The reading room is drawn again, on a canvas at your screen's own pixel density, redrawn on every frame it changes: text and edges stay sharp at any zoom, threads draw themselves in, cards settle onto the desk, and the camera eases when you fly to a page. Scroll to zoom, select a claim or a card to read it up close.
+- Quote check in the reading room: a claim with a missing quote shows how many were found and where, and offers Keep the found quotes, Keep for review or Drop claim. The instruments count quotes found once, in several places and not at all.
+- Library in the reading room: notes in stacks by area under a lamp; up to four notes under the lamp are what the agent reads. The characters that would be sent are measured with the task's own passage selection. An empty workspace opens on an empty desk that takes dropped files.
 - The look is back: frosted glass, pill buttons and capsule view switches, the warm mineral and signal teal palette with its graphite night, Instrument Sans, and Playfair Display for titles, the same heading face as the site.
 - Every workspace page shows the same five tabs in one order (Notes, Files, Graph, Canvas, Research), the workspace you are in, and Navigate, Appearance, Profiles and your profile at the right. On a narrow window the tools fold to icons.
 - The record panel on Graph and Canvas is a column at the right edge. Opening it makes the drawing narrower instead of covering it.
