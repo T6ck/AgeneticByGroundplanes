@@ -1,5 +1,5 @@
-// Captures for groundplanes.com: each view in the light house palette and
-// in Graphite, written as <name>.webp and <name>-dark.webp.
+// Captures for groundplanes.com in the light house palette (DARK=1 adds
+// Graphite), as <name>.png and <name>-dark.png.
 // Run from the repository root: node tests/capture-site.mjs <output folder>
 // DPR sets the pixel density (default 5: a 1440 by 1000 window becomes 7200 by 5000).
 import assert from 'node:assert/strict';
@@ -40,7 +40,7 @@ try{
   };
   // Light, then the same state in Graphite. `again` redraws the state after
   // the theme change for views that rebuild on render.
-  const both=async(name,again)=>{await theme('porcelain');if(again)await again();await grab(name);await theme('graphite');if(again)await again();await grab(name+'-dark');await theme('porcelain');};
+  const both=async(name,again)=>{await theme('porcelain');if(again)await again();await grab(name);if(!process.env.DARK)return;await theme('graphite');if(again)await again();await grab(name+'-dark');await theme('porcelain');};
   const layout=async name=>{
     if(await page.locator('.network-stage').getAttribute('data-layout')!==name)await page.locator('.map-view-switch [data-key="'+name+'"]').click({timeout:6000});
     await page.locator('.network-stage[data-layout="'+name+'"]').waitFor();
@@ -127,7 +127,6 @@ try{
   await page.locator('[data-invest=compare]').click();
   await page.locator('.quote-comparison').waitFor();
   await grab('review');
-  await page.evaluate(()=>{appearance().theme='graphite';applyAppearance();});await settle();
-  await grab('review-dark');
+  if(process.env.DARK){await page.evaluate(()=>{appearance().theme='graphite';applyAppearance();});await settle();await grab('review-dark');}
   assert.deepEqual(errors,[]);
 }finally{await browser.close();}

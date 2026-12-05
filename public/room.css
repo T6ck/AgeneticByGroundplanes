@@ -170,3 +170,22 @@ html:not(#_) body .room .room-question input{border-radius:10px!important}
 html:not(#_) body .room .room-foot{color:#0c1510!important}
 html:not(#_) body .room .room-foot[data-found=false]{color:var(--red)!important}
 html:not(#_) body .room .room-bar h1{color:var(--ink)!important;font:500 14px var(--font-sans)!important}
+
+/* By day the room is pale and the paper is white; the same rules, light. */
+html:not(#_) body .room[data-tone=day]{--ink:#1c1c21;--muted:#66656d;--faint:#97969d;--line:rgba(20,20,24,.08);--line-2:rgba(20,20,24,.15);--blue:#3f74c9;--green:#3f9a68;--amber:#c98a2c;--red:#c9503f;background:#ebe9e2!important;color:var(--ink)!important}
+html:not(#_) body .room[data-tone=day] .room-bar{background:rgba(250,249,246,.8)!important}
+html:not(#_) body .room[data-tone=day] .room-library{background:linear-gradient(90deg,rgba(250,249,246,.92),rgba(250,249,246,.7))!important}
+html:not(#_) body .room[data-tone=day] :is(.room-instruments,.room-start,.room-steps){background:linear-gradient(0deg,rgba(246,245,241,.96) 30%,rgba(246,245,241,0))!important}
+html:not(#_) body .room[data-tone=day] .room-claims{background:linear-gradient(180deg,rgba(246,245,241,.85),rgba(246,245,241,0))}
+html:not(#_) body .room[data-tone=day] button{background:rgba(255,255,255,.6)!important}
+html:not(#_) body .room[data-tone=day] button:hover{background:#fff!important}
+html:not(#_) body .room[data-tone=day] button.primary{background:#1c1c21!important;color:#fff!important;border-color:#1c1c21!important}
+html:not(#_) body .room[data-tone=day] .room-modes button{background:none!important}
+html:not(#_) body .room[data-tone=day] .room-modes button[aria-pressed=true]{background:rgba(20,20,24,.08)!important}
+html:not(#_) body .room[data-tone=day] .room-library li button{color:#3c3c44!important}
+html:not(#_) body .room[data-tone=day] .room-library li button[aria-pressed=true]{background:rgba(20,20,24,.07)!important}
+html:not(#_) body .room[data-tone=day] input{background:rgba(255,255,255,.75)!important}
+html:not(#_) body .room[data-tone=day] .room-steps li:first-child::before{background:#1c1c21;color:#fff}
+html:not(#_) body .room[data-tone=day] .room-foot{color:#fff!important}
+html:not(#_) body .room[data-tone=day] .room-quiet{color:#55555e}
+html:not(#_) body .room[data-tone=day] .room-meter,html:not(#_) body .room[data-tone=day] .room-track::before{background:rgba(20,20,24,.1)}

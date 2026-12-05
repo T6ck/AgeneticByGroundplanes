@@ -27,7 +27,7 @@ function deskEvent(text){deskModule.addEvent(deskState(),text);}
 function deskTask(job){return data.tasks.find(t=>t.id===job.task);}
 function refreshDeskActions() {
  const journal = deskState();
- const ready = Boolean(journal.goal && journal.model && journal.sources.length);
+ const ready = typeof agentReady === 'function' ? agentReady(journal) : Boolean(journal.goal && journal.model && journal.sources.length);
  const controls = [
   ['[data-desk-start]', ready && !journal.enabled && !deskBusy],
   ['[data-desk-pause]', journal.enabled],
@@ -35,8 +35,11 @@ function refreshDeskActions() {
   ['[data-desk-scan]', ready && !deskBusy]
  ];
  for (const [selector, available] of controls) {
-  const button = document.querySelector(selector);
-  if (button) button.hidden = !available;
+  // The agent line keeps its Start in place and says why it cannot start yet.
+  for (const button of document.querySelectorAll(selector)) {
+   if (button.closest('.agent-go') && selector === '[data-desk-start]') { button.hidden = journal.enabled || deskBusy; button.disabled = !ready; }
+   else button.hidden = !available;
+  }
  }
  const next = document.querySelector('.project-next');
  if (!next) return;
@@ -62,7 +65,7 @@ function deskLive(){
 }
 function renderDeskBase(){
  const j=deskState();document.body.classList.remove('knowledge-mode','studio','immersive','model-library-page');document.body.classList.add('mindspace','research-desk-page');applyAppearance();
- $('#content').innerHTML='<header class="reading-bar desk-header"><b class="reading-brand">'+brandMark()+'<span>Agenetic<small>by Groundplanes</small></span></b><button class="reading-space" data-command="spaces">'+lineIcon('folder')+'<span>'+esc(activeSpace().name)+'</span>'+lineIcon('chevron')+'</button><div class="view-switch" aria-label="Workspace view"><button type="button" data-open-notes aria-pressed="false">'+lineIcon('note')+'Notes</button><button type="button" data-destination="workspace" aria-pressed="false">'+lineIcon('note')+'Files</button><button type="button" data-destination="graph" aria-pressed="false">'+lineIcon('graph')+'Graph</button><button type="button" class="active" aria-pressed="true" aria-current="page">'+lineIcon('review')+'Research</button></div><nav><button data-navigate>Navigate</button><button data-global-appearance>Appearance</button><button data-account aria-label="Account">'+identityAvatar()+'</button></nav></header><main class="research-desk"><div class="desk-title"><div><span class="section-kicker">'+esc(activeSpace().name)+'</span><h1>Research</h1><p>Follow the work, review its evidence, and decide what happens next.</p></div><span id="desk-mode" class="state-tag">'+(j.enabled?'Watching selected sources':'Paused')+'</span></div><div class="desk-toolbar"><button class="primary" data-desk-start>Start research</button><button data-desk-pause>Pause after this pass</button><button data-desk-stop>Stop current run</button><button data-destination="review">Review claims</button><button data-desk-scan>Check sources now</button></div><p class="desk-boundary">Runs locally while Agenetic is open and this device is awake. Minimized desktop windows can continue; browsers may suspend background tabs. No web browsing, external tools or publishing runs unattended.</p><details class="desk-setup" '+(!j.goal?'open':'')+'><summary>Research setup</summary><form id="desk-setup"><label class="field">Research goal<textarea name="goal" required maxlength="1800" placeholder="Compare the evidence for this question and identify what still needs checking.">'+esc(j.goal)+'</textarea></label><div class="desk-settings">'+researchModelPicker()+'<label class="field">Performance<select name="performance"><option value="quick">Quick · lighter requests</option><option value="balanced">Balanced</option></select></label><label class="field">Check sources every<select name="interval">'+[5,15,30,60].map(n=>'<option value="'+n+'" '+(j.intervalMinutes===n?'selected':'')+'>'+n+' minutes</option>').join('')+'</select></label><label class="field">Maximum runs per 24 hours<input name="limit" type="number" min="1" max="48" value="'+j.dailyLimit+'" required></label></div>'+sourcePicker('Watched sources · choose one to four',j.sources)+'<label class="setup-check"><input type="checkbox" name="followups" '+(j.autoFollowups?'checked':'')+'> Run proposed follow-up questions automatically, up to two levels deep</label><label class="setup-check"><input type="checkbox" name="organize" '+(j.organize?'checked':'')+'> Place new results beside their sources without moving existing nodes</label><label class="setup-check"><input type="checkbox" name="duplicates" '+(j.archiveDuplicates?'checked':'')+'> Archive exact duplicate generated drafts in recovery</label><p>Changed sources queue a new comparison. Model drafts never become evidence automatically. Follow-ups use the selected original sources, not unreviewed output.</p><button type="submit">Save research setup</button><p id="desk-feedback" role="status"></p></form></details><div id="desk-live">'+deskLive()+'</div></main>'+(appearanceOpen?appearancePanel():'');
+ $('#content').innerHTML='<header class="reading-bar desk-header"><b class="reading-brand">'+brandMark()+'<span>Agenetic<small>by Groundplanes</small></span></b><button class="reading-space" data-command="spaces">'+lineIcon('folder')+'<span>'+esc(activeSpace().name)+'</span>'+lineIcon('chevron')+'</button><div class="view-switch" aria-label="Workspace view"><button type="button" data-open-notes aria-pressed="false">'+lineIcon('note')+'Notes</button><button type="button" data-destination="workspace" aria-pressed="false">'+lineIcon('note')+'Files</button><button type="button" data-destination="graph" aria-pressed="false">'+lineIcon('graph')+'Graph</button><button type="button" class="active" aria-pressed="true" aria-current="page">'+lineIcon('review')+'Research</button></div><nav><button data-navigate>Navigate</button><button data-global-appearance>Appearance</button><button data-account aria-label="Account">'+identityAvatar()+'</button></nav></header><main class="research-desk"><div class="desk-title"><div><span class="section-kicker">'+esc(activeSpace().name)+'</span><h1>Research</h1><p>Follow the work, review its evidence, and decide what happens next.</p></div><span id="desk-mode" class="state-tag">'+(j.enabled?'Watching selected sources':'Paused')+'</span></div>'+agentStrip(j)+'<div class="desk-toolbar"><button data-desk-stop>Stop current run</button><button data-destination="review">Review claims</button><button data-desk-scan>Check sources now</button></div><p class="desk-boundary">Runs locally while Agenetic is open and this device is awake. Minimized desktop windows can continue; browsers may suspend background tabs. No web browsing, external tools or publishing runs unattended.</p><details class="desk-setup"><summary>More settings</summary><form id="desk-setup"><label class="field">Research goal<textarea name="goal" required maxlength="1800" placeholder="Compare the evidence for this question and identify what still needs checking.">'+esc(j.goal)+'</textarea></label><div class="desk-settings">'+researchModelPicker()+'<label class="field">Performance<select name="performance"><option value="quick">Quick · lighter requests</option><option value="balanced">Balanced</option></select></label><label class="field">Check sources every<select name="interval">'+[5,15,30,60].map(n=>'<option value="'+n+'" '+(j.intervalMinutes===n?'selected':'')+'>'+n+' minutes</option>').join('')+'</select></label><label class="field">Maximum runs per 24 hours<input name="limit" type="number" min="1" max="48" value="'+j.dailyLimit+'" required></label></div>'+sourcePicker('Watched sources · choose one to four',j.sources)+'<label class="setup-check"><input type="checkbox" name="followups" '+(j.autoFollowups?'checked':'')+'> Run proposed follow-up questions automatically, up to two levels deep</label><label class="setup-check"><input type="checkbox" name="organize" '+(j.organize?'checked':'')+'> Place new results beside their sources without moving existing nodes</label><label class="setup-check"><input type="checkbox" name="duplicates" '+(j.archiveDuplicates?'checked':'')+'> Archive exact duplicate generated drafts in recovery</label><p>Changed sources queue a new comparison. Model drafts never become evidence automatically. Follow-ups use the selected original sources, not unreviewed output.</p><button type="submit">Save research setup</button><p id="desk-feedback" role="status"></p></form></details><div id="desk-live">'+deskLive()+'</div></main>'+(appearanceOpen?appearancePanel():'');
  $('#desk-setup [name=model]').value=j.model;$('#desk-setup [name=performance]').value=j.performance||'quick';
 }
 async function deskEnqueue(question,ids,parent='',depth=0){
@@ -75,18 +78,23 @@ async function deskEnqueue(question,ids,parent='',depth=0){
  const id=crypto.randomUUID(),task=crypto.randomUUID();
  const job=deskModule.queueJob(j,{id,question,sources:valid,revision,quotes,context:preflight.context,parent,depth,task});
  if(!job)return null;
- job.preparedEvidence=true;
+ job.preparedEvidence=true;job.agent=j.agent||'';
  if(parent){const origin=j.jobs.find(item=>item.id===parent);if(origin)origin.followup=job.id;}
  const project=projectModule.ensureProject(j);job.project={audience:project.audience,deliverable:project.deliverable,completion:project.completion};
- data.tasks.push({id:task,name:question.slice(0,120),description:question,agent:'',status:'planned',sources:valid,researchJob:id});activeSpace().members.push(task);
+ data.tasks.push({id:task,name:question.slice(0,120),description:question,agent:j.agent||'',status:'planned',sources:valid,researchJob:id});activeSpace().members.push(task);
  for(const from of valid)data.links.push({from,to:task,type:'supplies-context'});
  if(j.organize)deskModule.placeGenerated(activeSpace(),task,valid[0]);
  await save();deskRefresh();return job;
 }
 async function deskScan(force=false){
  if(deskBusy||!data?.spaces)return;await bootDesk();const key=deskKey(),j=deskState();if(!j.enabled&&!force)return;
- if(!j.goal||!j.model||!j.sources.length)throw Error('Save a goal, a model and one to four sources first.');
+ if(!agentReady(j))throw Error('Set up the agent, what it reads and its question first.');
  if(!force&&Date.now()-j.lastScan<j.intervalMinutes*60000)return;
+ if(j.watch==='area'){
+  const picked=agentFeedPick(j);
+  if(picked.length){j.sources=picked.map(f=>f.id);await deskEnqueue(j.goal,j.sources);agentFeedCommit(j,picked);deskEvent('New in '+j.area+': '+picked.map(f=>agentPlainName(f)).join(', '));}
+  j.lastScan=Date.now();await save();deskRefresh();return;
+ }
  const revision=await deskRevision(j.sources);if(deskKey()!==key)return;
  const inputKey=JSON.stringify([revision,deskModule.setupKey(j)]);
  if(j.seen[j.goal]!==inputKey){await deskEnqueue(j.goal,j.sources);j.seen[j.goal]=inputKey;}
@@ -124,7 +132,7 @@ async function deskRun(job){
    if(deskStop||!j.enabled||deskKey()!==key)break;
    await checkDeskSources(job);
    const index=job.steps.length,stage=deskModule.STAGES[index];deskEvent(stage+': '+job.question);await save();deskRefresh();
-   const result=await localModelRequest({model:model.name,model_id:model.companionId||null,model_source:model.source||null,role:'Research reviewer',profile:job.performance,task:job.question,instructions:instructions[index]+'\nRequested deliverable: '+(job.project?.deliverable||'Research brief')+'\nAudience: '+(job.project?.audience||'Researcher')+'\nUser completion criteria (report gaps; do not claim these are satisfied without evidence): '+(job.project?.completion||'Answer the question with supported observations and remaining gaps.'),preserve_context:true,context:compactCycleContext(job.context,job.steps,job.preparedEvidence)},{label:stage+': '+job.question,sources:job.sources,onRequest:id=>deskRequest=id});
+   const result=await localModelRequest({model:model.name,model_id:model.companionId||null,model_source:model.source||null,role:agentRole(j),profile:job.performance,task:job.question,instructions:instructions[index]+(index===2&&j.autoEvidence?AGENT_QUOTE_FORMAT:'')+agentStanding(j)+'\nRequested deliverable: '+(job.project?.deliverable||'Research brief')+'\nAudience: '+(job.project?.audience||'Researcher')+'\nUser completion criteria (report gaps; do not claim these are satisfied without evidence): '+(job.project?.completion||'Answer the question with supported observations and remaining gaps.'),preserve_context:true,context:compactCycleContext(job.context,job.steps,job.preparedEvidence)},{label:stage+': '+job.question,sources:job.sources,onRequest:id=>deskRequest=id});
    if(data!==record||deskKey()!==key)throw Error('Workspace changed while research was running.');
    await checkDeskSources(job);
    deskModule.checkpoint(job,stage,result.output);await save();deskRefresh();
@@ -136,11 +144,12 @@ async function deskRun(job){
     const node=appendResearchNode({name:'Draft · '+job.question,text:job.steps[2].output,state:'pending',sources:job.sources,step:job.task});
     node.research.journalJob=job.id;node.research.sourceRevision=job.revision;node.research.sourceSnapshots=job.quotes;job.output=node.id;
     if(j.organize)deskModule.placeGenerated(space,node.id,job.task);
+    if(j.autoEvidence)await agentAutoEvidence(job,node);
    }
    job.status='needs_review';if(deskTask(job)){deskTask(job).status='complete';deskTask(job).output=job.steps[2].output;}
    deskEvent('Draft saved for review: '+job.question);await deskArchiveDuplicates();deskModule.reconcileReviews(j,workspaceSourceFiles());await save();
    try {const match=/^NEXT:\s*(.{12,240}\?)\s*$/mi.exec(job.steps[2].output);
-   if(match&&job.depth<2&&!job.followup){
+   if(match&&j.autoFollowups&&job.depth<2&&!job.followup){
     await deskEnqueue(match[1],job.sources,job.id,job.depth+1);
    }
    }catch(error){deskModule.addEvent(j,'Result saved. Follow-up was not queued: '+error.message);await save();}
@@ -179,7 +188,7 @@ document.addEventListener('click',event=>{
  (async()=>{
   if(b.hasAttribute('data-open-research')){await projectLeave();if(!await saveEditor())return;page='Research';render();return;}
   await bootDesk();const j=deskState();
-  if(b.hasAttribute('data-desk-start')){if(!j.goal||!j.model||!j.sources.length)throw Error('Save research setup first.');if(!token)throw Error('Connect a local model first.');j.enabled=true;deskSession=deskKey();deskStop=false;await save();await deskScan(true);deskTick().catch(report);}
+  if(b.hasAttribute('data-desk-start')){if(!agentReady(j))throw Error('Set up the agent, what it reads and its question first.');if(!token)throw Error('Connect a local model first.');j.enabled=true;deskSession=deskKey();deskStop=false;await save();await deskScan(true);deskTick().catch(report);}
   if(b.hasAttribute('data-desk-pause')||b.hasAttribute('data-desk-stop')){j.enabled=false;if(b.hasAttribute('data-desk-stop')){deskStop=true;if(deskRequest)try{await companionCall('/cancel',{request_id:deskRequest});}catch{toast('Cancellation requested. Waiting for the current model request to finish.');}}deskEvent('Research paused.');await save();}
   if(b.hasAttribute('data-desk-scan'))await deskScan(true);
   if(b.dataset.deskRetry){const job=j.jobs.find(x=>x.id===b.dataset.deskRetry);if(!job||job.status==='running')return;if(await deskRevision(job.sources)!==job.revision){await deskEnqueue(job.question,job.sources,job.parent,job.depth);job.status='cancelled';}else{if(job.parent)job.approvedAt=Date.now();job.status='queued';job.error='';}await save();}

@@ -878,6 +878,66 @@ try{
    await page.waitForFunction(()=>document.querySelector('#notes-title')?.value==='Untitled');
   }finally{await restoreGraph(baseline);}
  });
+ await check('an agent is set up in four steps, reads a growing area, and keeps exact quotes as evidence by itself',async()=>{
+  const baseline=await page.evaluate(()=>structuredClone(data));
+  try{
+   await page.evaluate(async()=>{data.models.push({id:'flow-model',name:'Test model'});await save();page='Research';render();});
+   await page.locator('.agent-flow').waitFor();
+   await page.locator('[data-agent-edit="agent"]').click();
+   await page.locator('#agent-form-agent [name=name]').fill('Lead researcher');
+   await page.locator('#agent-form-agent [name=role]').fill('Reads interviews and reports what they agree on');
+   await page.locator('#agent-form-agent [name=instructions]').fill('Name the file for every point.');
+   await page.locator('#agent-form-agent [name=model]').selectOption('flow-model');
+   await page.locator('#agent-form-agent button.primary').click();
+   await page.waitForFunction(()=>deskState().agent&&data.agents.find(a=>a.id===deskState().agent)?.name==='Lead researcher');
+   assert.equal(await page.evaluate(()=>agentRole(deskState())),'Reads interviews and reports what they agree on');
+   assert.match(await page.evaluate(()=>agentStanding(deskState())),/Name the file for every point\./);
+   await page.locator('[data-agent-edit="reads"]').click();
+   await page.locator('#agent-form-reads .agent-choice label').first().click();
+   await page.locator('#agent-form-reads [name=area]').selectOption('Interview');
+   await page.locator('#agent-form-reads button.primary').click();
+   await page.waitForFunction(()=>deskState().watch==='area');
+   await page.locator('[data-agent-edit="job"]').click();
+   await page.locator('#agent-form-job [name=goal]').fill('What do the interviewees need before they trust a summary?');
+   await page.locator('#agent-form-job button.primary').click();
+   await page.locator('[data-agent-edit="rules"]').click();
+   await page.locator('#agent-form-rules [name=auto]').check();
+   await page.locator('#agent-form-rules button.primary').click();
+   await page.waitForFunction(()=>deskState().autoEvidence===true);
+   assert.equal(await page.locator('.agent-step[data-done=true]').count(),4);
+   // an agent file: a note with type: agent, edited in Notes, read fresh at every pass
+   await page.locator('[data-agent-edit="agent"]').click();
+   await page.locator('[data-agent-file-new]').click();
+   await page.waitForFunction(()=>page==='Notes'&&/type: agent/.test(document.querySelector('#notes-source')?.value||''));
+   const fileId=await page.evaluate(()=>notesState.current);
+   await page.evaluate(async id=>{const f=data.files.find(x=>x.id===id);f.text=f.text.replace('Name the file for every point.','Quote the exact passage for every point.').replace('role: Reads the sources and reports what they agree on','role: Field interviewer');await save();page='Research';render();},fileId);
+   await page.locator('[data-agent-edit="agent"]').click();
+   await page.locator('#agent-form-agent [name=file]').selectOption(fileId);
+   assert.equal(await page.locator('#agent-form-agent [name=role]').inputValue(),'Field interviewer');
+   await page.locator('#agent-form-agent button.primary').click();
+   await page.waitForFunction(id=>data.agents.find(a=>a.id===deskState().agent)?.file===id,fileId);
+   assert.match(await page.evaluate(()=>agentStanding(deskState())),/Quote the exact passage for every point\./);
+   await page.evaluate(id=>{const f=data.files.find(x=>x.id===id);f.text=f.text.replace('Quote the exact passage','Quote the whole sentence');},fileId);
+   assert.match(await page.evaluate(()=>agentStanding(deskState())),/Quote the whole sentence for every point\./,'the file is read fresh');
+   assert.equal(await page.locator('.agent-go [data-desk-start]').isDisabled(),false);
+   // the feed: new notes first, then only what changed
+   const first=await page.evaluate(()=>{const j=deskState(),p=agentFeedPick(j);agentFeedCommit(j,p);return p.map(f=>f.name).sort();});
+   assert.deepEqual(first,['Interview · Leon','Interview · Mira','Interview · Sol']);
+   assert.equal(await page.evaluate(()=>agentFeedPick(deskState()).length),0);
+   const changed=await page.evaluate(()=>{const f=data.files.find(x=>x.name==='Interview · Mira');f.text+=' She also keeps a printed copy.';return agentFeedPick(deskState()).map(x=>x.name);});
+   assert.deepEqual(changed,['Interview · Mira']);
+   // automatic evidence: an exact quote found once is kept; a quote that is not there is not
+   const made=await page.evaluate(async()=>{
+    const mira=data.files.find(x=>x.name==='Interview · Mira'),sol=data.files.find(x=>x.name==='Interview · Sol');
+    const quote=mira.text.slice(mira.text.indexOf('She needs'),mira.text.indexOf('decision.')+9);
+    const draft=appendResearchNode({name:'Draft · flow',text:'Findings\n- Mira needs to see which document supports a decision. "'+quote+'" [Interview · Mira]\n- Sol wants every summary signed by hand. "Sol signs every summary by hand before it leaves." [Interview · Sol]',state:'pending',sources:[mira.id,sol.id]});
+    const n=await agentAutoEvidence({sources:[mira.id,sol.id],question:'flow',agent:deskState().agent},draft);
+    const claims=data.files.filter(f=>f.research?.draft===draft.id);
+    return {n,states:claims.map(c=>c.research.state),auto:claims.map(c=>!!c.research.decision?.automatic)};
+   });
+   assert.deepEqual(made,{n:1,states:['evidence'],auto:[true]});
+  }finally{await restoreGraph(baseline);}
+ });
  await check('the reading room lays a measured run on the desk, threads every claim to its passage and replays each pass',async()=>{
   const baseline=await page.evaluate(()=>structuredClone(data));
   try{

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- One line on Research takes an agent from set-up to work: 1 Agent (name, role, standing instructions, local model), 2 Sources (notes you choose, or an area that keeps growing), 3 Question, 4 Rules, then Start. A short feed underneath says what the agent did.
+- Agent files. An agent can live in a note with `type: agent` in its properties: its text is the agent's standing instructions, read fresh before every pass, and its role and model fill the agent. Write one in Notes opens a ready-made one.
+- A constant feed: an agent set to watch an area reads the notes there that are new or changed since the last check, four at a time, newest first, at the interval you set and within the daily limit. It stops and waits while five drafts are waiting for review.
+- Review where it matters: with the rule on, a claim the model writes with an exact quote that appears once in the named source is kept as evidence by itself, labelled as checked automatically. Everything else waits for you, and Supported is only ever your decision. Follow-up questions a memo ends with run only when you turn that rule on.
+- The reading room follows the app's palette: a day desk with white paper in the light palettes, the night desk in the dark ones.
 - The reading room is drawn again, on a canvas at your screen's own pixel density, redrawn on every frame it changes: text and edges stay sharp at any zoom, threads draw themselves in, cards settle onto the desk, and the camera eases when you fly to a page. Scroll to zoom, select a claim or a card to read it up close.
 - Quote check in the reading room: a claim with a missing quote shows how many were found and where, and offers Keep the found quotes, Keep for review or Drop claim. The instruments count quotes found once, in several places and not at all.
 - Library in the reading room: notes in stacks by area under a lamp; up to four notes under the lamp are what the agent reads. The characters that would be sent are measured with the task's own passage selection. An empty workspace opens on an empty desk that takes dropped files.
