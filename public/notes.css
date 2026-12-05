@@ -167,3 +167,45 @@ div.notes-ref>button:first-child{border:0!important;padding:0!important;backgrou
 .notes-workspace .md blockquote p{opacity:.78}
 html:not(#_) body .notes-modes button{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
 html:not(#_) body .notes-modes button[aria-checked=true]{box-shadow:inset 0 -2px 0 var(--ax-ink)!important;color:var(--ax-ink)!important}
+.studio-open-notes{display:block;margin:0 0 12px;font:13px var(--font-sans)}
+
+/* One header for Notes, Files, Graph, Canvas and Research */
+html:not(#_) body .workspace-header :is(.profile-control,.community-entry,.knowledge-space,.space-switcher){display:none!important}
+html:not(#_) body .workspace-header .reading-space{display:inline-flex;align-items:center;gap:8px;flex:none;height:38px;max-width:240px;margin:0!important;padding:0 14px!important;border:1px solid var(--ax-line)!important;border-radius:6px!important;background:transparent!important;color:var(--ax-ink)!important;font:13px var(--font-sans)!important;white-space:nowrap}
+html:not(#_) body .workspace-header .reading-space span{overflow:hidden;text-overflow:ellipsis}
+html:not(#_) body .workspace-header .reading-space .line-icon{width:16px;height:16px;flex:none}
+html:not(#_) body .workspace-header .reading-space .line-icon:last-child{width:14px;height:14px;color:var(--ax-muted)}
+html:not(#_) body .workspace-header .reading-space:hover{background:var(--ax-raised)!important}
+html:not(#_) body .workspace-header .view-switch[data-tabs] button{font-size:12px!important;height:34px!important;padding-top:0!important;padding-bottom:0!important}
+html:not(#_) body .workspace-header .workspace-tail{display:flex;align-items:center;gap:2px;margin-left:auto;order:90;flex:none}
+html:not(#_) body .workspace-header .knowledge-header-actions+.workspace-tail{margin-left:0}
+html:not(#_) body .workspace-header .workspace-tail>button{order:0!important;margin:0!important}
+html:not(#_) body .workspace-header .workspace-tail>button:not(.account-control){display:inline-flex;align-items:center;height:38px;padding:0 13px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--ax-ink)!important;font:13px var(--font-sans)!important;box-shadow:none!important}
+html:not(#_) body .workspace-header .workspace-tail>button:not(.account-control):hover{background:var(--ax-raised)!important}
+html:not(#_) body .workspace-header .workspace-tail>button:not(.account-control) .line-icon{display:none}
+html:not(#_) body .workspace-header .workspace-tail>button:not(.account-control) span{display:inline!important}
+html:not(#_) body .workspace-header{gap:16px!important}
+html:not(#_) body .workspace-header .workspace-tail>.account-control{margin-left:6px!important}
+html:not(#_) body.mindspace #content .space-header.workspace-header{top:0;left:0;right:0;height:64px!important;min-height:64px;padding:0 20px!important;border:0!important;border-bottom:1px solid var(--ax-line)!important;border-radius:0!important;background:var(--ax-panel)!important;backdrop-filter:none!important;box-shadow:none!important}
+html:not(#_) body .reading-workspace:not(.notes-workspace){padding:0 0 20px}
+html:not(#_) body .reading-workspace:not(.notes-workspace)>:not(.reading-bar){margin:0 clamp(12px,2vw,32px)}
+html:not(#_) body .workspace-header .view-switch[data-tabs]{min-width:0}
+@media(max-width:1180px){
+ html:not(#_) body .workspace-header .workspace-tail>button:not(.account-control){width:38px;padding:0!important;justify-content:center}
+ html:not(#_) body .workspace-header .workspace-tail>button:not(.account-control) .line-icon{display:block;width:17px;height:17px}
+ html:not(#_) body .workspace-header .workspace-tail>button:not(.account-control) span{display:none!important}
+}
+@media(max-width:980px){
+ html:not(#_) body .workspace-header :is(.reading-brand>span,.brand-family){display:none!important}
+ html:not(#_) body .workspace-header .reading-space{max-width:180px}
+}
+@media(max-width:760px){
+ html:not(#_) body .workspace-header{flex-wrap:nowrap!important;gap:8px!important;padding:0 10px!important;height:56px!important;min-height:56px!important}
+ html:not(#_) body.mindspace #content .space-header.workspace-header{height:56px!important;min-height:56px;padding:0 10px!important}
+ html:not(#_) body .workspace-header .reading-space,html:not(#_) body .workspace-header .workspace-tail>:not([data-navigate]),html:not(#_) body .workspace-header .knowledge-header-actions{display:none!important}
+ html:not(#_) body .workspace-header :is(.reading-brand,.knowledge-brand,.brand-orbit){display:flex!important;flex:none}
+ html:not(#_) body .workspace-header .view-switch[data-tabs]{flex:1 1 auto;overflow-x:auto;scrollbar-width:none;gap:12px!important;margin:0!important}
+ html:not(#_) body .workspace-header .view-switch[data-tabs]::-webkit-scrollbar{display:none}
+ html:not(#_) body .workspace-header .view-switch[data-tabs] button{flex:none}
+ html:not(#_) body .workspace-header .view-switch[data-tabs] button .line-icon{display:none}
+}

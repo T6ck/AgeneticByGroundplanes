@@ -638,15 +638,156 @@ navigateDialog = function (...args) {
   notesBaseNavigate.apply(this, args);
   const list = document.querySelector('#dialog .destination-list');
   if (list && !list.querySelector('[data-destination="notes"]')) list.insertAdjacentHTML('afterbegin', '<button data-destination="notes"><strong>Notes</strong><span>Write, link and search Markdown notes</span>' + lineIcon('arrow') + '</button>');
+  // On a narrow window the header keeps only this menu, so everything the
+  // header offers on a wide one is reachable from here as well.
+  if (list && !list.querySelector('.navigation-tools')) list.insertAdjacentHTML('afterend', '<div class="destination-list navigation-tools" aria-label="This device">' +
+    '<button type="button" data-command="spaces"><strong>Workspaces</strong><span>Switch to another workspace or make a new one</span>' + lineIcon('arrow') + '</button>' +
+    '<button type="button" data-global-appearance><strong>Appearance</strong><span>Theme, type and motion</span>' + lineIcon('arrow') + '</button>' +
+    '<button type="button" data-profiles><strong>Profiles</strong><span>Separate local vaults on this computer</span>' + lineIcon('arrow') + '</button>' +
+    '<button type="button" data-account><strong>Your profile</strong><span>Name and picture shown on what you share</span>' + lineIcon('arrow') + '</button></div>');
 };
+document.addEventListener('click', e => {
+  if (e.target.closest?.('#dialog .navigation-tools [data-global-appearance]')) $('#dialog').close();
+}, true);
+
+// ── one set of workspace tabs everywhere ─────────────────────────────
+// Every page used to build its own switch: Files had three tabs, Graph
+// three different ones, Research another three, and Notes was added to
+// some of them afterwards. One definition now, in one order, on every
+// page, with the current page marked.
+const WORKSPACE_TABS = [
+  ['notes', 'note', 'Notes', 'data-open-notes'],
+  ['files', 'library', 'Files', 'data-reading="home"'],
+  ['graph', 'graph', 'Graph', 'data-reading="map"'],
+  ['canvas', 'canvas', 'Canvas', 'data-open-canvas'],
+  ['research', 'review', 'Research', 'data-open-research']
+];
+function workspaceTabCurrent() {
+  if (page === 'Notes') return 'notes';
+  if (page === 'Workspace') return 'files';
+  if (page === 'Research') return 'research';
+  if (page === 'Graph' || page === 'Overview') return activeSpace().viewMode === 'canvas' ? 'canvas' : 'graph';
+  return '';
+}
+function workspaceTabs() {
+  const current = workspaceTabCurrent();
+  return WORKSPACE_TABS.map(([key, icon, label, attr]) => '<button type="button" ' + attr + ' data-tab="' + key + '" aria-pressed="' + (key === current) + '"' + (key === current ? ' class="active" aria-current="page"' : '') + '>' + lineIcon(icon) + label + '</button>').join('');
+}
+function notesIsNoteId(id) {
+  const file = data?.files?.find(f => f.id === id);
+  return !!(file && notesModules?.index.isNote(file));
+}
+// Every workspace page wears one header: brand, the workspace it is showing,
+// the five tabs, then the page's own actions, then Navigate, Appearance,
+// Profiles and the account. Older scripts draw three different headers; this
+// moves their existing buttons into that order (so their handlers keep
+// working) and adds only what a page lacks.
+function workspaceButton(html) {
+  const holder = document.createElement('div');
+  holder.innerHTML = html;
+  return holder.firstElementChild;
+}
+function workspaceHeaders() {
+  const space = activeSpace();
+  document.querySelectorAll('header.reading-bar, header.knowledge-header, header.space-header').forEach(header => {
+    const tabs = header.querySelector('.view-switch[data-tabs]');
+    if (!tabs) return;
+    if (!header.classList.contains('workspace-header')) header.classList.add('workspace-header');
+    let chip = header.querySelector('.reading-space');
+    if (!chip) {
+      chip = workspaceButton('<button type="button" class="reading-space" data-command="spaces">' + lineIcon('folder') + '<span></span>' + lineIcon('chevron') + '</button>');
+      tabs.before(chip);
+    }
+    const name = chip.querySelector('span');
+    if (name && name.textContent !== space.name) name.textContent = space.name;
+    if (chip.getAttribute('aria-label') !== 'Workspace: ' + space.name) chip.setAttribute('aria-label', 'Workspace: ' + space.name);
+    let tail = header.querySelector(':scope > nav.workspace-tail') || (header.classList.contains('reading-bar') ? header.querySelector(':scope > nav') : null);
+    if (!tail) { tail = document.createElement('nav'); header.append(tail); }
+    if (!tail.classList.contains('workspace-tail')) tail.classList.add('workspace-tail');
+    if (tail.getAttribute('aria-label') !== 'Workspace tools') tail.setAttribute('aria-label', 'Workspace tools');
+    const account = header.querySelector('[data-account]');
+    if (account && !account.classList.contains('account-control')) account.classList.add('account-control');
+    if (account && !account.querySelector('.identity-avatar')) account.innerHTML = '<span class="identity-avatar">' + account.innerHTML + '</span>';
+    if (account && account.getAttribute('aria-label') !== 'Your profile') { account.setAttribute('aria-label', 'Your profile'); account.title = 'Your profile'; }
+    const labels = [['[data-navigate]', 'menu', 'Navigate'], ['[data-network="appearance"], [data-global-appearance]', 'palette', 'Appearance'], ['[data-profiles]:not(.profile-control)', 'group', 'Profiles']];
+    const want = [
+      header.querySelector('[data-navigate]') || workspaceButton('<button type="button" data-navigate>Navigate</button>'),
+      header.querySelector('[data-network="appearance"], [data-global-appearance]') || workspaceButton('<button type="button" data-global-appearance>Appearance</button>'),
+      header.querySelector('[data-profiles]:not(.profile-control)') || workspaceButton('<button type="button" data-profiles>Profiles</button>'),
+      header.querySelector('[data-account]') || (typeof identityAvatar === 'function' ? workspaceButton('<button type="button" class="account-control" data-account aria-label="Your profile" title="Your profile"><span class="identity-avatar">' + identityAvatar() + '</span></button>') : null)
+    ].filter(Boolean);
+    want.forEach(el => {
+      const label = labels.find(([selector]) => el.matches(selector));
+      if (!label || el.dataset.tail === label[2]) return;
+      el.dataset.tail = label[2];
+      el.innerHTML = lineIcon(label[1]) + '<span>' + label[2] + '</span>';
+      el.setAttribute('aria-label', label[2]);
+      el.title = label[2];
+    });
+    if (want.some((el, i) => tail.children[i] !== el) || tail.children.length !== want.length) {
+      [...tail.children].filter(el => !want.includes(el)).forEach(el => el.remove());
+      want.forEach(el => tail.append(el));
+    }
+  });
+}
+// Headers, the Files reader and the graph inspector are drawn by several
+// older scripts at different moments; this pass runs after any of them
+// and only touches what is not already in place.
+let workspacePass = 0;
+function workspaceCohere() {
+  workspacePass = 0;
+  if (!data) return;
+  const signature = workspaceTabCurrent();
+  document.querySelectorAll('.knowledge-header .view-switch, .reading-bar .view-switch, .space-header .canvas-view-switch').forEach(host => {
+    if (host.dataset.tabs === signature) return;
+    host.dataset.tabs = signature;
+    host.setAttribute('aria-label', 'Workspace view');
+    host.innerHTML = workspaceTabs();
+  });
+  workspaceHeaders();
+  if (!notesModules) return;
+  document.querySelectorAll('.reading-page[data-source-id] .reading-actions').forEach(actions => {
+    const id = actions.closest('.reading-page').dataset.sourceId;
+    if (actions.querySelector('[data-open-note]') || !notesIsNoteId(id)) return;
+    actions.insertAdjacentHTML('afterbegin', '<button data-open-note="' + esc(id) + '">Open in Notes</button>');
+  });
+  const editor = document.querySelector('#studio-editor[data-key]');
+  if (editor && !editor.querySelector('[data-open-note]') && notesIsNoteId(editor.dataset.key)) {
+    editor.insertAdjacentHTML('afterbegin', '<button type="button" class="studio-open-notes" data-open-note="' + esc(editor.dataset.key) + '">Open in Notes</button>');
+  }
+}
+new MutationObserver(() => { if (!workspacePass) workspacePass = requestAnimationFrame(workspaceCohere); })
+  .observe(document.documentElement, {childList: true, subtree: true});
+notesReady.then(() => { if (!workspacePass) workspacePass = requestAnimationFrame(workspaceCohere); });
+
+document.addEventListener('click', e => {
+  const canvas = e.target.closest('[data-open-canvas]');
+  const note = e.target.closest('[data-open-note]');
+  const write = e.target.closest('[data-reading="note"]');
+  if (!canvas && !note && !write) return;
+  e.preventDefault();
+  e.stopPropagation();
+  (async () => {
+    if (typeof projectLeave === 'function') await projectLeave();
+    if (!await saveEditor()) return;
+    if ($('#dialog').open) $('#dialog').close();
+    if (canvas) {
+      page = 'Graph'; activeSpace().viewMode = 'canvas';
+      if (typeof studio === 'object') { studio.inspector = false; studio.selected.clear(); }
+      await save(); render(); return;
+    }
+    await notesReady;
+    if (note) { notesState.current = note.dataset.openNote; page = 'Notes'; render(); return; }
+    page = 'Notes';
+    await notesCreate('Untitled');
+    const title = $('#notes-title'); title?.focus(); title?.select();
+  })().catch(report);
+}, true);
 
 const notesBaseRender = render;
 render = function () {
   document.body.classList.toggle('notes-page', page === 'Notes');
-  if (page === 'Notes') { renderNotes(); return; }
-  notesBaseRender();
-  document.querySelectorAll('.view-switch').forEach(host => {
-    if (host.querySelector('[data-open-notes]')) return;
-    host.insertAdjacentHTML('afterbegin', '<button type="button" data-open-notes aria-pressed="false">' + lineIcon('note') + 'Notes</button>');
-  });
+  if (page === 'Notes') renderNotes();
+  else notesBaseRender();
+  workspaceCohere();
 };

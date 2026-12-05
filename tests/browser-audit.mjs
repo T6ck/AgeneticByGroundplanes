@@ -761,7 +761,7 @@ try{
   await check(theme+' respects independent grid and heading settings',async()=>{
    assert.notEqual(await page.locator('.grid-field').first().evaluate(e=>getComputedStyle(e).display),'none');
    await page.evaluate(()=>navigateDialog());
-   assert.match(await page.locator('#dialog h2').evaluate(e=>getComputedStyle(e).fontFamily),/IBM Plex Sans/);
+   assert.match(await page.locator('#dialog h2').evaluate(e=>getComputedStyle(e).fontFamily),/Instrument Sans/);
    await page.locator('#dialog [data-act="close"]').click();
   });
   await page.screenshot({path:out+'/'+theme+'-graph.png'});
@@ -852,6 +852,30 @@ try{
    await page.reload();await page.locator('[data-open-notes]').first().click();
    await page.locator('#notes-list .notes-item').filter({hasText:'Field visit west'}).click();
    assert.ok((await page.locator('#notes-source').inputValue()).includes('[[Backup runbook]]'));
+  }finally{await restoreGraph(baseline);}
+ });
+ await check('every page shows the same five tabs in one order, marks the current one, and sends writing to Notes',async()=>{
+  const baseline=await page.evaluate(()=>structuredClone(data));
+  const tabs=async()=>page.locator('.view-switch[data-tabs] button').evaluateAll(bs=>bs.map(b=>b.textContent.trim()+(b.getAttribute('aria-current')==='page'?'*':'')));
+  try{
+   await page.locator('[data-tab=files]').first().click();await page.locator('.reading-page').first().waitFor();
+   await page.waitForFunction(()=>document.querySelector('.view-switch[data-tabs="files"]'));
+   assert.deepEqual(await tabs(),['Notes','Files*','Graph','Canvas','Research']);
+   await page.locator('.reading-page [data-open-note]').first().click();
+   await page.locator('.notes-workspace').waitFor();
+   assert.deepEqual(await tabs(),['Notes*','Files','Graph','Canvas','Research']);
+   await page.locator('[data-tab=graph]').first().click();await page.locator('.knowledge-node').first().waitFor();
+   await page.waitForFunction(()=>document.querySelector('.view-switch[data-tabs="graph"]'));
+   assert.deepEqual(await tabs(),['Notes','Files','Graph*','Canvas','Research']);
+   await page.locator('[data-tab=canvas]').first().click();
+   await page.waitForFunction(()=>document.querySelector('.view-switch[data-tabs="canvas"]'));
+   assert.deepEqual(await tabs(),['Notes','Files','Graph','Canvas*','Research']);
+   await page.locator('[data-tab=research]').first().click();
+   await page.waitForFunction(()=>document.querySelector('.view-switch[data-tabs="research"]'));
+   assert.deepEqual(await tabs(),['Notes','Files','Graph','Canvas','Research*']);
+   await page.locator('[data-tab=files]').first().click();await page.locator('.reading-page').first().waitFor();
+   await page.locator('.reading-library [data-reading=note]').click();
+   await page.waitForFunction(()=>document.querySelector('#notes-title')?.value==='Untitled');
   }finally{await restoreGraph(baseline);}
  });
  await check('the reading room lays a measured run on the desk, threads every claim to its passage and replays each pass',async()=>{

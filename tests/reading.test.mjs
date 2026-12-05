@@ -28,11 +28,11 @@ test('the reading follows the chosen palette and steps aside on a narrow window'
   assert.match(css,/var\(--ax-accent\)/);
   assert.match(css,/@media \(max-width:1240px\)\{\.graph-reading\{display:none\}\}/);
 });
-test('the two house palettes share the Groundplanes site colours',()=>{
-  assert.match(appearance,/porcelain:\{name:'Groundplane',note:'Neutral grey and steel blue'/);
-  assert.match(appearance,/graphite:\{name:'Graphite',note:'Neutral graphite and steel blue'/);
-  assert.match(appearance,/bg:"#f2f3f3"[^}]*ink:"#1b1b1f"/);
-  assert.match(appearance,/bg:"#111113"[^}]*ink:"#ededef"/);
+test('the two house palettes share the Field Instrument colours',()=>{
+  assert.match(appearance,/porcelain:\{name:'Groundplane',note:'Warm mineral and signal teal'/);
+  assert.match(appearance,/graphite:\{name:'Graphite',note:'Graphite and signal teal'/);
+  assert.match(appearance,/bg:"#f3f2ed"[^}]*ink:"#172126"/);
+  assert.match(appearance,/bg:"#172126"[^}]*ink:"#f3f2ed"/);
 });
 test('the survey sheet draws the graph in every palette and takes every colour from the palette',async()=>{
   const sheet=await readFile('public/graph-instrument.css','utf8');
