@@ -40,7 +40,7 @@ test('the drawing has one cell per kind of link and takes every colour from the 
   const m=api.matrixOrder(nodes,links),svg=api.matrixSvg(m,900,500);
   assert.equal((svg.match(/class="matrix-cell /g)||[]).length,6);
   assert.ok(!/#[0-9a-f]{3,6}\b/i.test(svg.replace(/url\(#matrix-grid\)|id="matrix-grid"/g,'')),'no colour of its own');
-  const css=readFileSync('public/plain.css','utf8');
+  const css=readFileSync('public/graph-matrix.css','utf8');
   assert.ok(!/#[0-9a-f]{3,6}\b/i.test(css.replace(/#_/g,'')),'no colour of its own');
   assert.match(api.linkMatrixMarkup(nodes,links),/<b>6<\/b> saved links between <b>6<\/b> records/);
 });

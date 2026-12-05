@@ -91,14 +91,14 @@ html[data-scheme=light] body{--g0:#506d58;--g1:#506d58;--mat-edge:var(--ax-line)
 html[data-scheme=light] *{scrollbar-color:var(--ax-line) transparent}
 
 /* Keep the empty-state controls above the interactive graph plane. */
-.graph-empty{z-index:3;pointer-events:auto;max-width:540px;text-align:left;top:40%;right:24px}.graph-empty h2{font-family:'IBM Plex Sans',Arial,sans-serif;font-size:26px;line-height:1.2}.graph-empty p{font-size:14px;line-height:1.7;max-width:480px}.graph-empty button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:8px 8px 0 0;padding:10px 16px!important;vertical-align:top}.workflow-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.workflow-review{max-height:40vh;overflow:auto}@media(max-height:650px){.graph-empty{top:35%;}.graph-empty h2{font-size:22px}}
+.graph-empty{z-index:3;pointer-events:auto;max-width:540px;text-align:left;top:40%;right:24px}.graph-empty h2{font-family:'Instrument Sans',Arial,sans-serif;font-size:26px;line-height:1.2}.graph-empty p{font-size:14px;line-height:1.7;max-width:480px}.graph-empty button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:8px 8px 0 0;padding:10px 16px!important;vertical-align:top}.workflow-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.workflow-review{max-height:40vh;overflow:auto}@media(max-height:650px){.graph-empty{top:35%;}.graph-empty h2{font-size:22px}}
 
 .model-search{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:20px 0}.model-search .field{flex:1;min-width:220px;margin:0}.model-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid var(--ax-line);overflow-wrap:anywhere}.model-row>div{min-width:0}.model-row p{font-size:12px}.model-inspection{margin-top:24px}.model-inspection .policy-detail{overflow-wrap:anywhere}
 /* Launch-family finishing pass: atmosphere at the perimeter, quiet reading surfaces. */
 html body{--family-wash:color-mix(in srgb,var(--ax-accent) 13%,transparent)}
 html body .network-stage{background-image:radial-gradient(ellipse at 15% 0%,var(--family-wash),transparent 58%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--ax-accent) 6%,transparent),transparent 60%)!important}
 html body .family-header{border-color:color-mix(in srgb,var(--ax-line) 75%,var(--ax-panel))!important}
-html body .research-companion h2,html body dialog h2{font-family:'Source Serif 4',Georgia,serif;font-weight:400;letter-spacing:-.035em;line-height:1.12}
+html body .research-companion h2,html body dialog h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;line-height:1.12}
 html body dialog{max-height:85dvh;overflow:auto;scrollbar-gutter:stable}
 html body dialog p{line-height:1.65;max-width:70ch}
 html body dialog fieldset{border:1px solid var(--ax-line);border-radius:14px;padding:16px;max-height:230px;overflow:auto;margin:20px 0}

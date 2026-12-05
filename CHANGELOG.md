@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The look is back: frosted glass, pill buttons and capsule view switches, the warm mineral and signal teal palette with its graphite night, Instrument Sans, and Playfair Display for titles, the same heading face as the site.
+- Every workspace page shows the same five tabs in one order (Notes, Files, Graph, Canvas, Research), the workspace you are in, and Navigate, Appearance, Profiles and your profile at the right. On a narrow window the tools fold to icons.
+- The record panel on Graph and Canvas is a column at the right edge. Opening it makes the drawing narrower instead of covering it.
+- Notes opened in Files or the graph have an Open in Notes button, and Write a note opens a new note in Notes.
+- With a long file list, Write a note at the bottom of Files could sit below the window. The list now scrolls inside its column.
 - Notes. A Markdown editor of its own, separate from the graph: write and read side by side, or one at a time. Wiki links with a picker as you type, tags, tasks you can tick in the reading view, tables, code, callouts and math. Properties between `---` lines are read and edited without rewriting the rest of the note. The side panel shows the outline, properties, notes that link here, plain mentions you can turn into links with one click, links to notes that do not exist yet, and saved versions you can compare or restore. Renaming a note updates every link to it.
 - Search reads note text. The search in Notes ranks titles first and understands `tag:`, quoted phrases and `-word`. The quick search now matches note text as well as names.
 - Folder vaults on the desktop. Open an Obsidian vault or any folder of Markdown files and the notes stay plain files: saving writes the file, Read changes picks up edits made elsewhere, and a file changed in another editor is never overwritten. Agenetic reads and writes only inside the folder chosen in the system dialog, writes through a temporary file, refuses paths outside the folder and skips hidden folders. Export Markdown writes every note to a new folder and never replaces a file that is already there.
@@ -13,9 +18,6 @@
 
 - New graph view: Matrix. Every record is a row and a column, and each filled cell is one saved link from the row to the column, coloured by its kind: saved link, wiki link, context, model or assignment. Rows are grouped by record type with the most linked first. The margin counts each record's links out and in, and the line above gives the total, the density and how many records have no links. Point at a cell and the line below names both records and the kind of link, and says when the link also runs the other way. Select a name to open the record. An open investigation outlines the links on its route. On a phone the names give way to row numbers so the grid still fits.
 - Orbit is retired. A workspace saved in Orbit opens in Map, and its saved settings are left in place, unused. 3D stays.
-- The two house palettes match the current Groundplanes site and dashboards: neutral grey with steel blue, and neutral graphite with steel blue, where they were warm mineral and graphite with signal teal.
-- Type is IBM Plex Sans for the interface and Source Serif 4 for titles, the same as the site. Both ship with the app under the SIL Open Font License.
-- Surfaces are plain: the top bar runs flush across the window with one line under it, view switches are tabs with an underline, controls have square corners, and panels are solid instead of frosted. The coloured haze behind the graph is gone; the dot grid is still there if you turn it on in Appearance.
 - The screenshots in the gallery are retaken with the new look.
 
 - Muted text and the green status colour now meet the 4.5:1 contrast minimum: a touch lighter in the dark themes and a touch darker for the light Groundplane theme, the same values as the website and dashboard.
