@@ -74,6 +74,29 @@ try{
   await page.waitForFunction(()=>!notesState.dirty,null,{timeout:10000});
   await page.locator('#notes-source').evaluate(e=>e.blur());
   await both('notes');
+  // The agent line on Research, set up through its own forms.
+  await page.evaluate(async()=>{if(!data.models.some(m=>m.id==='capture-model'))data.models.push({id:'capture-model',name:'Qwen2.5 7B Instruct',source:'gguf'});await save();await bootDesk();page='Research';render();});
+  await page.locator('.agent-flow').waitFor();
+  await page.locator('[data-agent-edit="agent"]').click();
+  await page.locator('#agent-form-agent [name=name]').fill('Lead researcher');
+  await page.locator('#agent-form-agent [name=role]').fill('Reads interviews and reports what they agree on');
+  await page.locator('#agent-form-agent [name=instructions]').fill('Keep contradictions. Name the file for every point.');
+  await page.locator('#agent-form-agent [name=model]').selectOption('capture-model');
+  await page.locator('#agent-form-agent button.primary').click();
+  await page.locator('[data-agent-edit="reads"]').click();
+  await page.locator('#agent-form-reads .agent-choice label').first().click();
+  await page.locator('#agent-form-reads [name=area]').selectOption('Interview');
+  await page.locator('#agent-form-reads button.primary').click();
+  await page.locator('[data-agent-edit="job"]').click();
+  await page.locator('#agent-form-job [name=goal]').fill('What do the interviewees need before they trust a summary?');
+  await page.locator('#agent-form-job [name=audience]').fill('Research team');
+  await page.locator('#agent-form-job button.primary').click();
+  await page.locator('[data-agent-edit="rules"]').click();
+  await page.locator('#agent-form-rules [name=auto]').check();
+  await page.locator('#agent-form-rules button.primary').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.agent-step[data-done=true]').length===4);
+  await page.evaluate(()=>scrollTo(0,0));
+  await both('agent');
   // The reading room's library: three interviews under the lamp and a
   // question written. What would be sent is measured, not estimated.
   await page.evaluate(()=>{roomState.mode='library';roomState.view=null;roomState.picked=[];roomState.area=null;roomState.query='';page='Room';render();});
@@ -84,6 +107,7 @@ try{
   await page.evaluate(()=>{roomState.view=null;roomLibraryPaint(null,null,true);});
   await page.waitForTimeout(2600);
   await grab('room-library');
+  if(process.env.DARK){await theme('graphite');await page.evaluate(()=>{roomState.view=null;roomLibraryPaint(null,null,true);});await page.waitForTimeout(2600);await grab('room-library-dark');await theme('porcelain');}
   // The same desk up close: one interview, read at the zoom a person would.
   await page.evaluate(()=>{const desk=roomState.desk;const card=[...document.querySelectorAll('#room-canvas')].length&&null;return card;});
   await page.evaluate(()=>{page='Research';render();});
