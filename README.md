@@ -37,7 +37,11 @@ On the desktop, **Open a folder** reads an Obsidian vault or any folder of Markd
 
 ## The reading room
 
-Open **Reading room** on a research task to see the run as a desk. The sources the model read lie on the table with the passages each claim quotes marked on the page, and a thread runs from every claim to its passage. The strip along the bottom is the run itself: drag through it to replay which sources each pass read and what it wrote. Context size, characters written and time are measured at the request boundary; nothing is estimated. Drag the desk, or use the arrow keys, to tilt and turn it.
+Open **Reading room** on a research task to see the run as a desk. The sources the model read lie on the table with the passages each claim quotes marked on the page, and a thread runs from every claim to its passage. The strip along the bottom is the run itself: drag through it to replay which sources each pass read and what it wrote. Context size, characters written and time are measured at the request boundary; nothing is estimated.
+
+The desk is drawn at your screen's own pixel density on every frame it changes, so a passage stays sharp however far you zoom in. Drag the desk, or use the arrow keys, to tilt and turn it; scroll to zoom; select a claim or a card to fly to its page; Escape flies back out. When a quote is no longer in a source, the claim shows how many of its quotes were found and offers three answers: keep only the found quotes, keep the claim for review, or drop it.
+
+**Library** is the same desk before a task runs: your notes in stacks by area (the first tag in each note), and a lamp. The agent reads only what lies under the lamp, up to four notes. Drag a note in or out, or select it, write the question, and the panel shows exactly how many characters Agenetic will send, measured with the same passage selection the task uses. A workspace with no notes opens on an empty desk you can drop files onto.
 
 ![Three interview sources on the desk with each claim threaded to its quoted passage](docs/screenshots/gallery/reading-room.webp)
 
