@@ -29,7 +29,7 @@ if ($SelfSigned) {
 }
 py -3.12 -m venv .venv; Check-Exit
 & .\.venv\Scripts\python.exe -m pip install --requirement requirements.txt; Check-Exit
-& .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --name agenetic-companion --distpath runtime --workpath build --collect-all huggingface_hub --collect-all mcp --collect-all jsonschema --collect-all keyring ..\public\agenetic-runner.py; Check-Exit
+& .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onefile --name agenetic-companion --distpath runtime --workpath build --collect-all huggingface_hub --collect-all hf_xet --copy-metadata huggingface_hub --copy-metadata hf_xet --collect-all mcp --collect-all jsonschema --collect-all keyring ..\public\agenetic-runner.py; Check-Exit
 if ($LlamaDirectory) {
  if (!(Test-Path (Join-Path $LlamaDirectory 'llama-cli.exe'))) { throw 'Choose an official llama.cpp Windows distribution containing llama-cli.exe.' }
  Copy-Item (Join-Path $LlamaDirectory '*') runtime -Recurse -Force

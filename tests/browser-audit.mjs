@@ -23,7 +23,7 @@ const page=await browser.newPage({viewport:{width:1440,height:1000}});
 // This audit reads the SVG drawing (records as elements). The WebGL Map, Volume
 // and History are checked in tests/graph-v7.mjs; here the classic view is used.
 await page.addInitScript(()=>{try{localStorage.setItem('agenetic.graph.renderer','svg')}catch{}});
-const errors=[];page.on('pageerror',error=>errors.push(error.message));
+const errors=[];page.on('pageerror',error=>(errors.push(error.message),console.log('PAGEERROR',error.stack)));
 const checks=[];
 const pickLayout=key=>page.locator('.map-view-switch [data-key="'+key+'"]').click();
 const turn=key=>page.locator('.orientation-control [data-key="'+key+'"]').click();
