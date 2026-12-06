@@ -171,6 +171,8 @@ function sync(){
     try{
       const eng=SpaceEngine.make(model.G,model.S);
       sp=eng.create(host.querySelector('.v7s-cv'),{labels:host.querySelector('.v7s-lb'),mode:want==='spatial'?'3d':'map',semantic,dist:2.6,spin:want==='spatial',light:isLight,
+        inset:()=>{const a=host.querySelector('.v7s-areas'),c=host.querySelector('.v7s-cv');if(!a||!c||!a.offsetWidth)return null;const r=a.getBoundingClientRect(),b=c.getBoundingClientRect();return r.right-b.left<b.width*.4?{left:r.right-b.left}:null},
+        avoid:()=>{const c=host.querySelector('.v7s-cv');if(!c)return[];const b=c.getBoundingClientRect();return [...host.querySelectorAll('.v7s-glass')].filter(e=>e.offsetWidth).map(e=>{const r=e.getBoundingClientRect();return {x:r.left-b.left-6,y:r.top-b.top-6,w:r.width+12,h:r.height+12}})},
         time:want==='history'?(historyDay??model.time.days):-1,
         onSelect:i=>{if(syncing||i==null)return;const id=model.G.N[i].id;openNetworkNode(id)}});
       if(!sp)throw new Error('no webgl');
