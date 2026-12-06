@@ -1,6 +1,6 @@
 'use strict';
 let profileRegistry={active:'',items:[]};
-function freshProfile(name,demo=false){return {profile:{id:crypto.randomUUID(),name,demo},agents:[],files:[],models:[],tasks:[],links:[],logs:[],spaces:[{id:'home',name:demo?'Fieldwork / Research':name,members:[],positions:{},groups:[]}],activeSpace:'home',legacySamplesSeparated:true,appearance:{theme:'porcelain',style:'dimensional',colors:{},grid:false}}}
+function freshProfile(name,demo=false){return {profile:{id:crypto.randomUUID(),name,demo},agents:[],files:[],models:[],tasks:[],links:[],logs:[],spaces:[{id:'home',name:demo?'Fieldwork / Research':name,members:[],positions:{},groups:[]}],activeSpace:'home',legacySamplesSeparated:true,appearance:{theme:'graphite',style:'dimensional',colors:{},grid:false}}}
 function demoProfile(){
  const d=freshProfile('Fieldwork · Demo',true);
  const docs=[

@@ -43,7 +43,7 @@ html body .local-indicator i,html body .live-dot{background:var(--g1)!important}
 html body .draft-save-status{color:var(--g1)!important}
 html body :is(.danger,[data-message-remove]){color:var(--crit)!important}
 html body .research-suggestions small{color:var(--amber)!important}
-html[data-theme=porcelain] body,html[data-theme=ember] body{--g0:#506d58;--g1:#506d58;--mat-edge:var(--ax-line);--mat-hi:rgba(255,255,255,.045);--material:var(--ax-panel)}
+html[data-theme=porcelain] body,html[data-theme=ember] body{--g0:#4e6a85;--g1:#4e6a85;--mat-edge:var(--ax-line);--mat-hi:rgba(255,255,255,.045);--material:var(--ax-panel)}
 html body .line-icon{width:18px;height:18px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
 html body .community-nav nav .line-icon{width:20px;height:20px;flex:0 0 20px}
 *{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:var(--r-xs)}::-webkit-scrollbar-thumb:hover{background:var(--line-3)}
