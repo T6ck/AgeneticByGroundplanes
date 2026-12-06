@@ -21,7 +21,7 @@ const AREAS=[
 const people=['Mira','Leon','Sol','Ana','Tomas','Priya','Jonah','Elif','Kofi','Marta','Ravi','Ines','Hugo','Yara','Owen','Lena','Dario','Noor','Felix','Hana','Iker','Zoe','Bram','Lia','Omar','Vera','Ezra','Nia','Aiko','Basil','Cora','Dev','Emil','Fenna','Gus','Hiro','Isla','Jude','Kai','Luz','Milo','Nell','Oli','Pia','Quinn','Rhea','Sami','Tove','Uma','Vik','Wren','Xavi','Yusuf','Zara','Abel','Bea','Cyrus','Dina'];
 const litA=['Offline-first','Local-first','Peer-to-peer','Conflict-free','Provenance-aware','Citation-checked','Human-reviewed','Quantized','Retrieval-grounded','Auditable'];const litB=['sync for field teams','note-taking at scale','research workflows','summaries in practice','inference on laptops','knowledge graphs','evidence review','version history','annotation tools','team vaults'];
 const lit0=['Offline-first sync patterns','Local-first software','Conflict-free replicated data','Provenance in research notes','Citation integrity in LLM output','Retrieval with explicit context','Trust in automated summaries','Field notes as evidence','Small models on laptops','Quantized inference on CPU','Evaluating claim support','Hallucination audit methods','Note-taking and recall','Knowledge graphs for teams','Version history and trust','Human review in AI pipelines','Long-context failure modes','Source pinning for answers','Auditable research workflows','Annotation and highlighting'];
-const topics={offline:['Local storage','Backup procedure','Sync without a server','Export formats','Vault folders','Conflict handling','Encryption at rest','Restore drill','Portable vault','File watcher'],
+const topics={offline:['Local-first storage','Backup schedule','Sync without a server','Export formats','Vault folders','Conflict handling','Encryption at rest','Restore drill','Portable vault','File watcher'],
  trace:['Source traceability','Quote checks','Passage anchors','Evidence review','Unsupported claims','Citation format','Re-checking after edits','Source drift'],
  decisions:['DR-001 Local models only','DR-002 Markdown as the file format','DR-003 No telemetry','DR-004 Claims need a quote','DR-005 Runner pairing','DR-006 Review before publish','DR-007 Windows first','DR-008 Three-pass research'],
  release:['Release checklist','Release draft','Community guide','Patch notes 0.2.17','Installer signing','Update channel','Known issues','Support replies'],
@@ -58,7 +58,7 @@ TASKS.forEach(t=>{link(t,pick(AG),'assignment');for(let k=0;k<3;k++)link(t,pick(
 // claims: each quotes passages (evidence), some provisional
 const CLAIMS=[
  ['Mira needs to see which document supports a decision.',['Interview · Mira','DR-004 Claims need a quote']],
- ['Leon needs editable notes that work offline.',['Interview · Leon','Local storage']],
+ ['Leon needs editable notes that work offline.',['Interview · Leon','Local-first storage']],
  ['Sol wants summaries only from notes she picks.',['Interview · Sol','Context selection']],
  ['Most participants re-check a summary against the source before acting on it.',[]],
  ['Offline edits are the main reason teams reject cloud-only tools.',[]],

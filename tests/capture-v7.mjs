@@ -1,6 +1,6 @@
 // Map, Volume and History in the V7 renderer: checked, then captured for
 // groundplanes.com and the README. A fresh browser profile opens the built-in
-// demo, which starts in the Fieldwork / Research example workspace. No model is
+// demo, which starts in the Research vault example workspace. No model is
 // configured and none is run.
 //
 //   node tests/capture-v7.mjs <output folder>
@@ -39,7 +39,7 @@ try{
   await page.evaluate(async t=>{deviceAppearance={...appearance(),theme:t};applyAppearance();render()},THEME);
 
   await check('the example workspace opens with no model',async()=>{
-    assert.equal(await page.evaluate(()=>activeSpace().name),'Fieldwork / Research');
+    assert.equal(await page.evaluate(()=>activeSpace().name),'Research vault');
     assert.equal(await page.evaluate(()=>data.models.length),0);
   });
   // Reading: an interview beside the source it cites

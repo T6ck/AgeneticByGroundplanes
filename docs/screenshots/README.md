@@ -4,7 +4,7 @@ Select a screenshot to open the full-size capture.
 
 ## Map, Volume and History
 
-The Fieldwork / Research example workspace: 848 records in nine areas, with the claim selected in the record panel.
+The Research vault example workspace: 848 records in nine areas, with the claim selected in the record panel.
 
 | Map | Volume |
 | --- | --- |

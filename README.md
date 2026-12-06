@@ -20,7 +20,7 @@ Agenetic is a local Windows workspace for connected project files. Trace a resea
 ## Getting started
 
 1. Download the Windows x64 setup EXE from the release assets and run it.
-2. The first workspace is **Fieldwork / Research**, an example vault of notes, sources, passages and claims about how field teams trace a decision to its source. Its contents are illustrative and it runs no model. Open a file or import your own. Choose **Read alongside** to compare two files. **Add linked note** saves a finding with links to both sources. The workspace reopens those files when you return.
+2. A new profile opens on **Research vault**, an example vault of notes, sources, passages and claims about how field teams trace a decision to its source. Its contents are illustrative and it runs no model. Open a file or import your own. Choose **Read alongside** to compare two files. **Add linked note** saves a finding with links to both sources. The workspace reopens those files when you return.
 3. Open **Models** if you want to run a local model. The installer includes the llama.cpp CPU runner. Choose a GGUF file you already have or download one from Hugging Face.
 
 Open **Navigate → Releases → Check for updates** to see your installed version. Signed betas download updates in the background and apply them when you close Agenetic. If you have an older unsigned preview, install a signed beta once to switch channels.
