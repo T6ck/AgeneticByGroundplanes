@@ -1,10 +1,13 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.112.4';
-// Public wake-up endpoint. Callers cannot supply recipients or message content.
-// Only already-authorized transactional outbox rows can be leased and sent.
+// Scheduled wake-up endpoint. Callers cannot supply recipients or message content.
+// Only the database schedule may call it: it sends public.scheduled_headers(), and the
+// shared secret is checked with scheduled_caller_ok before any outbox row is leased.
 Deno.serve(async req=>{
  if(req.method!=='POST')return new Response('POST required',{status:405});
- const key=Deno.env.get('RESEND_API_KEY');if(!key)return new Response('Mail is not configured',{status:503});
  const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false}});
+ const {data:scheduled}=await db.rpc('scheduled_caller_ok',{p_secret:req.headers.get('x-scheduled-secret')??''});
+ if(scheduled!==true)return new Response('Forbidden',{status:403});
+ const key=Deno.env.get('RESEND_API_KEY');if(!key)return new Response('Mail is not configured',{status:503});
  const {data:rows,error}=await db.rpc('agenetic_mail_claim');if(error)return new Response('Queue unavailable',{status:503});
  for(const row of rows||[]){
   try{
