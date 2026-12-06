@@ -118,10 +118,12 @@ function create(cv,opt={}){
   gl.bindBuffer(gl.ARRAY_BUFFER,nb.h);gl.bufferData(gl.ARRAY_BUFFER,h,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,eb.h);gl.bufferData(gl.ARRAY_BUFFER,eh,gl.DYNAMIC_DRAW);dirty=true}
  const att=(p,name,b,n)=>{const l=gl.getAttribLocation(p,name);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)};
  let MVP=null;
+ /* opt.inset() gives the px covered by panels at each side; the scene is centred in what is left */
+ function shift(m){const r=opt.inset?opt.inset():null;if(!r||!W)return m;const sx=((r.left||0)-(r.right||0))/W;if(!sx)return m;m=m.slice?m.slice():Float32Array.from(m);m[0]+=sx*m[3];m[4]+=sx*m[7];m[8]+=sx*m[11];m[12]+=sx*m[15];return m}
  function matrix(){const a=W/H;
   if(mode==='3d'){const e=[cam.tx+cam.dist*Math.cos(cam.pitch)*Math.sin(cam.yaw),cam.ty+cam.dist*Math.sin(-cam.pitch),cam.tz+cam.dist*Math.cos(cam.pitch)*Math.cos(cam.yaw)];
-   return M.mul(M.persp(.68,a,.05,20),M.look(e,[cam.tx,cam.ty,cam.tz],[0,1,0]))}
-  const h=1.12/cam.k;return M.ortho(-h*a+cam.px,h*a+cam.px,-h+cam.py,h+cam.py,-5,5)}
+   return shift(M.mul(M.persp(.68,a,.05,20),M.look(e,[cam.tx,cam.ty,cam.tz],[0,1,0])))}
+  const h=1.12/cam.k;return shift(M.ortho(-h*a+cam.px,h*a+cam.px,-h+cam.py,h+cam.py,-5,5))}
  function resize(){const r=cv.getBoundingClientRect();W=Math.max(2,r.width);H=Math.max(2,r.height);const d=dpr*scaleRes;cv.width=Math.round(W*d);cv.height=Math.round(H*d);if(lab){lab.width=Math.round(W*dpr);lab.height=Math.round(H*dpr)}dirty=true}
  let pr=[];
  function draw(){const t0=performance.now();MVP=matrix();const LT=light();const d=dpr*scaleRes;
@@ -140,7 +142,7 @@ function create(cv,opt={}){
  /* labels: areas always; records fade in with zoom in order of how well linked they are; the
     selection, its neighbours and the hovered record are always named. No overlaps. */
  const ramp=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a)));
- function labels(){if(!lx)return;const LT=light();lx.setTransform(dpr,0,0,dpr,0,0);lx.clearRect(0,0,W,H);const boxes=[];
+ function labels(){if(!lx)return;const LT=light();lx.setTransform(dpr,0,0,dpr,0,0);lx.clearRect(0,0,W,H);const boxes=(opt.avoid?opt.avoid():[]).map(r=>[r.x,r.y,r.w,r.h]);
   const fits=(x,y,w,h)=>{if(x<4||y<4||x+w>W-4||y+h>H-4)return false;for(const b of boxes)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;boxes.push([x,y,w,h]);return true};
   const C=mode==='3d'?S.c3:S.c2;const vis=i=>T<0||N[i].t<=T;const zoom=mode==='3d'?2.6/cam.dist:cam.k;
   const ink=a=>LT?`rgba(20,23,28,${a})`:`rgba(232,235,238,${a})`;const halo=a=>LT?`rgba(248,248,246,${a})`:`rgba(10,11,13,${a})`;
