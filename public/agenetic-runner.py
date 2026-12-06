@@ -198,6 +198,18 @@ async def mcp_request(values, allowed_endpoints):
     url = urlsplit(endpoint)
     if url.username or url.password or url.fragment or url.query or not url.hostname or (url.scheme != 'https' and not (url.scheme=='http' and url.hostname in ('127.0.0.1','localhost','::1'))):
         raise ValueError('Use HTTPS, or HTTP loopback, without URL credentials or query parameters.')
+    # The companion speaks the mcp 1.x client API; 2.x renamed it. Say so instead of failing midway.
+    try:
+        import mcp  # noqa: F401
+    except ImportError:
+        raise ValueError('MCP tools need the mcp package: python -m pip install "mcp==1.29.0" jsonschema')
+    try:
+        from importlib.metadata import version as _version
+        _mcp = _version('mcp')
+    except Exception:
+        _mcp = '1.'   # no package metadata (a bundled build pins 1.29.0): go ahead
+    if not _mcp.startswith('1.'):
+        raise ValueError(f'MCP tools need mcp 1.x and this Python has mcp {_mcp}. Install the tested version: python -m pip install "mcp==1.29.0" jsonschema')
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
     import httpx

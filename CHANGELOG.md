@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The local companion checks the installed `mcp` package before an MCP call. With mcp 2.x, which renamed the client API, it says to install the tested version (`mcp==1.29.0`) instead of failing partway through. The Windows installer already bundles 1.29.0.
 - Map and Volume centre the drawing in the space the Areas panel leaves free, and labels no longer sit underneath a panel.
 
 - Graph is drawn again in WebGL. **Map** groups records into named areas, coloured by area. **Volume** places them in depth with Front, Side and Top cameras. **History** replays the vault day by day and lists what was first seen each week. Selecting a record opens it in the record panel. **Classic view** switches back to the earlier drawing and is remembered. 3D is now Volume.
