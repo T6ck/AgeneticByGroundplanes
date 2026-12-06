@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Map and Volume centre the drawing in the space the Areas panel leaves free, and labels no longer sit underneath a panel.
+
 - Graph is drawn again in WebGL. **Map** groups records into named areas, coloured by area. **Volume** places them in depth with Front, Side and Top cameras. **History** replays the vault day by day and lists what was first seen each week. Selecting a record opens it in the record panel. **Classic view** switches back to the earlier drawing and is remembered. 3D is now Volume.
 - A new example workspace, **Research vault**: 835 notes, sources, passages and claims in nine areas, with five agents and eight tasks. It opens first in a new profile and replaces the network investigation example; the demo's own Fieldwork / Research workspace is unchanged. Its records stay out of the agent feed in your own workspace, and no model runs in it.
 - Evidence links run from the passage or note to the claim they support, and claims, sources and passages are named as such in the record panel.
