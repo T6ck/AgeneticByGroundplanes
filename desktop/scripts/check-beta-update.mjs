@@ -88,7 +88,8 @@ try {
  const ready = await retry(async () => {
   const status = await evaluate(page,check,240000);
   console.log(status.message);
-  return status.message.startsWith('Update ready.');
+  // The ready flag, not the wording: the message names the version and has changed before.
+  return status.ready === true;
  },240000,5000);
  assert.ok(ready,'Signed update did not download');
  await evaluate(page,'setTimeout(() => window.close(), 250); true');
