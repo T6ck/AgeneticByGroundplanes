@@ -1,0 +1,55 @@
+/* Map, Volume and History in the V7 renderer (v7-space.js). The SVG drawing
+   stays in the page underneath for the classic view and is hidden here. */
+.network-stage.v7s-on .knowledge-svg,.network-stage.v7s-on #graph-labels,.network-stage.v7s-on .fw-edge-label{visibility:hidden}
+/* the V7 bar has its own zoom and fit; the SVG map's controls and key would sit on top of it */
+.network-stage.v7s-on .graph-navigation,.network-stage.v7s-on .edge-key,.network-stage.v7s-on .orientation-control{display:none!important}
+.network-stage.v7s-on .network-footer{position:absolute;z-index:3}
+.v7s{position:absolute;inset:0;z-index:2;border-radius:14px 14px 0 0;overflow:hidden;background:radial-gradient(70% 70% at 50% 45%,#121417,#060708 85%)}
+html[data-theme=light] .v7s,.v7s.v7s-light{background:radial-gradient(70% 70% at 50% 45%,#fbfbfa,#e9eae7 85%)}
+.v7s canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.v7s .v7s-lb{pointer-events:none}
+.v7s .v7s-cv{cursor:grab;touch-action:none}
+.v7s-ui{position:absolute;inset:0;pointer-events:none;font:400 13px Inter,system-ui,sans-serif;color:var(--ax-ink,#e9ecef)}
+.v7s-ui>*{pointer-events:auto}
+.v7s-glass{background:color-mix(in srgb,var(--ax-panel,#15171b) 84%,transparent);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ax-ink,#fff) 10%,transparent),0 18px 40px -24px rgba(0,0,0,.7);border-radius:14px}
+.v7s-areas{position:absolute;left:14px;top:14px;width:236px;max-height:calc(100% - 100px);overflow:auto;padding:12px 10px}
+.v7s-areas h3{margin:6px 6px 6px;font:500 10.5px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--ax-ink,#fff) 55%,transparent)}
+.v7s-areas ul{list-style:none;margin:0 0 8px;padding:0}
+.v7s-areas li button{display:grid;grid-template-columns:10px 1fr auto;gap:9px;align-items:center;width:100%;padding:5px 6px;border:0;border-radius:7px;background:transparent;color:inherit;font:500 13px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.v7s-areas li button:hover,.v7s-areas li button:focus-visible{background:color-mix(in srgb,var(--ax-ink,#fff) 8%,transparent);outline:0}
+.v7s-areas li button i{width:9px;height:9px;border-radius:2px}
+.v7s-areas li button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v7s-areas li button b{font:400 11.5px 'IBM Plex Mono',ui-monospace,monospace;color:color-mix(in srgb,var(--ax-ink,#fff) 55%,transparent)}
+.v7s-legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:0 6px!important}
+.v7s-legend li{display:flex;align-items:center;gap:7px;font-size:12.5px}
+.v7s-areas p{margin:4px 6px 2px;font-size:12px;line-height:1.45;color:color-mix(in srgb,var(--ax-ink,#fff) 60%,transparent)}
+.v7s-mk{box-sizing:border-box;display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;background:currentColor}
+.v7s-source{background:transparent;border:1.6px solid currentColor}
+.v7s-passage{width:5px;height:5px;margin:2px}
+.v7s-claim{border-radius:0;transform:rotate(45deg) scale(.8)}
+.v7s-agent{background:transparent;border-radius:30%;border:1.6px solid currentColor}
+.v7s-task{border-radius:2px;background:transparent;border:1.6px solid currentColor}
+.v7s-model{border-radius:2px}
+.v7s-bar{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:2px;padding:4px}
+.v7s-bar button{height:30px;padding:0 11px;border:0;border-radius:9px;background:transparent;color:inherit;font:500 12.5px Inter,system-ui,sans-serif;cursor:pointer}
+.v7s-bar button:hover,.v7s-bar button:focus-visible{background:color-mix(in srgb,var(--ax-ink,#fff) 9%,transparent);outline:0}
+.v7s-bar button[aria-pressed=true]{background:color-mix(in srgb,var(--ax-ink,#fff) 12%,transparent)}
+.v7s-bar .v7s-sep{width:1px;height:18px;margin:0 4px;background:color-mix(in srgb,var(--ax-ink,#fff) 14%,transparent)}
+.v7s-bar .v7s-k{font:500 10.5px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:0 6px;color:color-mix(in srgb,var(--ax-ink,#fff) 55%,transparent)}
+.v7s-time{position:absolute;left:264px;right:300px;bottom:58px;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:4px 12px;align-items:center;padding:10px 14px}
+.v7s-time [data-v7s-play]{grid-row:1/3;width:34px;height:34px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ax-ink,#fff) 10%,transparent);color:inherit;cursor:pointer}
+.v7s-hist{display:flex;align-items:flex-end;gap:2px;height:28px}
+.v7s-hist i{flex:1;border-radius:2px 2px 0 0;background:color-mix(in srgb,var(--ax-ink,#fff) 22%,transparent)}
+.v7s-hist i.on{background:color-mix(in srgb,var(--ax-ink,#fff) 62%,transparent)}
+.v7s-time input{grid-column:2;width:100%;margin:0;accent-color:var(--ax-ink,#e9ecef)}
+.v7s-when{grid-row:1/3;grid-column:3;display:grid;text-align:right}.v7s-when b{font:500 14px Inter,system-ui,sans-serif}.v7s-when small{font:400 11.5px 'IBM Plex Mono',ui-monospace,monospace;color:color-mix(in srgb,var(--ax-ink,#fff) 55%,transparent)}
+.v7s-week{position:absolute;right:14px;top:66px;width:270px;max-height:calc(100% - 190px);overflow:auto;padding:12px 14px}
+.v7s-week h3{margin:0 0 4px;font:500 14px Inter,system-ui,sans-serif}
+.v7s-week p{margin:4px 0;font-size:12px;color:color-mix(in srgb,var(--ax-ink,#fff) 60%,transparent)}
+.v7s-week ul{list-style:none;margin:8px 0;padding:0}
+.v7s-week li button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.v7s-week li button{min-width:0;display:flex;gap:8px;align-items:center;width:100%;padding:4px 2px;border:0;background:transparent;color:inherit;font:400 12.5px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v7s-warn{color:var(--ax-warn,#e8b04e)!important}
+[data-v7s-history].active{background:var(--ax-ink);color:var(--ax-panel)}
+@media (max-width:900px){.v7s-areas{display:none}.v7s-time{left:10px;right:10px}.v7s-week{display:none}}
+@media (prefers-reduced-motion:reduce){.v7s-glass{backdrop-filter:none}}

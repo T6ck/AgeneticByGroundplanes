@@ -20,6 +20,9 @@ const server=createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
 const page=await browser.newPage({viewport:{width:1440,height:1000}});
+// This audit reads the SVG drawing (records as elements). The WebGL Map, Volume
+// and History are checked in tests/graph-v7.mjs; here the classic view is used.
+await page.addInitScript(()=>{try{localStorage.setItem('agenetic.graph.renderer','svg')}catch{}});
 const errors=[];page.on('pageerror',error=>errors.push(error.message));
 const checks=[];
 const pickLayout=key=>page.locator('.map-view-switch [data-key="'+key+'"]').click();
@@ -27,6 +30,28 @@ const turn=key=>page.locator('.orientation-control [data-key="'+key+'"]').click(
 async function check(name,run){await run();checks.push(name);console.log('PASS '+name);}
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
+ await check('the demo opens on the Research vault example: a source beside a note, a finding linked to both, and the way back',async()=>{
+  await page.locator('.reading-page h1').first().waitFor();
+  assert.equal(await page.evaluate(()=>activeSpace().name),'Research vault');
+  assert.equal(await page.evaluate(()=>data.models.length),0);
+  assert.ok(await page.evaluate(()=>data.files.filter(f=>f.example==='research').length)>800,'the example vault is complete');
+  await page.locator('.reading-list button').filter({hasText:/^Interview · Mira$/}).click();
+  await page.locator('#reading-beside').selectOption({label:'Offline-first sync patterns'});
+  await page.locator('[data-reading=finding]').click();
+  assert.match(await page.locator('.reading-note-links').innerText(),/Interview · Mira and Offline-first sync patterns/);
+  await page.locator('#reading-note [name=name]').fill('Mira wants the source behind each decision');
+  await page.locator('#reading-note button').click();
+  await page.locator('.reading-evidence').waitFor();
+  await page.locator('.reading-evidence [data-reading=evidence]').click();
+  await page.waitForFunction(()=>![...document.querySelectorAll('.reading-page h1')].some(h=>h.textContent.startsWith('Mira wants')));
+  assert.deepEqual((await page.locator('.reading-page h1').allTextContents()).sort(),['Interview · Mira','Offline-first sync patterns']);
+  // The rest of the audit uses the research workspace.
+  await page.locator('[data-command=spaces]').click();
+  await page.locator('[data-command=switch-space][data-key=home]').click();
+  await page.locator('.reading-page h1').filter({hasText:'Start here'}).waitFor();
+  assert.equal(await page.locator('.reading-list button').filter({hasText:'Interview · Mira'}).count()>0,true);
+  assert.equal(await page.locator('.reading-list button').filter({hasText:'Offline-first sync patterns'}).count(),0,'the example stays in its own workspace');
+ });
  await check('source workspace restores files, comparison and draft across reload and workspace switches',async()=>{
   const beside=page.locator('#reading-beside');
   await page.locator('.reading-list button').filter({hasText:/^Project brief$/}).click();await beside.selectOption({label:'Research plan'});
@@ -262,7 +287,7 @@ try{
    const pane=page.locator('#investigation-pane');
    await page.locator('.invest-entry').click();await pane.locator('[data-invest=tab][data-key=evidence]').click();
    await page.locator('#invest-claim').selectOption(claim);
-   assert.match(await pane.innerText(),/Eligible research source/);
+   assert.match(await pane.innerText(),/Supported · your decision, usable as a source/);
    await page.evaluate(()=>{data.files.find(f=>f.id==='fixture-interview').text='Correction: the south cohort met by phone.';render();});
    assert.match(await pane.innerText(),/Needs a source check/);await pane.locator('[data-invest=compare]').click();
    assert.equal(await page.locator('.quote-window mark').count(),1);
