@@ -21,6 +21,8 @@ const graphLayoutHelp = {
 };
 const atlasHomeAngle = -.28;
 function workspaceGraphLayout(space) {
+  /* one graph: when a single drawing is offered, every workspace opens in it */
+  const only=Object.keys(graphLayouts); if (only.length===1) return only[0];
   if (Object.hasOwn(graphLayouts,space.graphLayout)) return space.graphLayout;
   if (retiredLayouts.has(space.graphLayout)) return 'map';
   return Object.keys(space.graphPositions||{}).length || space.graphCamera ? 'freeform' : 'map';

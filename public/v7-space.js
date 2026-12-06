@@ -24,17 +24,22 @@ const KEY='agenetic.graph.renderer', DAY=864e5;
 const HUES=[['#57cfa4','#1d7f5e'],['#8fb6e0','#2d6aa6'],['#a3a8f0','#5a5fc8'],['#5b9cff','#1f5fc4'],['#d4e157','#7c8a16'],['#4dd0e1','#0f7f8c'],['#e8b04e','#9a6510'],['#ef8a8a','#b23b2c'],['#d8b48a','#8a5a22'],['#b0b8c4','#4b525a']];
 const SHAPE_OF={note:'file',source:'source',passage:'passage',claim:'claim',finding:'claim',agent:'agent',task:'task',model:'model'};
 const gl2=(()=>{try{return !!document.createElement('canvas').getContext('webgl')}catch{return false}})();
-const wanted=()=>{try{return localStorage.getItem(KEY)!=='svg'}catch{return true}};
+const wanted=()=>{try{return localStorage.getItem('agenetic.graph.all')!=='1'||localStorage.getItem(KEY)!=='svg'}catch{return true}};
 const on=()=>gl2&&wanted();
-let host=null, sp=null, sig='', model=null, mode='map', semantic=true, syncing=false, playTimer=0, failed=false;
+/* One graph. The workspace is drawn one way: in depth, in the V7 renderer, in silver until
+   "Colour by area" is pressed. The other drawings (Map, History, Flow, Freeform, Matrix and
+   the classic SVG) are still in the code and are offered only when agenetic.graph.all is
+   set, which the browser audit does. */
+const ALL=(()=>{try{return localStorage.getItem('agenetic.graph.all')==='1'}catch{return false}})();
+let host=null, sp=null, sig='', model=null, mode='map', semantic=ALL, syncing=false, playTimer=0, failed=false;
 
 // Map · Volume · History · Flow · Freeform · Matrix
 if(typeof graphLayouts==='object'){
-  const order=[['map','Map'],['spatial','Volume'],['flow','Flow'],['freeform','Freeform'],['matrix','Matrix']];
+  const order=ALL?[['map','Map'],['spatial','Volume'],['flow','Flow'],['freeform','Freeform'],['matrix','Matrix']]:[['spatial','Graph']];
   for(const k of Object.keys(graphLayouts))delete graphLayouts[k];
   for(const [k,v] of order)graphLayouts[k]=v;
   graphLayoutHelp.map='Areas are groups of linked records. Scroll to zoom, drag to move, select a record to read it and see what it links to.';
-  graphLayoutHelp.spatial='The same areas in depth. Drag to turn, scroll to move closer, Front, Side and Top set the camera.';
+  graphLayoutHelp.spatial=ALL?'The same areas in depth. Drag to turn, scroll to move closer, Front, Side and Top set the camera.':'Areas are groups of linked records. Drag to turn, scroll to move closer, and select a record to read it and see what it links to.';
 }
 
 const isLight=()=>{const c=getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g);if(!c)return false;const [r,g,b]=c.map(Number);return (r*.299+g*.587+b*.114)>140};
@@ -111,14 +116,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const LEGEND=[['file','Note'],['source','Source'],['passage','Passage'],['claim','Claim'],['agent','Agent'],['task','Task'],['model','Local model']];
 function panels(){
   const A=model.G.AREAS,kinds=new Set(model.G.N.map(n=>n.kind));
-  const areas='<section class="v7s-areas v7s-glass" aria-label="Areas"><h3>Areas</h3><ul>'+A.map(a=>'<li><button type="button" data-v7s-area="'+esc(a.id)+'"><i style="background:'+(isLight()?a.hueL:a.hue)+'"></i><span>'+esc(a.name)+'</span><b>'+a.count+'</b></button></li>').join('')+'</ul>'+
+  const areas='<section class="v7s-areas v7s-glass" aria-label="Areas"><h3>Areas</h3><ul>'+A.map(a=>'<li><button type="button" data-v7s-area="'+esc(a.id)+'"><i style="background:'+(semantic?(isLight()?a.hueL:a.hue):'color-mix(in srgb,currentColor 45%,transparent)')+'"></i><span>'+esc(a.name)+'</span><b>'+a.count+'</b></button></li>').join('')+'</ul>'+
     '<h3>Records</h3><ul class="v7s-legend">'+LEGEND.filter(([k])=>kinds.has(k)).map(([k,l])=>'<li><i class="v7s-mk v7s-'+k+'"></i>'+l+'</li>').join('')+'</ul>'+
     '<p>Areas are groups of linked records. Labels appear as you zoom in.</p></section>';
   const bar='<div class="v7s-bar v7s-glass" role="group" aria-label="Graph view">'+
     '<button type="button" data-v7s-semantic aria-pressed="'+semantic+'">Colour by area</button>'+
     (mode==='spatial'?'<span class="v7s-sep"></span><span class="v7s-k">Camera</span><button type="button" data-v7s-cam="front">Front</button><button type="button" data-v7s-cam="side">Side</button><button type="button" data-v7s-cam="top">Top</button>':'')+
     '<span class="v7s-sep"></span><button type="button" data-v7s-zoom="in" aria-label="Zoom in">+</button><button type="button" data-v7s-zoom="out" aria-label="Zoom out">−</button><button type="button" data-v7s-zoom="fit">Fit</button>'+
-    '<button type="button" data-v7s-classic title="Use the classic drawing of this view">Classic view</button></div>';
+    (ALL?'<button type="button" data-v7s-classic title="Use the classic drawing of this view">Classic view</button>':'')+'</div>';
   return areas+bar+(mode==='history'?historyPanel():'');
 }
 function historyPanel(){
@@ -161,7 +166,7 @@ function sync(){
   const stage=document.querySelector('.network-stage');
   if(!stage){if(sp)teardown();return}
   const layout=stage.dataset.layout,inv=document.querySelector('.investigation-active, #investigation-pane:not([hidden])');
-  const space=activeSpace();const hist=space.v7Mode==='history'&&layout==='map';
+  const space=activeSpace();const hist=ALL&&space.v7Mode==='history'&&layout==='map';
   addHistoryButton(stage,hist);
   if(!on()||failed||!['map','spatial'].includes(layout)){if(sp||host?.isConnected)teardown();return}
   const want=hist?'history':layout;
@@ -176,7 +181,7 @@ function sync(){
     sig=s;mode=want;model=build(nodes,links);
     try{
       const eng=SpaceEngine.make(model.G,model.S);
-      sp=eng.create(host.querySelector('.v7s-cv'),{labels:host.querySelector('.v7s-lb'),mode:want==='spatial'?'3d':'map',semantic,dist:2.6,home:want==='spatial'?null:model.home,spin:want==='spatial',light:isLight,
+      sp=eng.create(host.querySelector('.v7s-cv'),{labels:host.querySelector('.v7s-lb'),mode:want==='spatial'?'3d':'map',semantic,dist:3.2,home:want==='spatial'?null:model.home,spin:want==='spatial',light:isLight,
         inset:()=>{const a=host.querySelector('.v7s-areas'),c=host.querySelector('.v7s-cv');if(!a||!c||!a.offsetWidth)return null;const r=a.getBoundingClientRect(),b=c.getBoundingClientRect();return r.right-b.left<b.width*.4?{left:r.right-b.left}:null},
         avoid:()=>{const c=host.querySelector('.v7s-cv');if(!c)return[];const b=c.getBoundingClientRect();return [...host.querySelectorAll('.v7s-glass')].filter(e=>e.offsetWidth).map(e=>{const r=e.getBoundingClientRect();return {x:r.left-b.left-6,y:r.top-b.top-6,w:r.width+12,h:r.height+12}})},
         time:want==='history'?(historyDay??model.time.days):-1,
@@ -189,7 +194,7 @@ function sync(){
   if(sp&&(i<0?null:i)!==sp.sel){syncing=true;sp.select(i<0?null:i);syncing=false}
 }
 function addHistoryButton(stage,hist){
-  const sw=document.querySelector('.map-view-switch');if(!sw||!on()||failed)return;
+  const sw=document.querySelector('.map-view-switch');if(!ALL||!sw||!on()||failed)return;
   let b=sw.querySelector('[data-v7s-history]');
   if(!b){b=document.createElement('button');b.type='button';b.dataset.v7sHistory='';b.setAttribute('role','radio');b.textContent='History';
     const vol=sw.querySelector('[data-key="spatial"]');(vol?.nextSibling?sw.insertBefore(b,vol.nextSibling):sw.appendChild(b));
