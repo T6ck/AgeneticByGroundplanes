@@ -149,8 +149,8 @@ function create(cv,opt={}){
   const txt=(t,x,y,font,a)=>{lx.font=font;lx.lineJoin='round';lx.lineWidth=3;lx.strokeStyle=halo(.75*a);lx.strokeText(t,x,y);lx.fillStyle=ink(a);lx.fillText(t,x,y)};
   lx.textBaseline='middle';const areaA=1-ramp(zoom,3.2,5.5)*.55;
   S.areas.forEach((a,k)=>{const c=C[k];const x=c[0],y=-c[1],z=c[2];const m=MVP;const cw=m[3]*x+m[7]*y+m[11]*z+m[15];const sx=((m[0]*x+m[4]*y+m[8]*z+m[12])/cw*.5+.5)*W,sy=(1-((m[1]*x+m[5]*y+m[9]*z+m[13])/cw*.5+.5))*H;
-   const t=G.AREAS[k].name;lx.font='600 12.5px Inter,system-ui,sans-serif';const w=lx.measureText(t).width;const fa=mode==='3d'?Math.max(.35,Math.min(1,1.7-(cw-cam.dist+1)*.6)):1;
-   if(cw>0&&fits(sx-w/2-4,sy-40,w+8,18))txt(t,sx-w/2,sy-31,'600 12.5px Inter,system-ui,sans-serif',.8*fa*areaA)});
+   const t=G.AREAS[k].name.toUpperCase();lx.font='500 10px Inter,system-ui,sans-serif';if('letterSpacing' in lx)lx.letterSpacing='3px';const w=lx.measureText(t).width;const fa=mode==='3d'?Math.max(.35,Math.min(1,1.7-(cw-cam.dist+1)*.6)):1;
+   if(cw>0&&fits(sx-w/2-4,sy-40,w+8,18))txt(t,sx-w/2,sy-31,'500 10px Inter,system-ui,sans-serif',.62*fa*areaA);if('letterSpacing' in lx)lx.letterSpacing='0px'});
   const want=[];if(sel!=null){want.push([sel,3,1]);adj[sel].forEach(([j])=>want.push([j,2,1]))}if(hover!=null)want.push([hover,3,1]);
   const cand=N.map((n,i)=>[i,n.deg]).filter(([i])=>pr[i][0]>0&&pr[i][0]<W&&pr[i][1]>0&&pr[i][1]<H&&pr[i][2]>0).sort((a,b)=>b[1]-a[1]);
   cand.slice(0,mode==='3d'?40:70).forEach(([i],r)=>{const need=1.3+r*.06;const a=ramp(zoom,need,need*1.35);if(a>.02)want.push([i,1,a])});

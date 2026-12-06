@@ -4,8 +4,8 @@
 /* the V7 bar has its own zoom and fit; the SVG map's controls and key would sit on top of it */
 .network-stage.v7s-on .graph-navigation,.network-stage.v7s-on .edge-key,.network-stage.v7s-on .orientation-control{display:none!important}
 .network-stage.v7s-on .network-footer{position:absolute;z-index:3}
-.v7s{position:absolute;inset:0;z-index:2;border-radius:14px 14px 0 0;overflow:hidden;background:radial-gradient(70% 70% at 50% 45%,#121417,#060708 85%)}
-html[data-theme=light] .v7s,.v7s.v7s-light{background:radial-gradient(70% 70% at 50% 45%,#fbfbfa,#e9eae7 85%)}
+.v7s{position:absolute;inset:0;z-index:2;border-radius:14px 14px 0 0;overflow:hidden;background:#0a0b0d}
+html[data-theme=light] .v7s,.v7s.v7s-light{background:#f4f2ec}
 .v7s canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .v7s .v7s-lb{pointer-events:none}
 .v7s .v7s-cv{cursor:grab;touch-action:none}
