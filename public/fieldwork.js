@@ -15,7 +15,7 @@
    * The inspector opens with one paragraph saying what the selected record
      is and how it connects, and for a finding a button that returns to
      its evidence side by side in Files.
-   * The Fieldwork / Research example lives in its own workspace; the demo's home
+   * The Research vault example lives in its own workspace; the demo's home
      workspace does not list it.
    ═══════════════════════════════════════════════════════════════ */
 

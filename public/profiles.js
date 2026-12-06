@@ -32,7 +32,7 @@ function demoProfile(){
  const ex=fieldworkResearch();if(ex){d.files.push(...ex.files);d.agents.push(...ex.agents);d.tasks.push(...ex.tasks);d.links.push(...ex.links);d.spaces.push(ex.space);d.activeSpace=ex.space.id}
  return d;
 }
-/* Fieldwork / Research: the example vault from the Groundplanes V7
+/* Research vault: the example vault from the Groundplanes V7
    direction (example-research-data.js), as real records in this workspace:
    notes, sources, passages and claims become notes with a role and an area,
    agents and tasks become agents and tasks, and every link is a saved link.
@@ -59,7 +59,7 @@ function fieldworkResearch(){
  const links=G.L.map(l=>l.kind==='evidence'?{from:uid.get(l.b),to:uid.get(l.a),type:'evidence'}:{from:uid.get(l.a),to:uid.get(l.b)}).filter(l=>kept.has(l.from)&&kept.has(l.to));
  const mira=files.find(f=>f.name==='Interview · Mira')||files[0];
  const members=[...files,...agents,...tasks].map(x=>x.id);
- return {files,agents,tasks,links,space:{id:'research',name:'Fieldwork / Research',members,positions:{},groups:[],graphLayout:'map',viewMode:'graph',reading:{primary:mira.id,beside:''}}};
+ return {files,agents,tasks,links,space:{id:'research',name:'Research vault',members,positions:{},groups:[],graphLayout:'map',viewMode:'graph',reading:{primary:mira.id,beside:''}}};
 }
 function profileStore(record){return new Promise((resolve,reject)=>{const t=db.transaction('state','readwrite');t.objectStore('state').put(record,'profile:'+record.profile.id);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
 async function bootProfiles(){const registry=await req(db.transaction('state').objectStore('state').get('profiles'));if(registry){profileRegistry=registry;data=await req(db.transaction('state').objectStore('state').get('profile:'+registry.active));if(!data)throw new Error('Missing profile record');return}const previous=data;profileRegistry={active:'',items:[]};if(previous&&(previous.files?.length||previous.agents?.length||previous.models?.length)){previous.profile??={id:crypto.randomUUID(),name:'My existing workspace',demo:false};profileRegistry.items.push({...previous.profile});await profileStore(previous)}data=demoProfile();profileRegistry.active=data.profile.id;profileRegistry.items.unshift({...data.profile});await save()}

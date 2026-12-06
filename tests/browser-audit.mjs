@@ -30,9 +30,9 @@ const turn=key=>page.locator('.orientation-control [data-key="'+key+'"]').click(
 async function check(name,run){await run();checks.push(name);console.log('PASS '+name);}
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
- await check('the demo opens on the Fieldwork / Research example: a source beside a note, a finding linked to both, and the way back',async()=>{
+ await check('the demo opens on the Research vault example: a source beside a note, a finding linked to both, and the way back',async()=>{
   await page.locator('.reading-page h1').first().waitFor();
-  assert.equal(await page.evaluate(()=>activeSpace().name),'Fieldwork / Research');
+  assert.equal(await page.evaluate(()=>activeSpace().name),'Research vault');
   assert.equal(await page.evaluate(()=>data.models.length),0);
   assert.ok(await page.evaluate(()=>data.files.filter(f=>f.example==='research').length)>800,'the example vault is complete');
   await page.locator('.reading-list button').filter({hasText:/^Interview · Mira$/}).click();
