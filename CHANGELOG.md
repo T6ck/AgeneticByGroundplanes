@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Model downloads from Hugging Face work again on Windows. The companion passed a progress option that the bundled huggingface_hub (1.0.1) does not take, so every download stopped before it began. Progress is now read from the partial file while it downloads, and the test runs against that version's exact arguments.
+- Inspecting a repository by name scrolls to its files, the same as choosing View files.
 - Local models: a model whose file was moved or deleted is now marked as missing, with the folder it was expected in, instead of being listed as available. Running a task with it names the file and how to choose it again.
 - Model downloads that fail now say why (the error type and message), and the companion keeps a short log in `logs/companion.log` beside the model folder. The Windows build now bundles Hugging Face's transfer module and package metadata.
 - Opening a repository's files scrolls to them.
