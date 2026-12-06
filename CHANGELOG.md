@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Graph is drawn again in WebGL. **Map** groups records into named areas, coloured by area. **Volume** places them in depth with Front, Side and Top cameras. **History** replays the vault day by day and lists what was first seen each week. Selecting a record opens it in the record panel. **Classic view** switches back to the earlier drawing and is remembered. 3D is now Volume.
+- A new example workspace, **Research vault**: 835 notes, sources, passages and claims in nine areas, with five agents and eight tasks. It opens first in a new profile and replaces the network investigation example; the demo's own Fieldwork / Research workspace is unchanged. Its records stay out of the agent feed in your own workspace, and no model runs in it.
+- Evidence links run from the passage or note to the claim they support, and claims, sources and passages are named as such in the record panel.
+
 - Reading room: highlighted passages no longer run into the words around them when the room opens before its fonts have finished loading. Text measured with the stand-in font is measured again with the real one.
 - One line on Research takes an agent from set-up to work: 1 Agent (name, role, standing instructions, local model), 2 Sources (notes you choose, or an area that keeps growing), 3 Question, 4 Rules, then Start. A short feed underneath says what the agent did.
 - Agent files. An agent can live in a note with `type: agent` in its properties: its text is the agent's standing instructions, read fresh before every pass, and its role and model fill the agent. Write one in Notes opens a ready-made one.

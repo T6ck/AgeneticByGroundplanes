@@ -20,7 +20,7 @@ Agenetic is a local Windows workspace for connected project files. Trace a resea
 ## Getting started
 
 1. Download the Windows x64 setup EXE from the release assets and run it.
-2. Open a file in Fieldwork or import your own. Choose **Read alongside** to compare two files. **Add linked note** saves a finding with links to both sources. The workspace reopens those files when you return.
+2. A new profile opens on **Research vault**, an example vault of notes, sources, passages and claims about how field teams trace a decision to its source. Its contents are illustrative and it runs no model. Open a file or import your own. Choose **Read alongside** to compare two files. **Add linked note** saves a finding with links to both sources. The workspace reopens those files when you return.
 3. Open **Models** if you want to run a local model. The installer includes the llama.cpp CPU runner. Choose a GGUF file you already have or download one from Hugging Face.
 
 Open **Navigate → Releases → Check for updates** to see your installed version. Signed betas download updates in the background and apply them when you close Agenetic. If you have an older unsigned preview, install a signed beta once to switch channels.
@@ -58,13 +58,18 @@ The desk is drawn at your screen's own pixel density on every frame it changes, 
 
 ## Reading the graph
 
-Graph has five views, picked from one switch.
+Graph has six views, picked from one switch.
 
-- **Map** is the default. Linked records settle into named areas, and records with no links wait on a ground line underneath. Hover a record to light its links. Click an area's name to zoom to that area.
-- **3D** places the same records in depth. Drag empty space to turn it, and drag a record to pull its linked evidence forward.
-- **Matrix** lists every record as a row and a column. A filled cell is a saved link from the row to the column, coloured by its kind. Rows are grouped by type with the most linked first, and the margin counts each record's links out and in. Point at a cell to read it, and select a name to open the record.
+- **Map** is the default. Records settle into named areas, coloured by area. An area is the folder or area a record belongs to; when most records have none, areas are the groups of linked records. Scroll to zoom, drag to move, and select a record to read it in the panel at the right with everything it links to.
+- **Volume** places the same areas in depth. Drag to turn it, or use **Front**, **Side** and **Top** to set the camera.
+- **History** replays the vault. Drag the timeline or press play: each record appears on the day it was first seen, and the panel lists what arrived that week. Dates come from each note's own time or the first daily checkpoint that held it.
 - **Flow** lays out sources, agents, models and tasks in columns, so saved links read across the work sequence.
 - **Freeform** keeps records where you put them.
+- **Matrix** lists every record as a row and a column. A filled cell is a saved link from the row to the column, coloured by its kind. Point at a cell to read it, and select a name to open the record.
+
+Map, Volume and History are drawn with WebGL. **Classic view** switches to the earlier drawing, and Agenetic remembers the choice.
+
+![Records grouped into named areas, with a claim selected and the finding it supports in the record panel](docs/screenshots/gallery/map.webp)
 
 **Changes** compares the workspace with a saved checkpoint: new, renamed and removed records, and new and removed links. Checkpoints hold names and links only, and stay on your device.
 

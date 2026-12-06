@@ -22,9 +22,22 @@ function tabularPreview(file){
  return '<div class="reading-table"><table><thead>'+cells(rows[0],'th')+'</thead><tbody>'+rows.slice(1,61).map(row=>cells(row,'td')).join('')+'</tbody></table></div>'+
  (rows.length>61?'<details><summary>Read all '+(rows.length-1)+' rows</summary><pre>'+esc(file.text)+'</pre></details>':'');
 }
+// How a file relates to another, in words: a finding cites its evidence; a
+// source is evidence for a finding; anything else is a plain link.
+function readingRelation(file,other){
+ const l=data.links.find(l=>(l.from===file.id&&l.to===other.id)||(l.from===other.id&&l.to===file.id));
+ if(!l)return 'Linked';
+ if(l.type==='evidence')return l.to===file.id?'Evidence':'Evidence for';
+ if(l.type==='supplies-context')return l.from===file.id?'Input to':'Input';
+ return l.from===file.id?'Links to':'Linked from';
+}
+function findingSources(file){
+ return data.links.filter(l=>l.type==='evidence'&&l.to===file.id).map(l=>data.files.find(f=>f.id===l.from)).filter(Boolean);
+}
 function sourcePage(file,secondary,links,files){
  const related=new Set(links.flatMap(l=>l.from===file.id?[l.to]:l.to===file.id?[l.from]:[]));
  const references=files.filter(f=>related.has(f.id)&&f.id!==file.id);
+ const evidence=findingSources(file);
  let draft=false;try{draft=!!localStorage.getItem(sessionPosition(file)+':draft');}catch{}
  const text=file.text||'',words=text.trim()?text.trim().split(/\s+/).length:0;
  const table=tabularPreview(file);
@@ -36,7 +49,8 @@ function sourcePage(file,secondary,links,files){
  '<div class="reading-text">'+(text?table||readerPassageHtml(file,true):file.size?'Original file available below.':'This note is empty.')+'</div>'+
  '<div class="reading-actions">'+(!secondary&&typeof file.text==='string'&&!file.research?'<button data-reading="edit">'+(draft?'Continue draft':'Edit text')+'</button>':'')+
  '<button data-reader-original="'+esc(file.id)+'">Download source</button></div>'+
- (references.length?'<section class="reading-related"><h2>Connected files</h2>'+references.map(f=>'<button data-reading="beside" data-id="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('')+'</section>':'')+'</article>';
+ (evidence.length>1&&!secondary?'<section class="reading-evidence"><h2>Evidence for this finding</h2><p>'+evidence.map(f=>'<b>'+esc(f.name)+'</b>').join(' and ')+'</p><div class="reading-evidence-actions"><button class="primary" data-reading="evidence" data-id="'+esc(file.id)+'">Read the evidence side by side</button><button data-fieldwork="claim" data-id="'+esc(file.id)+'">Check it as a claim</button></div></section>':'')+
+ (references.length?'<section class="reading-related"><h2>Connected files</h2>'+references.map(f=>'<button data-reading="beside" data-id="'+esc(f.id)+'"><small>'+esc(readingRelation(file,f))+'</small>'+esc(f.name)+'</button>').join('')+'</section>':'')+'</article>';
 }
 function renderSourceWorkspace(){
  ensureStudio();applyAppearance();
@@ -49,7 +63,7 @@ function renderSourceWorkspace(){
  // moving to Graph felt like opening a different program.
  host.innerHTML='<main class="reading-workspace"><header class="reading-bar"><b class="reading-brand">'+brandMark()+'<span>Agenetic<small>by Groundplanes</small></span></b><button class="reading-space" data-command="spaces">'+lineIcon('folder')+'<span>'+esc(space.name)+'</span>'+lineIcon('chevron')+'</button><div class="view-switch" aria-label="Workspace view"><button type="button" data-open-notes aria-pressed="false">'+lineIcon('note')+'Notes</button><button type="button" class="active" aria-pressed="true">'+lineIcon('library')+'Files</button><button type="button" data-reading="map" aria-pressed="false">'+lineIcon('graph')+'Graph</button><button type="button" data-open-research aria-pressed="false">'+lineIcon('review')+'Research</button></div><nav><button data-reading="import">Import</button><button data-navigate>Navigate</button><button data-global-appearance>Appearance</button><button data-profiles>Profiles</button></nav></header>'+
  '<div class="reading-layout"><aside class="reading-library"><header><h2>Files</h2><small>'+files.length+'</small></header><input type="search" id="reading-search" aria-label="Find a file" placeholder="Find a file">'+
- '<div class="reading-list">'+files.map(f=>'<button data-reading="open" data-id="'+esc(f.id)+'" aria-current="'+(f.id===primary?.id)+'">'+esc(f.name)+'</button>').join('')+'</div><button data-reading="note">Write a note</button></aside>'+
+ '<div class="reading-list">'+files.map(f=>'<button data-reading="open" data-id="'+esc(f.id)+'" aria-current="'+(f.id===primary?.id)+'">'+esc(f.name)+'</button>').join('')+'</div><div class="reading-library-actions"><button data-reading="import">Import files</button><button data-reading="note">Write a note</button></div></aside>'+
  '<section class="reading-desk"><div class="reading-toolbar"><label>Open file <select id="reading-primary">'+options()+'</select></label>'+
  (files.length>1?'<label>Read alongside <select id="reading-beside"><option value="">Choose a file</option>'+options(primary?.id)+'</select></label>':'')+
  (primary?'<button data-reading="finding">Add linked note</button>':'')+'</div><div class="reading-pages" data-split="'+!!beside+'">'+
@@ -81,6 +95,14 @@ async function readingAction(action,id){
  if(action==='map'){page='Graph';activeSpace().viewMode='graph';studio.inspector=false;studio.selected.clear();viewTransition(render);return;}
  if(action==='import'){workflowFilePicker();return;}
  if(action==='home'){page='Workspace';viewTransition(render);return;}
+ if(action==='evidence'){
+  // Back from a finding to the two files it was written from, side by side.
+  const finding=files.find(f=>f.id===id),sources=finding?findingSources(finding).filter(f=>files.some(x=>x.id===f.id)):[];
+  if(!sources.length)return;
+  const before={...state};state.primary=sources[0].id;state.beside=sources[1]?.id||'';state.from=finding.id;
+  try{await save();}catch(error){activeSpace().reading=before;throw error;}
+  page='Workspace';viewTransition(render);return;
+ }
  if(action==='open'||action==='beside'||action==='unpin'){
   if(id&&!files.some(f=>f.id===id))return;
   const before={...state};
@@ -106,13 +128,15 @@ async function readingAction(action,id){
  }
  if(action==='note'||action==='finding'){
   const selectedText=String(window.getSelection()||'').trim();
-  modal(action==='finding'?'Linked note':'New note','<form id="reading-note"><label class="field">Title<input name="name" maxlength="120" required autofocus></label><label class="field">Note<textarea name="text" rows="7"></textarea></label><button class="primary">Save note</button></form>');
+  const linked=action==='finding'?[primary,beside].filter(Boolean):[];
+  modal(action==='finding'?'Linked note':'New note','<form id="reading-note">'+(linked.length?'<p class="reading-note-links">Saved as a finding with links to '+linked.map(f=>'<b>'+esc(f.name)+'</b>').join(' and ')+'. You can return to '+(linked.length>1?'both':'it')+' from the note.</p>':'')+'<label class="field">Title<input name="name" maxlength="120" required autofocus></label><label class="field">Note<textarea name="text" rows="7"></textarea></label><button class="primary">Save note</button></form>');
   const form=$('#reading-note');if(selectedText)form.elements.text.value=selectedText;
   form.onsubmit=async e=>{e.preventDefault();const name=form.elements.name.value.trim();if(!name)return;
    const text=form.elements.text.value,id=crypto.randomUUID();
-   if(await change(()=>{data.files.push({id,name,text,size:new Blob([text]).size});activeSpace().members.push(id);const current=activeSpace().reading;current.primary=id;
-    current.beside=action==='finding'?primary?.id:'';
-    if(action==='finding')for(const source of [primary,beside].filter(Boolean))data.links.push({from:source.id,to:id});
+   if(await change(()=>{data.files.push({id,name,text,size:new Blob([text]).size,...(action==='finding'?{role:'finding'}:{})});activeSpace().members.push(id);const current=activeSpace().reading;current.primary=id;
+    // The finding opens beside the file you were reading, and both sources are a click away from it.
+    current.beside=action==='finding'?(beside||primary)?.id:'';
+    if(action==='finding')for(const source of linked)data.links.push({from:source.id,to:id,type:'evidence'});
    }))$('#dialog').close();
   };
  }

@@ -28,7 +28,38 @@ function demoProfile(){
  ];
  d.files=docs.map(([name,text])=>({id:crypto.randomUUID(),name,text,size:new Blob([text]).size,sample:true}));const ref=n=>d.files.find(f=>f.name===n).id;
  d.agents=[['Research','Research analyst','Summarize connected sample interviews. Cite note titles, distinguish evidence from interpretation, and list open questions.',['Project brief','Research plan','Interview · Mira','Interview · Leon','Interview · Sol']],['Review','Evidence reviewer','Check findings against the connected rules. List unsupported claims and missing verification. Do not approve publication.',['Agent operating rules','Acceptance criteria','Output review','Research synthesis']],['Release','Publication editor','Draft a concise showcase from reviewed material. Exclude private identifiers and flag remaining verification gaps.',['Research synthesis','Publishing policy','Release checklist','Release draft']]].map(([name,role,task,files])=>({id:crypto.randomUUID(),name,role,task,files:files.map(ref),model:'',sample:true}));
- d.tasks=[['Compare interview findings',0,'Compare the sample interviews and cite source filenames.'],['Check the evidence',1,'Review supported findings and list unsupported claims.'],['Draft the showcase',2,'Draft a concise release summary for human review.']].map(([name,i,description])=>({id:crypto.randomUUID(),name,description,agent:d.agents[i].id,status:'planned',sample:true}));d.spaces[0].members=[...d.files,...d.agents,...d.tasks].map(n=>n.id);d.logs=[{title:'Demo configuration loaded',detail:'21 sample notes · 3 configured agents · 3 planned steps. No inference has run.',type:'Graph'}];return d;
+ d.tasks=[['Compare interview findings',0,'Compare the sample interviews and cite source filenames.'],['Check the evidence',1,'Review supported findings and list unsupported claims.'],['Draft the showcase',2,'Draft a concise release summary for human review.']].map(([name,i,description])=>({id:crypto.randomUUID(),name,description,agent:d.agents[i].id,status:'planned',sample:true}));d.spaces[0].members=[...d.files,...d.agents,...d.tasks].map(n=>n.id);d.logs=[{title:'Demo configuration loaded',detail:'21 sample notes · 3 configured agents · 3 planned steps. No inference has run.',type:'Graph'}];
+ const ex=fieldworkResearch();if(ex){d.files.push(...ex.files);d.agents.push(...ex.agents);d.tasks.push(...ex.tasks);d.links.push(...ex.links);d.spaces.push(ex.space);d.activeSpace=ex.space.id}
+ return d;
+}
+/* Research vault: the example vault from the Groundplanes V7
+   direction (example-research-data.js), as real records in this workspace:
+   notes, sources, passages and claims become notes with a role and an area,
+   agents and tasks become agents and tasks, and every link is a saved link.
+   Each record keeps the day it was written, so History has something to
+   replay. It is example content and says so in every note. */
+function fieldworkResearch(){
+ const G=window.AGENETIC_EXAMPLE_VAULT;if(!G)return null;
+ const DAY=864e5,T0=Date.parse(G.T0+'T09:00:00Z'),area=new Map(G.AREAS.map(a=>[a.id,a.name]));
+ const uid=new Map(G.N.map(n=>[n.id,crypto.randomUUID()])),byId=new Map(G.N.map(n=>[n.id,n]));
+ const near=new Map();for(const l of G.L){for(const [x,y] of [[l.a,l.b],[l.b,l.a]]){if(!near.has(x))near.set(x,[]);near.get(x).push(y)}}
+ const ROLE={file:'note',source:'source',passage:'passage',claim:'claim'};
+ const files=[],agents=[],tasks=[];
+ for(const n of G.N){
+  const linked=(near.get(n.id)||[]).map(x=>byId.get(x)).filter(x=>x&&ROLE[x.kind]).slice(0,6).map(x=>'[['+x.name+']]');
+  if(ROLE[n.kind]){
+   const kind=ROLE[n.kind],a=area.get(n.area)||'Notes';
+   const text='# '+n.name+'\n\nExample '+kind+' in '+a+(n.kind==='claim'?' · '+(n.status||'provisional'):'')+'. This vault shows how a research workspace grows; its contents are illustrative.'+(linked.length?'\n\nLinked: '+linked.join(', '):'');
+   files.push({id:uid.get(n.id),name:n.name,text,size:new Blob([text]).size,role:kind,vaultArea:a,status:n.status,created:T0+n.t*DAY,sample:true,example:'research'});
+  } else if(n.kind==='agent') agents.push({id:uid.get(n.id),name:n.name,vaultArea:area.get(n.area),role:'Research agent',task:'Example agent. Reads its linked notes and drafts with citations for review.',files:(near.get(n.id)||[]).filter(x=>ROLE[byId.get(x)?.kind]).map(x=>uid.get(x)),created:T0+n.t*DAY,sample:true,example:'research'});
+  else if(n.kind==='task') tasks.push({id:uid.get(n.id),name:n.name,description:'Example task in Agents and runs.',agent:'',status:'planned',vaultArea:area.get(n.area),created:T0+n.t*DAY,sample:true,example:'research'});
+ }
+ const kept=new Set([...files,...tasks].map(x=>x.id));
+ // an evidence link runs from the passage or note to the claim it supports
+ const links=G.L.map(l=>l.kind==='evidence'?{from:uid.get(l.b),to:uid.get(l.a),type:'evidence'}:{from:uid.get(l.a),to:uid.get(l.b)}).filter(l=>kept.has(l.from)&&kept.has(l.to));
+ const mira=files.find(f=>f.name==='Interview · Mira')||files[0];
+ const members=[...files,...agents,...tasks].map(x=>x.id);
+ return {files,agents,tasks,links,space:{id:'research',name:'Research vault',members,positions:{},groups:[],graphLayout:'map',viewMode:'graph',reading:{primary:mira.id,beside:''}}};
 }
 function profileStore(record){return new Promise((resolve,reject)=>{const t=db.transaction('state','readwrite');t.objectStore('state').put(record,'profile:'+record.profile.id);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
 async function bootProfiles(){const registry=await req(db.transaction('state').objectStore('state').get('profiles'));if(registry){profileRegistry=registry;data=await req(db.transaction('state').objectStore('state').get('profile:'+registry.active));if(!data)throw new Error('Missing profile record');return}const previous=data;profileRegistry={active:'',items:[]};if(previous&&(previous.files?.length||previous.agents?.length||previous.models?.length)){previous.profile??={id:crypto.randomUUID(),name:'My existing workspace',demo:false};profileRegistry.items.push({...previous.profile});await profileStore(previous)}data=demoProfile();profileRegistry.active=data.profile.id;profileRegistry.items.unshift({...data.profile});await save()}
