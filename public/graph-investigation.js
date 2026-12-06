@@ -236,13 +236,14 @@ function evidencePanel(state,model){
   const record=model.claim,r=record.research;
   const ready=researchSourceReady(record,model.byId);
   const reviewed=investigationTime(r.decision?.time);
-  const status=ready?'Eligible research source':['evidence','supported'].includes(r.state)?'Needs a source check':researchStateLabel(record);
+  // The state in words a reviewer uses: who decided, and whether it can be reused.
+  const status=ready?(r.state==='supported'?'Supported · your decision, usable as a source':'Evidence · exact quote found in its source'):['evidence','supported'].includes(r.state)?'Needs a source check':researchStateLabel(record);
   const draft=model.byId.get(r.draft);
   const review=draft?.research?.state==='pending'&&draft.research.workspace===activeSpace().id?investigationButton('review','Review claim again',draft.id):'';
   const quotes=model.quotes.map((q,i)=>'<article class="invest-quote"><small>'+esc(q.status)+'</small><blockquote>'+esc(q.source?q.quote.excerpt||'':'')+'</blockquote>'+
     (q.source?investigationButton('compare','Inspect passage',String(i)):'')+'</article>').join('');
   const sources=[...model.ids].filter(id=>id!==record.id);
-  return picker+'<div class="invest-results"><h3>'+esc(status)+'</h3></div>'+
+  return picker+(r.statement?'<p class="invest-claim-text">'+esc(r.statement)+'</p>':'')+'<div class="invest-results"><h3>'+esc(status)+'</h3></div>'+
     (reviewed?'<p class="invest-muted">Decision recorded '+reviewed+'</p>':'')+
     (r.decision?.rationale?'<p>'+esc(r.decision.rationale)+'</p>':'')+quotes+
     (!quotes?'<p class="invest-muted">No reviewed quotation is recorded.</p>':'')+

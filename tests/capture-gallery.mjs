@@ -17,6 +17,8 @@ await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
 try{
   const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce',colorScheme:'light'});
+  // Flow, Freeform, Matrix and the research screens use the classic drawing.
+  await page.addInitScript(()=>{try{localStorage.setItem('agenetic.graph.renderer','svg')}catch{}});
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   await page.route('**/*',async route=>{
@@ -92,11 +94,7 @@ try{
   }
   async function theme(name){await page.evaluate(value=>{appearance().theme=value;render();},name);await settle();}
   await theme('porcelain');
-  if(wants('map')||wants('map-graphite')){
-    await layout('map');
-    if(wants('map'))await screenshot('map');
-    if(wants('map-graphite')){await theme('graphite');await screenshot('map-graphite');await theme('porcelain');}
-  }
+  // Map, Volume and History are drawn by the V7 renderer and captured by tests/capture-v7.mjs.
   for(const name of ['flow','matrix','freeform']){
     if(!wants(name))continue;
     await layout(name);
