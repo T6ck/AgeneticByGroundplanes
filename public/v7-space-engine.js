@@ -83,7 +83,7 @@ function create(cv,opt={}){
  let mode=opt.mode||'3d',sel=opt.select??null,hover=null,semantic=!!opt.semantic,T=opt.time??-1,T0=-1,dirty=true,raf=0,alive=true,W=0,H=0;
  let quality=opt.quality||'standard',dpr=Math.min(QUALITY[quality].dpr,devicePixelRatio||1),scaleRes=1;
  const light=()=>opt.light?opt.light():document.documentElement.dataset.theme==='light';
- const cam={yaw:opt.yaw??.6,pitch:opt.pitch??-.28,dist:opt.dist??2.6,tx:0,ty:0,tz:0,k:1,px:0,py:0};const vel={};for(const k in cam)vel[k]=0;
+ const cam={yaw:opt.yaw??.6,pitch:opt.pitch??-.28,dist:opt.dist??2.6,tx:0,ty:0,tz:0,k:opt.home?.k??1,px:opt.home?.px??0,py:opt.home?.py??0};const vel={};for(const k in cam)vel[k]=0;
  const goal={...cam};let spin=mode==='3d'&&!RM&&opt.spin!==false;
  function prog(vs,fs){const p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([t,s])=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(sh);gl.attachShader(p,sh)});gl.linkProgram(p);return p}
  const PN=prog(VSN,FSN),PE=prog(VSE,FSE);
@@ -191,7 +191,7 @@ function create(cv,opt={}){
   select(i){sel=i==null?null:i;applySel();opt.onSelect&&opt.onSelect(sel)},
   focus(i){const P=mode==='3d'?S.p3:S.p2;if(mode==='3d'){goal.tx=P[i*3];goal.ty=-P[i*3+1];goal.tz=P[i*3+2];goal.dist=1.1}else{goal.px=P[i*3];goal.py=-P[i*3+1];goal.k=5.5}spin=false;api.select(i)},
   focusArea(a){const k=AI.get(a);const C=mode==='3d'?S.c3:S.c2;const c=C[k];if(mode==='3d'){goal.tx=c[0];goal.ty=-c[1];goal.tz=c[2];goal.dist=1.55}else{goal.px=c[0];goal.py=-c[1];goal.k=2.7}spin=false},
-  reset(){Object.assign(goal,{tx:0,ty:0,tz:0,dist:opt.dist??2.6,k:1,px:0,py:0})},
+  reset(){Object.assign(goal,{tx:0,ty:0,tz:0,dist:opt.dist??2.6,k:opt.home?.k??1,px:opt.home?.px??0,py:opt.home?.py??0})},
   zoom(f){if(mode==='3d')goal.dist=Math.max(.85,Math.min(6,goal.dist/f));else goal.k=Math.max(.6,Math.min(16,goal.k*f))},
   camera(o){if('spin' in o)spin=o.spin;const c={...o};delete c.spin;delete c.jump;Object.assign(goal,c);if(o.jump)Object.assign(cam,c);dirty=true},
   setMode(m){mode=m;spin=m==='3d'&&!RM;build()},setTime(t){T=t;applySel()},setWindow(t0){T0=t0;dirty=true},setSemantic(v){semantic=v;build()},

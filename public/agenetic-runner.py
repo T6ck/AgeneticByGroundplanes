@@ -1,4 +1,5 @@
 """Agenetic local companion for llama.cpp GGUF models."""
+import time
 import argparse
 import sys
 import hmac
@@ -79,6 +80,15 @@ def generated_text(stdout, prompt):
     return stdout.strip()
 
 
+def log_event(root,*parts):
+    """Append one line to companion.log beside the model folder. No tokens or file contents are written."""
+    try:
+        log=Path(root).parent/'logs';log.mkdir(parents=True,exist_ok=True)
+        f=log/'companion.log'
+        if f.exists() and f.stat().st_size>1_000_000:f.replace(log/'companion.old.log')
+        with f.open('a',encoding='utf-8') as out:out.write(time.strftime('%Y-%m-%dT%H:%M:%S ')+' | '.join(str(p).replace(chr(10),' ')[:400] for p in parts)+chr(10))
+    except OSError:pass
+
 class ModelLibrary:
     def __init__(self, root):
         self.root=Path(root).expanduser().resolve();self.root.mkdir(parents=True,exist_ok=True)
@@ -114,7 +124,10 @@ class ModelLibrary:
         info=self.api().model_info(repo,revision=revision,files_metadata=True)
         return {'repo':repo,'revision':info.sha,'license':str((info.card_data or {}).get('license','Not specified')),'gated':bool(info.gated),'files':[{'filename':f.rfilename,'size':f.size or 0,'supported':not bool(re.search(r'-\d{5}-of-\d{5}\.gguf$',f.rfilename))} for f in info.siblings if f.rfilename.lower().endswith('.gguf')]}
     @staticmethod
-    def public(m):return {k:v for k,v in m.items() if k!='path'}
+    def public(m):
+        # the path stays on this device; the app only learns whether the file is still there and its folder name
+        p=Path(m.get('path',''))
+        return {**{k:v for k,v in m.items() if k!='path'},'missing':not p.is_file(),'location':p.parent.name}
     def register(self,path,source=None):
         path = Path(path).resolve()
         if path.suffix.lower() != '.gguf':
@@ -169,7 +182,9 @@ class ModelLibrary:
                 m=self.register(path,{'provider':'huggingface','repo':repo,'revision':revision,'filename':filename})
                 self.job.update(state='complete',model=m)
             except Exception as e:
-                self.job.update(state='failed',error=str(e) if type(e) is ValueError else 'Download interrupted or access denied. Check dependencies, network and repository access, then retry to resume cached data.')
+                log_event(self.root,'download failed',repo,filename,repr(e))
+                detail='' if type(e) is ValueError else f' ({type(e).__name__}: {str(e)[:160]})'
+                self.job.update(state='failed',error=(str(e) if type(e) is ValueError else 'The download stopped. Check the network and repository access, then retry to resume cached data.')+detail)
         threading.Thread(target=worker,daemon=True).start();return dict(self.job)
     def handle(self,path,v):
         if path=='/hub/search':
@@ -447,7 +462,8 @@ def main():
                         return self.send_json(409, {'error': 'Select the assigned GGUF in Local models using Use in workspace, then retry.'})
                     selected = next((item for item in library.models if item['path'] == str(run_model)), None)
                 if not run_model.is_file():
-                    return self.send_json(409, {'error': 'The model file was moved or removed. Choose its GGUF again from Local models.'})
+                    log_event(library.root,'model file missing',run_model.name)
+                    return self.send_json(409, {'error': f'{run_model.name} is no longer in {run_model.parent.name}. Choose it again in Local models with Choose existing GGUF, or download it again.'})
                 expected = values.get('model_source')
                 if expected and (not selected or selected.get('source') != expected):
                     return self.send_json(409, {'error': 'Select the exact Hugging Face revision required by this workflow.'})

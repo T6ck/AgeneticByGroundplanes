@@ -50,7 +50,7 @@ function configureUpdates(updater,release,{packaged,platform,setTimer=setInterva
  updater.on('update-not-available',()=>{status='Agenetic is up to date.';});
  updater.on('update-available',info=>{status='Downloading Agenetic '+info.version+'…';});
  updater.on('error',()=>{status='Update unavailable. Your current version is unchanged.'});
- updater.on('update-downloaded',()=>{ready=true;status='Update ready. It will install when you close Agenetic.'});
+ updater.on('update-downloaded',info=>{ready=true;status=`Version ${info?.version||'update'} is ready. It installs when you close Agenetic.`});
  async function check(){
   if (!pending && !ready) {
    pending = Promise.resolve().then(()=>updater.checkForUpdates()).then(result=>result?.downloadPromise).catch(()=>{

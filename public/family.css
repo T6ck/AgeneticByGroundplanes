@@ -111,3 +111,4 @@ html body button:focus-visible,html body a:focus-visible{outline:2px solid var(-
 
 html body dialog,html body .research-companion{box-shadow:0 12px 36px -24px #172b344d!important}
 html body dialog input,html body dialog textarea,html body dialog select{box-shadow:none!important;border:1px solid var(--ax-line)!important}
+.model-missing{color:var(--ax-warn,#d9a441);margin-top:4px}
