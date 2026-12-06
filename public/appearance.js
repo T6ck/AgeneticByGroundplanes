@@ -3,16 +3,16 @@ const themePresets={
  linen:{name:'Plotter',note:'Chalk, vermilion and drafting blue',scheme:'light',bg:'#f3f0e6',panel:'#fffdf5',raised:'#e8e3d4',ink:'#242b32',muted:'#565852',line:'#ccc8b9',accent:'#a63c22',colors:['#335f8b','#a83d28','#647126','#815276']},
  cobalt:{name:'Blueprint',note:'Midnight ink, glacier and signal orange',scheme:'dark',bg:'#111e34',panel:'#172841',raised:'#20344d',ink:'#f2f3e8',muted:'#b0c1ce',line:'#405773',accent:'#a9d7f2',colors:['#a7d9f4','#f1a478','#cdd779','#d0b2d3']},
 
- porcelain:{name:'Groundplane',note:'Warm mineral and signal teal',scheme:'light',bg:"#f3f2ed",panel:"#fbfaf7",raised:"#e8e7e0",ink:"#172126",muted:"#53636a",line:"#cfd3cd",accent:"#2f746e",colors:["#2f746e","#915f27","#4f6578","#506d58"]},
- graphite:{name:'Graphite',note:'Graphite and signal teal',scheme:'dark',bg:"#172126",panel:"#1c282e",raised:"#27353c",ink:"#f3f2ed",muted:"#a9b5b7",line:"#3b4b53",accent:"#6cb3ab",colors:["#84c1ba","#d09a57","#a3b6ca","#8db49a"]},
+ porcelain:{name:'Groundplane',note:'Warm off-white and steel blue',scheme:'light',bg:"#f4f2ec",panel:"#fbfaf6",raised:"#ebe8e0",ink:"#14171b",muted:"#5a6068",line:"#d6d3ca",accent:"#3d6a94",colors:["#3d6a94","#8a6a3a","#5a6068","#4e6b5a"]},
+ graphite:{name:'Graphite',note:'Obsidian and steel blue',scheme:'dark',bg:"#0a0b0d",panel:"#111316",raised:"#1a1c20",ink:"#f1f2f4",muted:"#9aa1a9",line:"#2a2d32",accent:"#9fb4c9",colors:["#9fb4c9","#c9a26a","#aab3bd","#8fb09c"]},
  midnight:{name:'Slate',note:'Blue-black with steel accents',scheme:'dark',bg:'#1b2229',panel:'#252e37',raised:'#323e49',ink:'#eff3f5',muted:'#b1c0ca',line:'#485b69',accent:'#bad5e2',colors:['#bad5e2','#c6cbd2','#b4bedd','#adcbbb']},
  ember:{name:'Paper',note:'Ivory with dark ink',scheme:'light',bg:'#f7f3ec',panel:'#fffcf7',raised:'#ebe3d7',ink:'#302c26',muted:'#6c6053',line:'#d9cfc0',accent:'#765a43',colors:['#765a43','#756a5d','#536b80','#536f59']},
  forest:{name:'Tide',note:'Green-grey with spruce accents',scheme:'light',bg:'#edf4f1',panel:'#f9fcfa',raised:'#dce9e2',ink:'#203b33',muted:'#4d685e',line:'#c2d5cb',accent:'#326b59',colors:['#326b59','#5b7066','#4d6d80','#6b724a']}
 };
 let appearanceOpen=false,deviceAppearance=null;
-async function bootAppearance(){const stored=await req(db.transaction('state').objectStore('state').get('device-appearance'));deviceAppearance=stored||{...structuredClone(data.appearance||{theme:'porcelain',style:'dimensional',colors:{},grid:false}),customTheme:data.communityTheme?structuredClone(data.communityTheme):null};await save()}
+async function bootAppearance(){const stored=await req(db.transaction('state').objectStore('state').get('device-appearance'));deviceAppearance=stored||{...structuredClone(data.appearance||{theme:'graphite',style:'dimensional',colors:{},grid:false}),customTheme:data.communityTheme?structuredClone(data.communityTheme):null};await save()}
 
-function appearance(){return deviceAppearance||(data.appearance??={theme:'porcelain',style:'dimensional',colors:{},grid:false})}
+function appearance(){return deviceAppearance||(data.appearance??={theme:'graphite',style:'dimensional',colors:{},grid:false})}
 function theme(){return appearance().theme==='community'&&appearance().customTheme?appearance().customTheme:themePresets[appearance().theme]||themePresets.graphite}
 function nodeColor(kind){return appearance().colors?.[kind]||theme().colors[['file','agent','task','model'].indexOf(kind)]}
 function applyAppearance(){const a=appearance(),t=theme(),root=document.documentElement;root.dataset.theme=a.theme;root.dataset.scheme=t.scheme;root.style.colorScheme=t.scheme;root.dataset.nodeStyle=a.style;root.dataset.grid=String(a.grid);root.dataset.density=a.density||'comfortable';root.dataset.headings=a.headings||'editorial';root.dataset.motion=String(a.motion!==false);root.style.setProperty('--grid',(a.gridSpacing||64)+'px');for(const key of ['bg','panel','raised','ink','muted','line','accent'])root.style.setProperty('--ax-'+key,t[key]);for(const kind of ['file','agent','task','model'])root.style.setProperty('--node-'+kind,nodeColor(kind))}
