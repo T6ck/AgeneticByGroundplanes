@@ -7,7 +7,12 @@ const seeds={agents:[{id:'atlas',name:'Atlas',role:'Research analyst',task:'Summ
 let panX=0,panY=0; let data, db, page='Workspace', zoom=1, token='', companionBase='http://127.0.0.1:7871', running=false, timer;
 const initial={agents:[],files:[],models:[],logs:[]};
 const req=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
-function save(blobs=[],remove=[]){return new Promise((resolve,reject)=>{const t=db.transaction(['state','blobs'],'readwrite');try{t.objectStore('state').put(data,'current');if(deviceAppearance)t.objectStore('state').put(deviceAppearance,'device-appearance');if(data.profile){t.objectStore('state').put(data,'profile:'+data.profile.id);t.objectStore('state').put(profileRegistry,'profiles');}for(const [id,file] of blobs)t.objectStore('blobs').put(file,id);for(const id of remove)t.objectStore('blobs').delete(id)}catch(e){t.abort();reject(e)}t.oncomplete=resolve;t.onabort=()=>reject(t.error??new Error('Storage write failed'));t.onerror=()=>reject(t.error)})}
+/* Records created from now on carry their creation time, so History can place them.
+   Records that existed before this build are left without one: their date is not known. */
+const knownRecords=new WeakMap();
+function stampCreated(d){if(!d)return;const kinds=['files','agents','tasks'];if(!knownRecords.has(d)){knownRecords.set(d,new Set(kinds.flatMap(k=>(d[k]||[]).map(r=>r.id))));return}
+ const seen=knownRecords.get(d),now=Date.now();for(const k of kinds)for(const r of d[k]||[]){if(seen.has(r.id))continue;seen.add(r.id);if(r.created==null)r.created=now}}
+function save(blobs=[],remove=[]){stampCreated(data);return new Promise((resolve,reject)=>{const t=db.transaction(['state','blobs'],'readwrite');try{t.objectStore('state').put(data,'current');if(deviceAppearance)t.objectStore('state').put(deviceAppearance,'device-appearance');if(data.profile){t.objectStore('state').put(data,'profile:'+data.profile.id);t.objectStore('state').put(profileRegistry,'profiles');}for(const [id,file] of blobs)t.objectStore('blobs').put(file,id);for(const id of remove)t.objectStore('blobs').delete(id)}catch(e){t.abort();reject(e)}t.oncomplete=resolve;t.onabort=()=>reject(t.error??new Error('Storage write failed'));t.onerror=()=>reject(t.error)})}
 const blob=id=>req(db.transaction('blobs').objectStore('blobs').get(id));
 function toast(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',6000)}
 async function change(fn, files=[], remove=[]){const prev=structuredClone(data);fn();try{await save(files,remove);render();return true}catch(e){data=prev;toast('Could not save on this device. Check browser storage.');return false}}
@@ -598,7 +603,7 @@ document.addEventListener('submit',async e=>{
  }
  }catch(e){report(e)}
 });
-async function start(){await acquireVaultLock();const open=indexedDB.open('neuron-ops',1);open.onupgradeneeded=()=>{open.result.createObjectStore('state');open.result.createObjectStore('blobs')};db=await req(open);data=await req(db.transaction('state').objectStore('state').get('current'))||initial;await bootProfiles();await bootAppearance();await bootIdentity();if(new URLSearchParams(location.search).has('community'))page='Community';render();if(page==='Community')loadCommunity();$('#new').onclick=()=>act('new');$('#search').onclick=()=>act('search');await bootOnboarding()}
+async function start(){await acquireVaultLock();const open=indexedDB.open('neuron-ops',1);open.onupgradeneeded=()=>{open.result.createObjectStore('state');open.result.createObjectStore('blobs')};db=await req(open);data=await req(db.transaction('state').objectStore('state').get('current'))||initial;stampCreated(data);await bootProfiles();await bootAppearance();await bootIdentity();if(new URLSearchParams(location.search).has('community'))page='Community';render();if(page==='Community')loadCommunity();$('#new').onclick=()=>act('new');$('#search').onclick=()=>act('search');await bootOnboarding()}
 window.addEventListener('DOMContentLoaded',()=>start().catch(error=>{console.error('Workspace initialization failed',error);$('#content').textContent=error.message||'The workspace could not be opened. Check browser storage.'}),{once:true});
 
 document.addEventListener('wheel',e=>{

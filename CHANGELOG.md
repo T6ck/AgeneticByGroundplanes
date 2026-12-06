@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Local models: a model whose file was moved or deleted is now marked as missing, with the folder it was expected in, instead of being listed as available. Running a task with it names the file and how to choose it again.
+- Model downloads that fail now say why (the error type and message), and the companion keeps a short log in `logs/companion.log` beside the model folder. The Windows build now bundles Hugging Face's transfer module and package metadata.
+- Opening a repository's files scrolls to them.
+- History places a record on the earliest day it is known to have existed: its creation time, its first saved version, its vault file's date or the first daily checkpoint. Records created from this version on carry their creation time.
+- Map opens framed on the records rather than the whole layout, so small vaults fill the view.
+- The update notice names the version that will install, and the version label no longer repeats the channel.
 - The local companion checks the installed `mcp` package before an MCP call. With mcp 2.x, which renamed the client API, it says to install the tested version (`mcp==1.29.0`) instead of failing partway through. The Windows installer already bundles 1.29.0.
 - Map and Volume centre the drawing in the space the Areas panel leaves free, and labels no longer sit underneath a panel.
 

@@ -16,7 +16,7 @@ if(desktopBridge){
  render=function(){desktopRender();showVersion()};
  desktopBridge.getRelease().then(value=>{desktopRelease=value;document.querySelectorAll('.desktop-version').forEach(button=>button.remove());showVersion();document.querySelector('#installed-release')?.replaceChildren(releaseLabel());}).catch(()=>{});
  }
- function releaseLabel(){return desktopRelease?'Version '+desktopRelease.version+' · '+desktopRelease.channel:'Installed version unavailable';}
+ function releaseLabel(){return desktopRelease?'Version '+desktopRelease.version+(String(desktopRelease.version).includes(desktopRelease.channel)?'':' · '+desktopRelease.channel):'Installed version unavailable';}
  document.addEventListener('click',event=>{const button=event.target.closest('[data-desktop-install]');if(!button)return;(async()=>{if(!await saveEditor())return;const result=await desktopBridge.installUpdate();if(result?.message)toast(result.message)})().catch(report)});
  window.ageneticDesktop.getConnection().then(c=>{if(c.error){desktopConnectionStatus=c.error;if(page==='Models')render();return}companionBase=c.base;token=c.key;desktopConnectionStatus='Companion connected automatically';if(page==='Models')refreshModels().catch(report)}).catch(()=>{desktopConnectionStatus='Companion unavailable. Restart Agenetic to try again.';if(page==='Models')render()});
  desktopBridge.onCommunityChanged(async()=>{

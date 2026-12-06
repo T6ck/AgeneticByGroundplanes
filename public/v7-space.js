@@ -45,8 +45,11 @@ function firstSeen(nodes,links){
   const rec=new Map(),lnk=new Map();
   for(const c of cps){for(const id of Object.keys(c.records||{}))if(!rec.has(id))rec.set(id,c.at);for(const k of c.links||[])if(!lnk.has(k))lnk.set(k,c.at)}
   const now=Date.now();
-  const own=n=>{const v=n.created??n.createdAt;const t=typeof v==='number'?v:Date.parse(v||'');return Number.isFinite(t)?t:null};
-  const tn=new Map(nodes.map(n=>[n.id,own(n)??rec.get(n.id)??now]));
+  // the earliest evidence a record existed: its creation time, its first saved version, or its vault file's date
+  const ms=v=>{const t=typeof v==='number'?v:Date.parse(v||'');return Number.isFinite(t)&&t>0?t:null};
+  const hist=(typeof data!=='undefined'&&data.noteHistory)||{};
+  const own=n=>{const c=[ms(n.created),ms(n.createdAt),ms(n.vaultMtime),...(hist[n.id]||[]).map(v=>ms(v.time))].filter(t=>t!=null);return c.length?Math.min(...c):null};
+  const tn=new Map(nodes.map(n=>{const a=own(n),b=rec.get(n.id);return [n.id,a!=null&&b!=null?Math.min(a,b):a??b??now]}));
   const t0=Math.min(...tn.values(),now);
   const key=(a,b)=>a<b?a+'>'+b:b+'>'+a;
   const tl=links.map(l=>Math.max(lnk.get(key(l.from,l.to))??0,tn.get(l.from),tn.get(l.to)));
@@ -98,7 +101,10 @@ function build(nodes,links){
   const hubCut=[...adj].map(a=>a.length).sort((a,b)=>b-a)[Math.max(0,Math.floor(N.length*.015))]||99;
   N.forEach(n=>{n.hub=n.deg>=Math.max(6,hubCut)});
   const Ls=L.map(([a,b,k])=>({a:ids[a],b:ids[b],kind:links[k].type==='evidence'?'evidence':links[k].kind,t:Math.floor((time.tl[k]-time.t0)/DAY)}));
-  return {G:{N,L:Ls,AREAS},S:{areas:areaIds,p2:P2,p3:P3,c2,c3},time,nodes};
+  // the Map opens framed on the records, not on the whole layout square
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(let i=0;i<nodes.length;i++){const x=P2[i*3],y=P2[i*3+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const home=nodes.length?{px:(x0+x1)/2,py:(y0+y1)/2,k:Math.max(1,Math.min(3,1.12/Math.max((y1-y0)/2*1.35,(x1-x0)/2*1.35/1.6,.05)))}:null;
+  return {G:{N,L:Ls,AREAS},S:{areas:areaIds,p2:P2,p3:P3,c2,c3},time,nodes,home};
 }
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -128,7 +134,7 @@ function historyPanel(){
     '<span class="v7s-when"><b>'+date(Math.min(T,days))+'</b><small>day '+Math.min(T,days)+' of '+days+'</small></span></div>'+
     '<aside class="v7s-week v7s-glass" aria-label="That week"><h3>Week to '+date(Math.min(days,wk*7+6))+'</h3><p>'+inWeek.length+' record'+(inWeek.length===1?'':'s')+' first seen that week</p><ul>'+
     inWeek.slice(0,12).map(n=>'<li><button type="button" data-v7s-open="'+esc(n.id)+'"><i class="v7s-mk v7s-'+n.kind+'"></i><span>'+esc(n.name)+'</span></button></li>').join('')+'</ul>'+note+
-    '<p>Dates come from each note’s own time or the first daily checkpoint that held it.</p></aside>';
+    '<p>Each record is placed on the earliest day it is known to have existed: its creation time, its first saved version, its vault file’s date, or the first daily checkpoint that held it.</p></aside>';
 }
 let historyDay=null;
 
@@ -170,7 +176,7 @@ function sync(){
     sig=s;mode=want;model=build(nodes,links);
     try{
       const eng=SpaceEngine.make(model.G,model.S);
-      sp=eng.create(host.querySelector('.v7s-cv'),{labels:host.querySelector('.v7s-lb'),mode:want==='spatial'?'3d':'map',semantic,dist:2.6,spin:want==='spatial',light:isLight,
+      sp=eng.create(host.querySelector('.v7s-cv'),{labels:host.querySelector('.v7s-lb'),mode:want==='spatial'?'3d':'map',semantic,dist:2.6,home:want==='spatial'?null:model.home,spin:want==='spatial',light:isLight,
         inset:()=>{const a=host.querySelector('.v7s-areas'),c=host.querySelector('.v7s-cv');if(!a||!c||!a.offsetWidth)return null;const r=a.getBoundingClientRect(),b=c.getBoundingClientRect();return r.right-b.left<b.width*.4?{left:r.right-b.left}:null},
         avoid:()=>{const c=host.querySelector('.v7s-cv');if(!c)return[];const b=c.getBoundingClientRect();return [...host.querySelectorAll('.v7s-glass')].filter(e=>e.offsetWidth).map(e=>{const r=e.getBoundingClientRect();return {x:r.left-b.left-6,y:r.top-b.top-6,w:r.width+12,h:r.height+12}})},
         time:want==='history'?(historyDay??model.time.days):-1,
