@@ -160,17 +160,24 @@ class ModelLibrary:
         def worker():
             try:
                 from huggingface_hub import hf_hub_download
-                from tqdm.auto import tqdm
                 info=self.api().model_info(repo,revision=revision,files_metadata=True)
                 item=next((f for f in info.siblings if f.rfilename==filename),None)
                 if not item or not item.size:raise ValueError('Model size could not be verified.')
                 dest=self.root/repo.replace('/','--')/revision;dest.mkdir(parents=True,exist_ok=True)
                 if shutil.disk_usage(dest).free<item.size*1.05:raise ValueError('Insufficient free disk space; allow the full model size plus 5%.')
-                self.job['total']=item.size;library=self
-                class Progress(tqdm):
-                    def update(self,n=1):
-                        result=super().update(n);library.job['downloaded']=min(library.job['total'],self.n);return result
-                path=hf_hub_download(repo_id=repo,filename=filename,revision=revision,local_dir=dest,token=self.credential(),tqdm_class=Progress)
+                self.job['total']=item.size;done=threading.Event()
+                # hf_hub_download (huggingface_hub 1.x) takes no progress callback. It writes the
+                # file as <dest>/.cache/huggingface/download/<name>.<etag>.incomplete, so progress
+                # is read from the size of that file while the download runs.
+                def watch():
+                    partial=dest/'.cache'/'huggingface'/'download'
+                    while not done.wait(.5):
+                        try:sizes=[f.stat().st_size for f in partial.glob(Path(filename).name+'*.incomplete')]
+                        except OSError:sizes=[]
+                        if sizes:self.job['downloaded']=min(item.size,max(sizes))
+                threading.Thread(target=watch,daemon=True).start()
+                try:path=hf_hub_download(repo_id=repo,filename=filename,revision=revision,local_dir=dest,token=self.credential())
+                finally:done.set()
                 self.job.update(state='verifying',downloaded=item.size)
                 if Path(path).stat().st_size!=item.size:raise ValueError('Model size verification failed.')
                 expected=getattr(item.lfs,'sha256',None) if item.lfs else None
