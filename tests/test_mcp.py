@@ -1,6 +1,14 @@
 import unittest,importlib.util,asyncio,subprocess,sys,socket,time
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('runner',Path(__file__).resolve().parents[1]/'public/agenetic-runner.py');runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
+from importlib.metadata import version as _version
+MCP1=_version('mcp').startswith('1.')
+class MCPVersionTests(unittest.TestCase):
+ @unittest.skipIf(MCP1,'mcp 1.x is installed')
+ def test_mcp2_is_refused_with_the_install_line(self):
+  with self.assertRaisesRegex(ValueError,'mcp==1.29.0'):
+   asyncio.run(runner.mcp_request({'endpoint':'http://127.0.0.1:9/mcp','action':'list'},['http://127.0.0.1:9/mcp']))
+@unittest.skipUnless(MCP1,'the companion supports mcp 1.x')
 class MCPTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
