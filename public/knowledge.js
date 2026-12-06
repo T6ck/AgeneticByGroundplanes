@@ -325,7 +325,7 @@ function renderNetwork() {
   if(network.previousCount===0&&nodes.length)network.needFit=true;network.previousCount=nodes.length;
   // A segmented control, not a <select>: five choices fit on one line, and
   // seeing them all is how people find out the other views exist.
-  const layoutSwitch='<div class="map-view-switch" role="radiogroup" aria-label="Map view">'+Object.entries(graphLayouts).map(([key,name])=>networkButton('layout',esc(name),key,'role="radio" aria-checked="'+(layout===key)+'"'+(layout===key?' class="active" tabindex="0"':' tabindex="-1"'))).join('')+'</div>';
+  const layoutSwitch='<div class="map-view-switch" role="radiogroup" aria-label="Map view"'+(Object.keys(graphLayouts).length<2?' hidden':'')+'>'+Object.entries(graphLayouts).map(([key,name])=>networkButton('layout',esc(name),key,'role="radio" aria-checked="'+(layout===key)+'"'+(layout===key?' class="active" tabindex="0"':' tabindex="-1"'))).join('')+'</div>';
   const investigation=investigationStates.get(space);
   const investigateEntry=investigationButton('open','Investigate','','class="invest-entry" aria-controls="investigation-pane" aria-expanded="'+!!(investigation&&(innerWidth>760||investigation.sheet))+'"');
   const angles=[['left','Turn left'],['right','Turn right'],['up','Tilt up'],['down','Tilt down'],['ccw','Roll left'],['cw','Roll right'],['reset','Reset angle']];

@@ -18,7 +18,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTA
 try{
   const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1,reducedMotion:'reduce',colorScheme:'light'});
   // Flow, Freeform, Matrix and the research screens use the classic drawing.
-  await page.addInitScript(()=>{try{localStorage.setItem('agenetic.graph.renderer','svg')}catch{}});
+  await page.addInitScript(()=>{try{localStorage.setItem('agenetic.graph.all','1');localStorage.setItem('agenetic.graph.renderer','svg')}catch{}});
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   await page.route('**/*',async route=>{
