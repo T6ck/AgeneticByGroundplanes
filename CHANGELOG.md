@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The two house palettes are the website's: Graphite is obsidian with steel blue, Groundplane is warm off-white with steel blue. The teal is gone. A new profile opens in Graphite; a profile that already chose a palette keeps its choice.
 - One graph. The workspace is drawn one way, in depth, in the same renderer and the same silver as the website. Map, History, Flow, Freeform, Matrix and the classic drawing are no longer offered. Area names are small capitals, and "Colour by area" is off until pressed.
 - Model downloads from Hugging Face work again on Windows. The companion passed a progress option that the bundled huggingface_hub (1.0.1) does not take, so every download stopped before it began. Progress is now read from the partial file while it downloads, and the test runs against that version's exact arguments.
 - Inspecting a repository by name scrolls to its files, the same as choosing View files.
