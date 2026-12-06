@@ -78,6 +78,17 @@ try{
     assert.ok(seen>0&&seen<await page.evaluate(()=>agenticGraph.model.G.N.length));
     assert.match(await page.locator('.v7s-week').innerText(),/first seen that week/);
   });
+  await check('History places a record on its earliest saved version',async()=>{
+    const r=await page.evaluate(()=>{const f=data.files.find(x=>x.role==='claim');window.__hv={id:f.id,was:f.created};delete f.created;
+      const early=agenticGraph.model.time.t0-40*86400000;data.noteHistory={...(data.noteHistory||{}),[f.id]:[{time:new Date(early).toISOString(),text:'x'}]};
+      agenticGraph.use('webgl');return {early}});
+    await page.waitForFunction(id=>agenticGraph.model&&agenticGraph.model.time.tn.get(id)!==window.__hv.was,(await page.evaluate(()=>window.__hv.id)),{timeout:8000}).catch(()=>{});
+    const placed=await page.evaluate(()=>agenticGraph.model.time.tn.get(window.__hv.id));
+    await page.evaluate(()=>{const f=data.files.find(x=>x.id===window.__hv.id);f.created=window.__hv.was;delete data.noteHistory[f.id];agenticGraph.use('webgl')});
+    await page.waitForFunction(()=>agenticGraph.model&&agenticGraph.model.time.tn.get(window.__hv.id)===window.__hv.was,null,{timeout:8000});
+    await page.locator('[data-v7s-history]').click().catch(()=>{});await page.waitForSelector('[data-v7s-day]');
+    assert.equal(placed,r.early);
+  });
   await page.locator('[data-v7s-day]').fill(String(await page.evaluate(()=>+document.querySelector('[data-v7s-day]').max)-28));
   await grab('history');
   await check('Classic view switches to the SVG drawing and back',async()=>{
@@ -87,7 +98,7 @@ try{
     await page.evaluate(()=>agenticGraph.use('webgl'));
     await page.waitForFunction(()=>agenticGraph.renderer()==='webgl'&&document.querySelector('.network-stage.v7s-on'));
   });
-  await check('no page errors',async()=>assert.deepEqual(errors,[]));
+  await check('no page errors',async()=>assert.deepEqual(errors,[],errors.join(' | ')));
 }finally{await browser.close()}
 if(failures){console.log(failures+' failed');process.exit(1)}
 console.log('all passed');
