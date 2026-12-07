@@ -16,6 +16,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  # The site's own Worker and storage, at its workers.dev address: the groundplanes.com zone answers
+  # GitHub's Windows runners with 403 (7 Dec). Same Worker, same stored installer.
+  SITE: https://dry-feather-7a4f.t6ckmedia.workers.dev
 jobs:
   verify:
     runs-on: windows-latest
@@ -37,7 +41,7 @@ jobs:
           # challenged at the edge on /api/*, but /downloads/* is what people actually fetch.
           $served = $null
           for ($i = 0; $i -lt 45; $i++) {
-            $loc = (curl.exe -sS -o NUL -w "%{http_code} %{redirect_url}" https://groundplanes.com/downloads/agenetic/latest) 2>&1
+            $loc = (curl.exe -sS -o NUL -w "%{http_code} %{redirect_url}" $env:SITE/downloads/agenetic/latest) 2>&1
             Write-Host "attempt $($i + 1): $loc"
             $served = if ("$loc" -match '/downloads/agenetic/([^/]+)/') { $Matches[1] } else { $null }
             if ($served -eq $version) { break }
@@ -48,7 +52,7 @@ jobs:
         shell: pwsh
         run: |
           $f = Join-Path $env:RUNNER_TEMP 'hosted.exe'
-          curl.exe -fsSL -o $f "https://groundplanes.com/downloads/agenetic/$env:VERSION/Agenetic-Setup-$env:VERSION-x64.exe"
+          curl.exe -fsSL -o $f "$env:SITE/downloads/agenetic/$env:VERSION/Agenetic-Setup-$env:VERSION-x64.exe"
           if ($LASTEXITCODE -ne 0) { throw "download failed ($LASTEXITCODE)" }
           $got = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
           if ($got -ne $env:EXPECT) { throw "Hosted bytes $got do not match GitHub's published $env:EXPECT for $env:VERSION" }
