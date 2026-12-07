@@ -13,7 +13,9 @@ function studioNodes() {
 function activeSpace() { return data.spaces.find(s=>s.id===data.activeSpace)||data.spaces[0]; }
 function spaceNodes() {
   const space=activeSpace();
-  return studioNodes().filter(n=>(space.id==='home'?(data.profile?.demo||!n.sample):space.members.includes(n.id))&&!(space.hidden||[]).includes(n.id));
+  // Sets, not arrays: with thousands of records, includes() per record was quadratic.
+  const members=space.id==='home'?null:new Set(space.members),hidden=new Set(space.hidden||[]);
+  return studioNodes().filter(n=>(members?members.has(n.id):(data.profile?.demo||!n.sample))&&!hidden.has(n.id));
 }
 function nodePosition(id) { return activeSpace().positions[id]||[100,100]; }
 function ensureStudio() {

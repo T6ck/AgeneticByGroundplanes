@@ -505,13 +505,25 @@ function placeNetworkLabels() {
   const focused=document.activeElement?.closest('[data-knowledge-node]')?.dataset.knowledgeNode;
   // In an overview only landmarks, query hits and active labels can be visible.
   // Keep all marker obstacles, but avoid measuring and positioning hidden text.
-  const labels=overview?groups.filter(g=>g.matches('.landmark,.invest-hit,.selected')||
+  let labels=overview?groups.filter(g=>g.matches('.landmark,.invest-hit,.selected')||
     g.dataset.knowledgeNode===focused||g.dataset.knowledgeNode===network.hovered):groups;
   {
     const links=g=>+(/(\d+) connection/.exec(g.querySelector('title')?.textContent||'')?.[1]||0);
     const priority=g=>(g.dataset.knowledgeNode===focused||g.dataset.knowledgeNode===network.hovered||g.classList.contains('selected')?60:0)+(g.classList.contains('orbit-center')?50:g.classList.contains('invest-endpoint')?40:g.classList.contains('invest-hit')?30:g.classList.contains('landmark')?10:0)+Math.min(9,links(g));
     const rank=new Map(labels.map(g=>[g,priority(g)]));
     labels.sort((a,b)=>rank.get(b)-rank.get(a));
+  }
+  // At most LABELS_MAX labels are placed, the most important first and only those on screen.
+  // The rest wait for hover, as a label that collides already does. Placing every label
+  // of a 10,000-record graph took over 7 s and nobody can read 10,000 labels at once.
+  {
+    const LABELS_MAX=400,{width:vw,height:vh}=viewport;
+    const onScreen=g=>{const p=network.positions.get(g.dataset.knowledgeNode);if(!p)return false;const x=p[0]*scale+panX,y=p[1]*scale+panY;return x>=-96&&y>=-64&&x<=vw+96&&y<=vh+64};
+    if(labels.length>LABELS_MAX){
+      const keep=[];
+      for(const g of labels){if(keep.length<LABELS_MAX&&onScreen(g))keep.push(g);else g.classList.add('label-collision')}
+      labels=keep;
+    }
   }
   // SVG text measurements can flush layout. Read all missing metrics before writes.
   const full=scale>=.8&&!['signal','atlas','spatial','orbit','clusters'].includes(network.layout),fontStatus=document.fonts?.status;
@@ -1130,3 +1142,18 @@ function zoomToTerritory(el){
 }
 document.addEventListener('click',e=>{const t=e.target.closest?.('[data-territory]');if(t){e.stopPropagation();zoomToTerritory(t)}},true);
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('[data-territory]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoomToTerritory(t)}});
+
+/* Large graphs: one label pass per frame. Each pass reads the layout of the whole graph, and a
+   first draw asked for three (render, the camera fit, the viewport size), each forcing its own
+   layout of every record: 10,000 records took over 20 s. Above LABEL_BATCH records the passes
+   asked for in one frame become one, done just before the frame is drawn, on the layout the
+   browser does for it anyway. Smaller graphs keep placing labels at once, as before. */
+const LABEL_BATCH=1500;
+{
+  const placeNow=placeNetworkLabels;let queued=0;
+  placeNetworkLabels=function(){
+    if((network.positions?.size||0)<=LABEL_BATCH)return placeNow();
+    if(queued)return;
+    queued=requestAnimationFrame(()=>{queued=0;if(document.querySelector('.knowledge-svg'))placeNow()});
+  };
+}

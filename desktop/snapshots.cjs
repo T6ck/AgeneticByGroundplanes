@@ -18,19 +18,19 @@ const KEEP = 3;
 const MAX_BYTES = 256 * 1024 * 1024;
 const NAME = /^auto-(\d{8}T\d{6}Z)(?:-(\w{1,16}))?\.json$/;
 
-function makeSnapshots({directory, now = () => new Date()}) {
+function makeSnapshots({directory, now = () => new Date(), fsp = fs}) {
   const dir = path.join(directory, 'Snapshots');
   const stamp = () => now().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 
   async function list() {
     let names = [];
-    try { names = await fs.readdir(dir); } catch { return []; }
+    try { names = await fsp.readdir(dir); } catch { return []; }
     const out = [];
     for (const name of names) {
       const m = NAME.exec(name);
       if (!m) continue;
       try {
-        const st = await fs.stat(path.join(dir, name));
+        const st = await fsp.stat(path.join(dir, name));
         out.push({name, at: m[1], reason: m[2] || 'daily', bytes: st.size});
       } catch { /* removed meanwhile */ }
     }
@@ -44,20 +44,29 @@ function makeSnapshots({directory, now = () => new Date()}) {
     try { parsed = JSON.parse(text); } catch { throw new Error('The snapshot is not valid JSON.'); }
     if (parsed?.format !== 'agenetic-vault/1' || !Array.isArray(parsed.state)) throw new Error('That is not an Agenetic workspace.');
     const why = /^\w{1,16}$/.test(reason) ? reason : 'daily';
-    await fs.mkdir(dir, {recursive: true});
+    await fsp.mkdir(dir, {recursive: true});
     const name = `auto-${stamp()}-${why}.json`, final = path.join(dir, name), tmp = final + '.tmp';
-    const fh = await fs.open(tmp, 'w');
-    try { await fh.writeFile(text, 'utf8'); await fh.sync(); } finally { await fh.close(); }
-    await fs.rename(tmp, final);
+    // A full disk (ENOSPC) or any other failure removes the partial file, so a failed snapshot
+    // never takes space the disk does not have, and the previous snapshots are left as they were.
+    try {
+      const fh = await fsp.open(tmp, 'w');
+      try { await fh.writeFile(text, 'utf8'); await fh.sync(); } finally { await fh.close(); }
+      await fsp.rename(tmp, final);
+    } catch (e) {
+      await fsp.rm(tmp, {force: true}).catch(() => {});
+      if (e?.code === 'ENOSPC') throw new Error('The disk is full, so no snapshot was taken. Your workspace and earlier snapshots are unchanged. Free some space.');
+      throw e;
+    }
     const all = await list();
-    for (const old of all.slice(KEEP)) await fs.rm(path.join(dir, old.name), {force: true});
+    for (const old of all.slice(KEEP)) await fsp.rm(path.join(dir, old.name), {force: true});
     return {name, bytes: Buffer.byteLength(text)};
   }
 
   async function read(name) {
     if (typeof name !== 'string' || !NAME.test(name)) throw new Error('No such snapshot.');
-    const text = await fs.readFile(path.join(dir, name), 'utf8');
-    const v = JSON.parse(text);
+    const text = await fsp.readFile(path.join(dir, name), 'utf8');
+    let v;
+    try { v = JSON.parse(text); } catch { throw new Error('That snapshot is damaged and cannot be restored. Choose another one.'); }
     if (v?.format !== 'agenetic-vault/1') throw new Error('That snapshot cannot be read.');
     return v;
   }

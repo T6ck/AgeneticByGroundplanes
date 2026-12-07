@@ -27,3 +27,30 @@ async function snapshotList(){const s=window.ageneticDesktop?.snapshots;if(!s)re
  host.innerHTML='<span class="section-kicker">ON THIS COMPUTER / AUTOMATIC</span>'+(list.length?'<ul class="snapshot-list">'+list.map(x=>'<li><span><strong>'+esc(when(x.at))+'</strong><small>'+(x.reason==='update'?'before an update':'daily')+' · '+(x.bytes/1048576).toFixed(1)+' MB</small></span><button type="button" data-snapshot-restore="'+esc(x.name)+'">Restore</button></li>').join('')+'</ul>':'<p>No automatic snapshot yet. One is kept each day you open Agenetic.</p>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snapshot-restore]');if(!b)return;(async()=>{if(running)throw Error('Wait for the active model run before restoring.');if(!confirm('Replace this workspace with the snapshot from '+b.closest('li').querySelector('strong').textContent+'? Anything since then is replaced. A snapshot of the current workspace is kept first.'))return;if(!await saveEditor())return;await autoSnapshot('restore');const v=await window.ageneticDesktop.snapshots.read(b.dataset.snapshotRestore);await restoreVault(v)})().catch(report)});
 if(window.ageneticDesktop?.snapshots){setTimeout(()=>autoSnapshot('daily').catch(()=>{}),20000);}
+
+/* When the workspace cannot be opened at all (a damaged or missing record), the app around the
+   usual Backup & restore dialog never starts. This screen stands in for it: restore an automatic
+   snapshot (desktop), restore an encrypted backup, or start fresh with the damaged records kept
+   aside under damaged/<time>/ so nothing is lost. Nothing here deletes the damaged data. */
+async function bootRecovery(error){
+ const host=document.querySelector('#content')||document.body;
+ document.body.classList.add('boot-recovery-mode');
+ const snaps=window.ageneticDesktop?.snapshots?await window.ageneticDesktop.snapshots.list().catch(()=>[]):[];
+ host.innerHTML='<section class="boot-recovery" role="alert" aria-labelledby="boot-recovery-title"><span class="section-kicker">WORKSPACE / RECOVERY</span><h1 id="boot-recovery-title">This workspace could not be opened</h1><p>'+esc(error?.message||'The saved workspace could not be read.')+' Nothing has been deleted.</p>'
+  +(snaps.length?'<h2>Automatic snapshots on this computer</h2><ul class="snapshot-list">'+snaps.map(x=>'<li><span><strong>'+esc(x.at)+'</strong><small>'+(x.reason==='update'?'before an update':x.reason)+' · '+(x.bytes/1048576).toFixed(1)+' MB</small></span><button type="button" data-boot-snapshot="'+esc(x.name)+'">Restore</button></li>').join('')+'</ul>':'')
+  +'<h2>Encrypted backup</h2><form id="boot-backup"><label class="field">Backup file<input type="file" name="backup" accept=".agenetic,application/json" required></label><label class="field">Passphrase<input type="password" name="passphrase" minlength="12" required autocomplete="off"></label><button>Restore this backup</button></form>'
+  +'<h2>Start again</h2><p>Opens a fresh workspace. The damaged records are kept aside on this device, so a backup made later still holds them.</p><button type="button" data-boot-fresh>Start a fresh workspace</button><p id="boot-feedback" role="status"></p></section>';
+ const say=t=>{const o=document.querySelector('#boot-feedback');if(o)o.textContent=t};
+ if(!vaultLockHeld)await acquireVaultLock().catch(()=>{});
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-boot-snapshot],[data-boot-fresh]');if(!b)return;(async()=>{
+  if(b.dataset.bootSnapshot){say('Restoring…');await restoreVault(await window.ageneticDesktop.snapshots.read(b.dataset.bootSnapshot));return}
+  say('Keeping the damaged records aside…');await setAsideWorkspace();location.reload();
+ })().catch(err=>say(err.message))});
+ host.querySelector('#boot-backup')?.addEventListener('submit',e=>{e.preventDefault();const v=new FormData(e.target);(async()=>{say('Opening the backup…');const m=await import('./vault-backup.mjs');const f=v.get('backup');if(f.size>360*1024*1024)throw Error('Backup exceeds the supported size.');await restoreVault(await m.decryptVault(await f.text(),String(v.get('passphrase'))))})().catch(err=>say(err.message)).finally(()=>{e.target.querySelector('[name=passphrase]').value=''})});
+}
+/* Moves every record that is not already set aside to damaged/<time>/<key>, in one transaction. */
+async function setAsideWorkspace(){
+ const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+ await new Promise((resolve,reject)=>{const t=db.transaction('state','readwrite'),s=t.objectStore('state');t.oncomplete=resolve;t.onabort=()=>reject(t.error||Error('The damaged records could not be set aside. Nothing was changed.'));
+  const keys=s.getAllKeys();keys.onsuccess=()=>{for(const k of keys.result){if(String(k).startsWith('damaged/')||String(k).startsWith('identity:')||k==='device-appearance')continue;const g=s.get(k);g.onsuccess=()=>{s.put(g.result,'damaged/'+stamp+'/'+k);s.delete(k)}}}});
+}
