@@ -79,3 +79,5 @@ html[data-headings=sans] body dialog h2{font-family:'Instrument Sans',Arial,sans
 html[data-depth=off] body .network-stage .grid-field{display:block}
 html[data-grid=false] body .network-stage .grid-field{display:none!important}
 @media(max-width:600px){.review-queue article{flex-direction:column;gap:8px}}
+
+.snapshot-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.snapshot-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line,rgba(255,255,255,.08))}.snapshot-list strong{display:block;font-weight:600}.snapshot-list small{display:block;opacity:.7;font-size:12px}

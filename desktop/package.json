@@ -1,6 +1,6 @@
 {
   "name": "agenetic-desktop",
-  "version": "0.2.25",
+  "version": "0.2.26",
   "description": "Agenetic by Groundplanes, a local research workspace",
   "author": "Groundplanes",
   "private": true,
@@ -33,7 +33,8 @@
       "package.json",
       "updates.cjs",
       "community.cjs",
-      "vault.cjs"
+      "vault.cjs",
+      "snapshots.cjs"
     ],
     "asar": true,
     "extraResources": [

@@ -4,6 +4,7 @@ let window,child,connectionError='',closing=false;
 let connectionResolve;const connection=new Promise(resolve=>connectionResolve=resolve);
 const {makeCommunity, callbackTokens, signIn} = require('./community.cjs');
 const {makeVault} = require('./vault.cjs');
+const {makeSnapshots} = require('./snapshots.cjs');
 const primary = app.requestSingleInstanceLock();
 let communityAccount;
 let pendingCallback = process.argv.map(callbackTokens).find(Boolean);
@@ -67,6 +68,11 @@ app.whenReady().then(async()=>{
  vaultCall('current',()=>vault.current());vaultCall('choose',()=>vault.choose());vaultCall('forget',()=>vault.forget());
  vaultCall('list',()=>vault.list());vaultCall('read',paths=>vault.read(paths));vaultCall('write',value=>vault.write(value||{}));
  vaultCall('rename',value=>vault.rename(value||{}));vaultCall('image',rel=>vault.image(rel));vaultCall('export',notes=>vault.exportNotes(notes));
+ const snapshots = makeSnapshots({directory:app.getPath('userData')});
+ ipcMain.handle('snapshots:list',event=>{verify(event);return snapshots.list();});
+ ipcMain.handle('snapshots:due',event=>{verify(event);return snapshots.due();});
+ ipcMain.handle('snapshots:write',(event,text,reason)=>{verify(event);return snapshots.write(text,reason);});
+ ipcMain.handle('snapshots:read',(event,name)=>{verify(event);return snapshots.read(name);});
 
  session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false));session.defaultSession.setPermissionCheckHandler(()=>false);
  protocol.handle('agenetic',async request=>{try{const u=new URL(request.url);if(!isLocal(u.href))return new Response('Denied',{status:403});if(['/api/session','/api/community','/api/community/session'].includes(u.pathname))return communityAccount.handle(request);if(u.pathname==='/api/models'){const {modelCatalog}=await import(pathToFileURL(path.join(__dirname,'renderer/model-catalog.mjs')).href);try{return Response.json(await modelCatalog(u.searchParams))}catch(e){return Response.json({error:e.message},{status:502})}}
