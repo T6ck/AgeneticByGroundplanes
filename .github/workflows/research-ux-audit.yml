@@ -17,6 +17,7 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-audit.mjs
+      - run: node tests/snapshots-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Automatic local snapshots. Once a day, and before an update installs, the desktop app keeps a copy of the whole workspace on this computer (the newest three, in the app's own data folder). Backup & restore lists them, and restoring one keeps a snapshot of the workspace it replaces first. Snapshots are written to a temporary file, flushed to disk and renamed, so a power cut leaves the previous one intact. They are as private as the live workspace and are never uploaded.
 - Agenetic opens on the graph, and Graph is the first tab.
 - One flat header on every page: plain tabs with the current one filled, no capsule inside a capsule.
 - The graph's background is the theme's own, so it no longer ends in a darker block under the header.
