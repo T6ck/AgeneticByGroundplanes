@@ -137,6 +137,7 @@ jobs:
           name: Agenetic-Windows-installer
           path: release
       - name: Publish download and patch notes
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -209,6 +210,30 @@ jobs:
             if test -f release/signed-manifest.json; then assets+=(release/signed-manifest.json); fi
           fi
           gh release create "$tag" --target "$COMMIT_SHA" --title "$title" --notes-file "$notes" "${args[@]}" "${assets[@]}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      # groundplanes.com serves installers from its own storage, copied from this release and
+      # checked against GitHub's SHA-256. Without this step the site kept offering the previous
+      # version (7 Dec: 0.2.26 was released, the site still served 0.2.25).
+      - name: Host the installer on groundplanes.com
+        if: steps.release.outputs.tag != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          for i in 1 2 3 4 5 6; do
+            out=$(curl -sS --max-time 300 -X POST https://groundplanes.com/api/release/ingest \
+              -H 'content-type: application/json' -d "{\"version\":\"$version\"}" || true)
+            echo "$out"
+            if echo "$out" | grep -q '"stored":true'; then
+              loc=$(curl -sI https://groundplanes.com/downloads/agenetic/latest | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
+              echo "latest -> $loc"
+              case "$loc" in *"/$version/"*) exit 0;; esac
+            fi
+            sleep 30
+          done
+          echo "::error::groundplanes.com did not take release $version"; exit 1
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
   verify-beta-update:
     needs: [build, publish]
     if: needs.build.outputs.kind == 'beta'

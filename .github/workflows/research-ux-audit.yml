@@ -7,7 +7,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +18,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-audit.mjs
       - run: node tests/snapshots-browser.mjs
+      - run: node tests/recovery-browser.mjs
+      - run: node tests/large-graph-browser.mjs 1000 3000
+      - run: python3 -m unittest tests.test_runner
       - uses: actions/upload-artifact@v4
         if: always()
         with:

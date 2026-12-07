@@ -49,3 +49,25 @@ test('an interrupted write leaves the previous snapshot readable', async () => {
   assert.equal(list.length, 1);
   assert.deepEqual((await s.read(list[0].name)).state, [['k', 'good']]);
 });
+
+test('a full disk leaves no partial file, names the cause, and keeps earlier snapshots', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snap-'));
+  const real = makeSnapshots({directory: dir, now: at(Date.UTC(2026, 11, 7))});
+  await real.write(ws('before'));
+  const fsp = require('node:fs/promises');
+  const full = {...fsp, open: async (p, f) => { const fh = await fsp.open(p, f); return {writeFile: async () => { await fh.writeFile('{"format":"agenetic'); const e = new Error('no space'); e.code = 'ENOSPC'; throw e; }, sync: () => fh.sync(), close: () => fh.close()}; }};
+  const s = makeSnapshots({directory: dir, now: at(Date.UTC(2026, 11, 8)), fsp: full});
+  await assert.rejects(s.write(ws('after')), /disk is full/);
+  assert.deepEqual(fs.readdirSync(s.dir).filter(n => n.endsWith('.tmp')), []);
+  const list = await s.list();
+  assert.equal(list.length, 1);
+  assert.deepEqual((await s.read(list[0].name)).state, [['k', 'before']]);
+});
+
+test('a damaged snapshot is refused with a sentence, not a parser error', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snap-'));
+  const s = makeSnapshots({directory: dir, now: at(Date.UTC(2026, 11, 7))});
+  const {name} = await s.write(ws('x'));
+  fs.writeFileSync(path.join(s.dir, name), '{"format":"agenetic-vault/1","state":[[');
+  await assert.rejects(s.read(name), /damaged and cannot be restored/);
+});
