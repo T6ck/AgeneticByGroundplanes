@@ -209,3 +209,11 @@ html:not(#_) body .workspace-header .view-switch[data-tabs]{min-width:0}
  html:not(#_) body .workspace-header .view-switch[data-tabs] button{flex:none}
  html:not(#_) body .workspace-header .view-switch[data-tabs] button .line-icon{display:none}
 }
+
+/* The note's title bar is a <header>, and the app's own header rule (a fixed 49px bar) was
+   squeezing it: the title sat against the top edge with no room. It sizes to its content. */
+html body .notes-editor>.notes-head{height:auto;min-height:76px;padding:20px 28px 16px;background:none;font-size:inherit;justify-content:flex-start}
+html body .notes-workspace .notes-title{padding:2px 0!important;border-radius:0!important;box-shadow:none!important;outline:0}
+html body .notes-workspace .notes-title:focus-visible{box-shadow:0 1px 0 var(--ax-accent)!important}
+html body button.notes-ref{border-radius:10px!important}
+html body .notes-library{padding-top:26px}

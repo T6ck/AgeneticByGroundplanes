@@ -69,7 +69,7 @@ function groupMarkup(g) {
 render=function() {
   if(page!=='Overview'&&page!=='Graph') {
     document.body.classList.remove('mindspace');originalRender();
-    $('#content').insertAdjacentHTML('afterbegin','<div class="return-to-space">'+studioButton('home','← Back to mindspace')+'</div>');return;
+    $('#content').insertAdjacentHTML('afterbegin','<div class="return-to-space">'+studioButton('home','← Back to workspace')+'</div>');return;
   }
   ensureStudio();document.body.classList.add('mindspace');document.body.classList.remove('studio','immersive');
   const space=activeSpace(),nodes=spaceNodes();
