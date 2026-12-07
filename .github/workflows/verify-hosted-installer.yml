@@ -33,17 +33,23 @@ jobs:
           if (-not $asset -or $asset.digest -notmatch '^sha256:([a-f0-9]{64})$') { throw "Release $version has no installer with a published SHA-256" }
           "VERSION=$version" >> $env:GITHUB_ENV; "EXPECT=$($Matches[1])" >> $env:GITHUB_ENV
           # The site copies new releases every 30 minutes; allow up to 45.
+          # Read the site's choice from the public download redirect: GitHub's runners are
+          # challenged at the edge on /api/*, but /downloads/* is what people actually fetch.
+          $served = $null
           for ($i = 0; $i -lt 45; $i++) {
-            $info = Invoke-RestMethod https://groundplanes.com/api/release/hosted -ErrorAction SilentlyContinue
-            if ($info.version -eq $version) { break }
+            try {
+              $r = Invoke-WebRequest https://groundplanes.com/downloads/agenetic/latest -Method Head -MaximumRedirection 0 -SkipHttpErrorCheck
+              if ($r.Headers.Location -match '/downloads/agenetic/([^/]+)/') { $served = $Matches[1] }
+            } catch { $served = $null }
+            if ($served -eq $version) { break }
             Start-Sleep -Seconds 60
           }
-          if ($info.version -ne $version) { throw "groundplanes.com serves $($info.version) as latest; the newest release is $version" }
+          if ($served -ne $version) { throw "groundplanes.com serves '$served' as latest; the newest release is $version" }
       - name: Download what the site serves as latest
         shell: pwsh
         run: |
           $f = Join-Path $env:RUNNER_TEMP 'hosted.exe'
-          Invoke-WebRequest https://groundplanes.com/downloads/agenetic/latest -OutFile $f -MaximumRedirection 2
+          Invoke-WebRequest "https://groundplanes.com/downloads/agenetic/$env:VERSION/Agenetic-Setup-$env:VERSION-x64.exe" -OutFile $f
           $got = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
           if ($got -ne $env:EXPECT) { throw "Hosted bytes $got do not match GitHub's published $env:EXPECT for $env:VERSION" }
           "HOSTED=$f" >> $env:GITHUB_ENV
