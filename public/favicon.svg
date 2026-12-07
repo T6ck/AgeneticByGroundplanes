@@ -1,6 +1,24 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M22 19.2727C22 20.779 20.779 22 19.2727 22H14.7273C13.221 22 12 20.779 12 19.2727V12H19.2727C20.779 12 22 13.221 22 14.7273V19.2727Z" fill="#68C4FF"/>
-<path d="M20 2C21.1046 2 22 2.89543 22 4V7C22 8.10457 21.1046 9 20 9H17C15.8954 9 15 8.10457 15 7V4C15 2.89543 15.8954 2 17 2H20Z" fill="#0C79D8"/>
-<path d="M7 15C8.10457 15 9 15.8954 9 17V20C9 21.1046 8.10457 22 7 22H4C2.89543 22 2 21.1046 2 20V17C2 15.8954 2.89543 15 4 15H7Z" fill="#0C79D8"/>
-<path d="M12 12H4.72727C3.22104 12 2 10.779 2 9.27273V4.72727C2 3.22104 3.22104 2 4.72727 2H9.27273C10.779 2 12 3.22104 12 4.72727V12Z" fill="#2E9EFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="38%" cy="26%" r="95%"><stop offset="0" stop-color="#262b33"/><stop offset=".55" stop-color="#14171c"/><stop offset="1" stop-color="#0b0d10"/></radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#cfdbe6"/><stop offset=".72" stop-color="#8ea6bd"/><stop offset="1" stop-color="#5b7893"/></linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fb4c9" stop-opacity="0"/><stop offset=".45" stop-color="#9fb4c9" stop-opacity=".55"/><stop offset="1" stop-color="#e8eef4" stop-opacity=".95"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter>
+    <clipPath id="sq"><rect width="1024" height="1024" rx="228"/></clipPath>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <ellipse cx="540" cy="560" rx="470" ry="150" fill="none" stroke="url(#ring)" stroke-width="10" transform="rotate(-24 540 560)" opacity=".5"/>
+    <!-- the Agenetic mark: M5 12 13 33 31 6 35 27 5 12Z on a 40 grid -->
+    <g filter="url(#glow)"><path transform="translate(112 132) scale(20)" d="M5 12 13 33 31 6 35 27 5 12Z" fill="none" stroke="#7fa3c7" stroke-opacity=".6" stroke-width="3.4" stroke-linejoin="round"/></g>
+    <g transform="translate(112 132) scale(20)">
+      <path d="M5 12 13 33 31 6 35 27 5 12Z" fill="#9fb4c9" fill-opacity=".07" stroke="url(#steel)" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+    <!-- glint on the high vertex -->
+    <g transform="translate(732 252)"><path d="M0 -92 C5 -22 22 -5 92 0 C22 5 5 22 0 92 C-5 22 -22 5 -92 0 C-22 -5 -5 -22 0 -92Z" fill="#fff"/><circle r="60" fill="#cfe2f3" opacity=".35" filter="url(#soft)"/></g>
+    <circle cx="212" cy="372" r="15" fill="#e8eef4"/><circle cx="372" cy="792" r="15" fill="#e8eef4"/><circle cx="812" cy="672" r="15" fill="#e8eef4"/>
+  </g>
+  <rect x="2" y="2" width="1020" height="1020" rx="226" fill="none" stroke="url(#rim)" stroke-width="4"/>
 </svg>
