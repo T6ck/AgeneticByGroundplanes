@@ -53,3 +53,9 @@ html body .mcp-back{padding:0!important;border:0!important;background:none!impor
 html body .mcp-back:hover{color:var(--ax-ink)!important}
 @media(max-width:600px){.mcp-row{grid-template-columns:36px minmax(0,1fr)}.mcp-actions{grid-column:2;justify-content:flex-start}}
 html body .ask-panel .ask-in input:focus-visible{outline:none}
+html body .ask-panel .ask-in input,html body .ask-panel .ask-in input:focus,html body .ask-panel .ask-in input:focus-visible{outline:0!important;box-shadow:none!important;border:0!important}
+
+/* Away from the graph the assistant has no footer to sit in: it keeps its corner of the window. */
+html body .return-to-space .research-launch,html body .space-footer .research-launch{position:fixed;right:24px;bottom:22px;z-index:30;margin:0}
+html body #content:not(:has(.network-footer)) .research-companion.ask-panel{position:fixed;right:24px;bottom:78px;z-index:30}
+html body .return-to-space .telemetry-launch{border-radius:999px!important}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- New app icon and installer art in the Groundplanes palette: the Agenetic mark in steel on graphite. The window icon, the installer and its side panel now match the app.
+- Notes: the title bar has room again. It was being squeezed to a fixed 49 pixels by the app header's own rule, so the title sat against the top edge.
+- The Ask field no longer draws a second outline inside the assistant panel.
+- Away from the graph, the Ask launcher keeps the bottom right corner of the window instead of sitting beside the back button. The Local models button now says MCP library.
 - MCP library. Servers are added in the app (the assistant, Local models and Installed additions all open it) instead of on the companion's command line, which the desktop app never used, so MCP tools were unreachable there. GitHub and Obsidian are preloaded with their endpoints and setup steps, and any Streamable HTTP server can be added. A server's token is kept in the operating system's credential store and sent only to that server; it is never written to a workspace, a backup or an export. Each tool call still waits for review.
 - Model providers. With your own Anthropic or OpenAI API key saved in the library, the provider's current models are listed and can be added to a workspace, and agents and research can run on them. The first run on a provider in a session asks before sending, because the task and the selected excerpts leave the device. Run history marks those runs. Local models are unchanged.
 - The library includes the steps for giving Claude Desktop access to your vault folder, and says plainly what ChatGPT can and cannot reach.
