@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- MCP library. Servers are added in the app (the assistant, Local models and Installed additions all open it) instead of on the companion's command line, which the desktop app never used, so MCP tools were unreachable there. GitHub and Obsidian are preloaded with their endpoints and setup steps, and any Streamable HTTP server can be added. A server's token is kept in the operating system's credential store and sent only to that server; it is never written to a workspace, a backup or an export. Each tool call still waits for review.
+- Model providers. With your own Anthropic or OpenAI API key saved in the library, the provider's current models are listed and can be added to a workspace, and agents and research can run on them. The first run on a provider in a session asks before sending, because the task and the selected excerpts leave the device. Run history marks those runs. Local models are unchanged.
+- The library includes the steps for giving Claude Desktop access to your vault folder, and says plainly what ChatGPT can and cannot reach.
+- The assistant is the same glass Ask control as the website: one launcher, a command field (type to filter actions and notes, Enter runs the first), `/` or Ctrl/Cmd K to open, Esc to close. Follow-ups sit underneath.
+- Export: Review full workflow no longer stalls on a large vault. It read the original files one after another; it now reads them together and shows that it is working.
 - The two house palettes are the website's: Graphite is obsidian with steel blue, Groundplane is warm off-white with steel blue. The teal is gone. A new profile opens in Graphite; a profile that already chose a palette keeps its choice.
 - One graph. The workspace is drawn one way, in depth, in the same renderer and the same silver as the website. Map, History, Flow, Freeform, Matrix and the classic drawing are no longer offered. Area names are small capitals, and "Colour by area" is off until pressed.
 - Model downloads from Hugging Face work again on Windows. The companion passed a progress option that the bundled huggingface_hub (1.0.1) does not take, so every download stopped before it began. Progress is now read from the partial file while it downloads, and the test runs against that version's exact arguments.
