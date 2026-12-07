@@ -100,7 +100,7 @@ app.whenReady().then(async()=>{
  const runtimeRoutes = new Map([
   ['/models', 30000], ['/hub/search', 30000], ['/hub/inspect', 30000],
   ['/hub/download', 30000], ['/models/activate', 30000], ['/run', 315000],
-  ['/cancel', 10000]
+  ['/cancel', 10000], ['/mcp', 100000], ['/connections', 75000]
  ]);
  ipcMain.handle('models:request', async (event, route, payload) => {
   verify(event);

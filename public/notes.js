@@ -735,6 +735,8 @@ function workspaceHeaders() {
 // and only touches what is not already in place.
 let workspacePass = 0;
 function workspaceCohere() {
+  /* A pass can be queued while a profile is being swapped in; there is nothing to draw until its spaces exist. */
+  if (!data?.spaces) { workspacePass = 0; return; }
   workspacePass = 0;
   if (!data) return;
   const signature = workspaceTabCurrent();
