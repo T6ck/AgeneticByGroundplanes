@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths-ignore:
       - '.github/workflows/verify-azure-signing.yml'
+      - '.github/workflows/verify-hosted-installer.yml'
       - '.github/ISSUE_TEMPLATE/**'
       - 'docs/**'
       - '*.md'
