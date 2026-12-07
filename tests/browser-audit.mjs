@@ -19,10 +19,12 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
+// every context in this audit begins on Files, where these checks were written to start
+const newContext=browser.newContext.bind(browser);browser.newContext=async options=>{const context=await newContext(options);await context.addInitScript(()=>{try{localStorage.setItem('agenetic.start','files')}catch{}});return context};
 const page=await browser.newPage({viewport:{width:1440,height:1000}});
 // This audit reads the SVG drawing (records as elements). The WebGL Map, Volume
 // and History are checked in tests/graph-v7.mjs; here the classic view is used.
-await page.addInitScript(()=>{try{localStorage.setItem('agenetic.graph.all','1');localStorage.setItem('agenetic.graph.renderer','svg')}catch{}});
+await page.addInitScript(()=>{try{localStorage.setItem('agenetic.graph.all','1');localStorage.setItem('agenetic.start','files');localStorage.setItem('agenetic.graph.renderer','svg')}catch{}});
 const errors=[];page.on('pageerror',error=>(errors.push(error.message),console.log('PAGEERROR',error.stack)));
 const checks=[];
 const pickLayout=key=>page.locator('.map-view-switch [data-key="'+key+'"]').click();
@@ -885,19 +887,19 @@ try{
   try{
    await page.locator('[data-tab=files]').first().click();await page.locator('.reading-page').first().waitFor();
    await page.waitForFunction(()=>document.querySelector('.view-switch[data-tabs="files"]'));
-   assert.deepEqual(await tabs(),['Notes','Files*','Graph','Canvas','Research']);
+   assert.deepEqual(await tabs(),['Graph','Notes','Files*','Canvas','Research']);
    await page.locator('.reading-page [data-open-note]').first().click();
    await page.locator('.notes-workspace').waitFor();
-   assert.deepEqual(await tabs(),['Notes*','Files','Graph','Canvas','Research']);
+   assert.deepEqual(await tabs(),['Graph','Notes*','Files','Canvas','Research']);
    await page.locator('[data-tab=graph]').first().click();await page.locator('.knowledge-node').first().waitFor();
    await page.waitForFunction(()=>document.querySelector('.view-switch[data-tabs="graph"]'));
-   assert.deepEqual(await tabs(),['Notes','Files','Graph*','Canvas','Research']);
+   assert.deepEqual(await tabs(),['Graph*','Notes','Files','Canvas','Research']);
    await page.locator('[data-tab=canvas]').first().click();
    await page.waitForFunction(()=>document.querySelector('.view-switch[data-tabs="canvas"]'));
-   assert.deepEqual(await tabs(),['Notes','Files','Graph','Canvas*','Research']);
+   assert.deepEqual(await tabs(),['Graph','Notes','Files','Canvas*','Research']);
    await page.locator('[data-tab=research]').first().click();
    await page.waitForFunction(()=>document.querySelector('.view-switch[data-tabs="research"]'));
-   assert.deepEqual(await tabs(),['Notes','Files','Graph','Canvas','Research*']);
+   assert.deepEqual(await tabs(),['Graph','Notes','Files','Canvas','Research*']);
    await page.locator('[data-tab=files]').first().click();await page.locator('.reading-page').first().waitFor();
    await page.locator('.reading-library [data-reading=note]').click();
    await page.waitForFunction(()=>document.querySelector('#notes-title')?.value==='Untitled');

@@ -656,9 +656,9 @@ document.addEventListener('click', e => {
 // some of them afterwards. One definition now, in one order, on every
 // page, with the current page marked.
 const WORKSPACE_TABS = [
+  ['graph', 'graph', 'Graph', 'data-reading="map"'],
   ['notes', 'note', 'Notes', 'data-open-notes'],
   ['files', 'library', 'Files', 'data-reading="home"'],
-  ['graph', 'graph', 'Graph', 'data-reading="map"'],
   ['canvas', 'canvas', 'Canvas', 'data-open-canvas'],
   ['research', 'review', 'Research', 'data-open-research']
 ];
