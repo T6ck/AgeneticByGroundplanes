@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Agenetic opens on the graph, and Graph is the first tab.
+- One flat header on every page: plain tabs with the current one filled, no capsule inside a capsule.
+- The graph's background is the theme's own, so it no longer ends in a darker block under the header.
 - New app icon and installer art in the Groundplanes palette: the Agenetic mark in steel on graphite. The window icon, the installer and its side panel now match the app.
 - Notes: the title bar has room again. It was being squeezed to a fixed 49 pixels by the app header's own rule, so the title sat against the top edge.
 - The Ask field no longer draws a second outline inside the assistant panel.

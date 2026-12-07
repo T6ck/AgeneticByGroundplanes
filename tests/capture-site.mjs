@@ -27,6 +27,7 @@ try{
     try{return await route.fulfill({contentType:contentTypes[extname(file)]||'application/octet-stream',body:await readFile(file)});}
     catch{return route.fulfill({status:404,body:''});}
   });
+  await page.addInitScript(()=>{try{localStorage.setItem('agenetic.start','files')}catch{}});
   await page.goto('http://127.0.0.1/');
   await page.locator('[data-reading=map]').first().click();
   await page.locator('.knowledge-node').first().waitFor();

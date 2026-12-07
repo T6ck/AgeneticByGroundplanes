@@ -34,6 +34,7 @@ try{
   });
   const settle=async(ms=900)=>{await page.mouse.move(W-2,H-2);await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});await page.waitForTimeout(ms)};
   const grab=async n=>{await settle();await page.screenshot({path:`${output}/${n}.png`});console.log('captured',n)};
+  await page.addInitScript(()=>{try{localStorage.setItem('agenetic.start','files')}catch{}});
   await page.goto('http://127.0.0.1/');
   await page.locator('.reading-page h1').first().waitFor();
   await page.evaluate(async t=>{deviceAppearance={...appearance(),theme:t};applyAppearance();render()},THEME);
