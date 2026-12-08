@@ -136,6 +136,8 @@ app.whenReady().then(async()=>{
  app.on('before-quit',()=>updates.stop());
  const releaseInfo={version:app.getVersion(),channel:release.development?'development':release.signed?(release.channel||'stable'):'manual preview'};
  ipcMain.handle('app:release',event=>{verify(event);return releaseInfo;});
+ /* What this computer has, for setup's model advice. Read here, returned to this window only, never sent anywhere. */
+ ipcMain.handle('app:hardware',event=>{verify(event);const os=require('node:os');return {memGb:Math.round(os.totalmem()/1073741824),threads:os.cpus().length,platform:process.platform,arch:process.arch};});
  ipcMain.handle('app:update',async event=>{verify(event);return {...await updates.check(),...releaseInfo};});
  ipcMain.handle('app:install-update',event=>{verify(event);return updates.install()?{}:{message:'Check for updates and wait for the download first.'};});
  window=new BrowserWindow({width:1440,height:960,minWidth:760,minHeight:640,title:'Agenetic by Groundplanes',backgroundColor:'#f4f7f6',webPreferences:{preload:path.join(__dirname,'preload.cjs'),backgroundThrottling:false,contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}});window.removeMenu();window.webContents.on('will-navigate',(event,url)=>{if(!isLocal(url)){event.preventDefault();const safe=externalURL(url);if(safe)shell.openExternal(safe)}});window.webContents.setWindowOpenHandler(({url})=>{const safe=externalURL(url);if(safe)shell.openExternal(safe);return {action:'deny'}});startCompanion();
