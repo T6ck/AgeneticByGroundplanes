@@ -493,8 +493,13 @@ try{
   assert.match(await page.locator('#setup-error').textContent(),/Storage unavailable/);
   assert.equal(await page.evaluate(()=>setupStep),0);
   await page.evaluate(()=>{save=window.setupSave});
-  await page.locator('[data-setup-next]').click();await page.locator('#setup-name').waitFor();
+  await page.locator('[data-setup-next]').click();
+  await page.locator('[data-setup-use="personal"]').waitFor();
   assert.equal(await page.evaluate(()=>appearance().onboarding.step),1);
+  await page.locator('[data-setup-use="personal"]').click();
+  await page.locator('[data-setup-next]').click();
+  await page.locator('#setup-name').waitFor();
+  assert.equal(await page.evaluate(()=>appearance().onboarding.step),2);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.setup-wizard').count(),0);
   assert.equal(await page.locator('[data-navigate]').evaluate(el=>el===document.activeElement),true);
