@@ -171,12 +171,13 @@ function sync(){
   if(!on()||failed||!['map','spatial'].includes(layout)){if(sp||host?.isConnected)teardown();return}
   const want=hist?'history':layout;
   const {nodes,links}=networkData();
-  const s=want+'|'+nodes.map(n=>n.id).join(',')+'|'+links.length+'|'+isLight();
+  const s=JSON.stringify({want,light:isLight(),nodes:nodes.map(n=>[n.id,n.name,n.kind,n.type,n.vaultArea,n.status,n.createdAt,n.updatedAt]),links:links.map(l=>[l.from,l.to,l.kind,l.type,l.label,l.at]),history:want==='history'?(data.noteHistory||{}):null,checkpoints:want==='history'&&typeof historyFor==='function'?historyFor().map(c=>[c.at,c.id]):null});
   ensure(stage);stage.classList.add('v7s-on');
   /* the drawing starts under the workspace heading and view switch, which stay readable above it */
   const sw=stage.querySelector('.map-view-switch'),st=stage.getBoundingClientRect();
   if(sw){let el=sw;while(el.parentElement&&el.parentElement!==stage)el=el.parentElement;const help=el.nextElementSibling?.matches?.('p')?el.nextElementSibling:null;const bottom=Math.max(el.getBoundingClientRect().bottom,help?.getBoundingClientRect().bottom||0);host.style.top=Math.max(0,Math.round(bottom-st.top+6))+'px'}
   if(s!==sig||!sp){
+    const previousCamera=sp&&mode===want?sp.cameraState?.():null;
     if(sp){sp.destroy();sp=null}
     sig=s;mode=want;model=build(nodes,links);
     try{
@@ -187,6 +188,7 @@ function sync(){
         time:want==='history'?(historyDay??model.time.days):-1,
         onSelect:i=>{if(syncing||i==null)return;const id=model.G.N[i].id;openNetworkNode(id)}});
       if(!sp)throw new Error('no webgl');
+      if(previousCamera)sp.camera({...previousCamera,jump:true});
     }catch(err){console.warn('Graph renderer unavailable, using the classic view',err);failed=true;teardown();render();return}
     paint();
   }
