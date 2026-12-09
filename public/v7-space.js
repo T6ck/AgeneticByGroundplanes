@@ -62,7 +62,7 @@ function firstSeen(nodes,links){
 }
 
 /* Areas and positions: deterministic, computed once per set of records. */
-function build(nodes,links){
+function build(nodes,links,time=firstSeen(nodes,links)){
   const ids=nodes.map(n=>n.id),at=new Map(ids.map((id,i)=>[id,i]));
   const adj=nodes.map(()=>[]);const L=[];
   links.forEach((l,k)=>{const a=at.get(l.from),b=at.get(l.to);if(a==null||b==null||a===b)return;adj[a].push(b);adj[b].push(a);L.push([a,b,k])});
@@ -100,7 +100,6 @@ function build(nodes,links){
   let m2=0,m3=0;for(let i=0;i<nodes.length;i++){m2=Math.max(m2,Math.hypot(P2[i*3],P2[i*3+1]));m3=Math.max(m3,Math.hypot(P3[i*3],P3[i*3+1],P3[i*3+2]))}
   const s2=.95/(m2||1),s3=.95/(m3||1);for(let i=0;i<P2.length;i++){P2[i]*=s2;P3[i]*=s3}
   c2.forEach(c=>{c[0]*=s2;c[1]*=s2});c3.forEach(c=>{c[0]*=s3;c[1]*=s3;c[2]*=s3});
-  const time=firstSeen(nodes,links);
   const kindOf=n=>n.kind==='file'?(SHAPE_OF[n.role]||'file'):(SHAPE_OF[n.kind]||'file');
   const N=nodes.map((n,i)=>({id:n.id,name:String(n.name||'').replace(/\.md$/i,''),kind:kindOf(n),area:area[i],deg:adj[i].length,t:Math.floor((time.tn.get(n.id)-time.t0)/DAY),status:n.status}));
   const hubCut=[...adj].map(a=>a.length).sort((a,b)=>b-a)[Math.max(0,Math.floor(N.length*.015))]||99;
@@ -171,14 +170,16 @@ function sync(){
   if(!on()||failed||!['map','spatial'].includes(layout)){if(sp||host?.isConnected)teardown();return}
   const want=hist?'history':layout;
   const {nodes,links}=networkData();
-  const s=want+'|'+nodes.map(n=>n.id).join(',')+'|'+links.length+'|'+isLight();
+  const time=firstSeen(nodes,links);
+  const s=JSON.stringify([space.id,want,isLight(),nodes.map(n=>[n.id,n.name,n.kind,n.role,n.vaultArea,n.status,Math.floor((time.tn.get(n.id)-time.t0)/DAY)]),links.map((l,i)=>[l.from,l.to,l.type,l.kind,Math.floor((time.tl[i]-time.t0)/DAY)]),Math.floor(time.t0/DAY),time.days,time.checkpoints,time.hasOwn]);
   ensure(stage);stage.classList.add('v7s-on');
   /* the drawing starts under the workspace heading and view switch, which stay readable above it */
   const sw=stage.querySelector('.map-view-switch'),st=stage.getBoundingClientRect();
   if(sw){let el=sw;while(el.parentElement&&el.parentElement!==stage)el=el.parentElement;const help=el.nextElementSibling?.matches?.('p')?el.nextElementSibling:null;const bottom=Math.max(el.getBoundingClientRect().bottom,help?.getBoundingClientRect().bottom||0);host.style.top=Math.max(0,Math.round(bottom-st.top+6))+'px'}
   if(s!==sig||!sp){
+    const previousCamera=sp&&mode===want&&model?.spaceId===space.id ? sp.cameraState : null;
     if(sp){sp.destroy();sp=null}
-    sig=s;mode=want;model=build(nodes,links);
+    sig=s;mode=want;model=build(nodes,links,time);model.spaceId=space.id;
     try{
       const eng=SpaceEngine.make(model.G,model.S);
       sp=eng.create(host.querySelector('.v7s-cv'),{labels:host.querySelector('.v7s-lb'),mode:want==='spatial'?'3d':'map',semantic,dist:3.2,home:want==='spatial'?null:model.home,spin:want==='spatial',light:isLight,
@@ -187,6 +188,7 @@ function sync(){
         time:want==='history'?(historyDay??model.time.days):-1,
         onSelect:i=>{if(syncing||i==null)return;const id=model.G.N[i].id;openNetworkNode(id)}});
       if(!sp)throw new Error('no webgl');
+      if(previousCamera)sp.camera({...previousCamera,jump:true});
     }catch(err){console.warn('Graph renderer unavailable, using the classic view',err);failed=true;teardown();render();return}
     paint();
   }

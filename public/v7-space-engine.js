@@ -197,6 +197,7 @@ function create(cv,opt={}){
   setMode(m){mode=m;spin=m==='3d'&&!RM;build()},setTime(t){T=t;applySel()},setWindow(t0){T0=t0;dirty=true},setSemantic(v){semantic=v;build()},
   setQuality(q){const re=QUALITY[q].seg!==QUALITY[quality].seg;quality=q;dpr=Math.min(QUALITY[q].dpr,devicePixelRatio||1);if(re)build();resize()},get quality(){return quality},rebuild(){build()},
   measure(n=40){const px=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let i=0;i<n;i++){draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return {msPerFrame:+((performance.now()-a)/n).toFixed(2),records:NN,ribbonSegments:evc/6,pixels:cv.width+'×'+cv.height}},
+  get cameraState(){return {...cam,spin}},
   get sel(){return sel},neighbours:i=>adj[i].map(([j])=>j),project:i=>pr[i],
   destroy(){alive=false;cancelAnimationFrame(raf);ro.disconnect();EV.forEach(([n,f])=>cv.removeEventListener(n,f));cv.removeEventListener('wheel',onWheel)}};
  if(sel!=null)setTimeout(()=>api.select(sel),0);
