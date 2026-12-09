@@ -541,7 +541,8 @@ try{
    await fresh.goto(page.url());
    const wizard=fresh.locator('.setup-wizard'),next=wizard.locator('[data-setup-next]');
    await next.waitFor();await fresh.keyboard.press('Escape');assert.ok(await wizard.isVisible());
-   await next.click();await wizard.locator('#setup-name').fill('River');
+   await next.click();await wizard.locator('[data-setup-use="personal"]').click();await next.click();
+   await wizard.locator('#setup-name').fill('River');
    assert.ok(await wizard.evaluate(w=>w.scrollWidth<=w.clientWidth+1));
    await next.click();
    const theme=wizard.locator('[data-setup-theme="graphite"]');
