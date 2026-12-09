@@ -177,6 +177,7 @@ function sync(){
   const sw=stage.querySelector('.map-view-switch'),st=stage.getBoundingClientRect();
   if(sw){let el=sw;while(el.parentElement&&el.parentElement!==stage)el=el.parentElement;const help=el.nextElementSibling?.matches?.('p')?el.nextElementSibling:null;const bottom=Math.max(el.getBoundingClientRect().bottom,help?.getBoundingClientRect().bottom||0);host.style.top=Math.max(0,Math.round(bottom-st.top+6))+'px'}
   if(s!==sig||!sp){
+    const previousCamera=sp&&mode===want?sp.cameraState?.():null;
     if(sp){sp.destroy();sp=null}
     sig=s;mode=want;model=build(nodes,links);
     try{
@@ -187,6 +188,7 @@ function sync(){
         time:want==='history'?(historyDay??model.time.days):-1,
         onSelect:i=>{if(syncing||i==null)return;const id=model.G.N[i].id;openNetworkNode(id)}});
       if(!sp)throw new Error('no webgl');
+      if(previousCamera)sp.camera({...previousCamera,jump:true});
     }catch(err){console.warn('Graph renderer unavailable, using the classic view',err);failed=true;teardown();render();return}
     paint();
   }
