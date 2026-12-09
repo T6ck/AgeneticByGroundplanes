@@ -30,17 +30,20 @@ const on=()=>gl2&&wanted();
    "Colour by area" is pressed. The other drawings (Map, History, Flow, Freeform, Matrix and
    the classic SVG) are still in the code and are offered only when agenetic.graph.all is
    set, which the browser audit does. */
-const ALL=(()=>{try{return localStorage.getItem('agenetic.graph.all')==='1'}catch{return false}})();
+let ALL=(()=>{try{return localStorage.getItem('agenetic.graph.all')==='1'}catch{return false}})();
 let host=null, sp=null, sig='', model=null, mode='map', semantic=ALL, syncing=false, playTimer=0, failed=false;
 
 // Map · Volume · History · Flow · Freeform · Matrix
-if(typeof graphLayouts==='object'){
+function configureGraphLayouts(){if(typeof graphLayouts==='object'){
   const order=ALL?[['map','Map'],['spatial','Volume'],['flow','Flow'],['freeform','Freeform'],['matrix','Matrix']]:[['spatial','Graph']];
   for(const k of Object.keys(graphLayouts))delete graphLayouts[k];
   for(const [k,v] of order)graphLayouts[k]=v;
   graphLayoutHelp.map='Areas are groups of linked records. Scroll to zoom, drag to move, select a record to read it and see what it links to.';
   graphLayoutHelp.spatial=ALL?'The same areas in depth. Drag to turn, scroll to move closer, Front, Side and Top set the camera.':'Areas are groups of linked records. Drag to turn, scroll to move closer, and select a record to read it and see what it links to.';
-}
+}}
+configureGraphLayouts();
+window.ageneticAdvancedGraph=()=>ALL;
+document.addEventListener('click',e=>{if(!e.target.closest('[data-advanced-graph]'))return;(async()=>{if(running||!await saveEditor())return;ALL=!ALL;try{localStorage.setItem('agenetic.graph.all',ALL?'1':'0')}catch{}if(!ALL){activeSpace().graphLayout='spatial';activeSpace().v7Mode=''}else if(!Object.hasOwn(graphLayouts,activeSpace().graphLayout))activeSpace().graphLayout='spatial';configureGraphLayouts();teardown();failed=false;await save();render()})().catch(report)});
 
 const isLight=()=>{const c=getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g);if(!c)return false;const [r,g,b]=c.map(Number);return (r*.299+g*.587+b*.114)>140};
 
@@ -55,14 +58,14 @@ function firstSeen(nodes,links){
   const hist=(typeof data!=='undefined'&&data.noteHistory)||{};
   const own=n=>{const c=[ms(n.created),ms(n.createdAt),ms(n.vaultMtime),...(hist[n.id]||[]).map(v=>ms(v.time))].filter(t=>t!=null);return c.length?Math.min(...c):null};
   const tn=new Map(nodes.map(n=>{const a=own(n),b=rec.get(n.id);return [n.id,a!=null&&b!=null?Math.min(a,b):a??b??now]}));
-  const t0=Math.min(...tn.values(),now);
+  let t0=now;for(const t of tn.values())t0=Math.min(t0,t);
   const key=(a,b)=>a<b?a+'>'+b:b+'>'+a;
   const tl=links.map(l=>Math.max(lnk.get(key(l.from,l.to))??0,tn.get(l.from),tn.get(l.to)));
   return {t0,days:Math.max(1,Math.ceil((now-t0)/DAY)),tn,tl,checkpoints:cps.length,hasOwn:nodes.some(n=>own(n)!=null)};
 }
 
 /* Areas and positions: deterministic, computed once per set of records. */
-function build(nodes,links){
+function build(nodes,links,time=firstSeen(nodes,links)){
   const ids=nodes.map(n=>n.id),at=new Map(ids.map((id,i)=>[id,i]));
   const adj=nodes.map(()=>[]);const L=[];
   links.forEach((l,k)=>{const a=at.get(l.from),b=at.get(l.to);if(a==null||b==null||a===b)return;adj[a].push(b);adj[b].push(a);L.push([a,b,k])});
@@ -78,8 +81,9 @@ function build(nodes,links){
   const area=named?nodes.map(n=>folder(n)||'Other'):comp.map(c=>c<0?'unlinked':keep.has(c)?'g'+c:'smaller');
   const counts=new Map();area.forEach(a=>counts.set(a,(counts.get(a)||0)+1));
   const areaIds=named?[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a)):[...rank.filter(c=>keep.has(c)).map(c=>'g'+c),...(area.includes('smaller')?['smaller']:[]),...(area.includes('unlinked')?['unlinked']:[])];
-  const name=id=>{if(named)return String(id).slice(0,32);if(id==='unlinked')return 'Unlinked';if(id==='smaller')return 'Smaller groups';const members=nodes.map((n,i)=>i).filter(i=>area[i]===id);const hub=members.sort((a,b)=>adj[b].length-adj[a].length)[0];return String(nodes[hub].name).replace(/\.md$/i,'').split(/\s+[·:–-]\s+/)[0].slice(0,32)};
-  const AREAS=areaIds.map((id,k)=>({id,name:name(id),hue:HUES[k%HUES.length][0],hueL:HUES[k%HUES.length][1],count:area.filter(a=>a===id).length}));
+  const hubs=new Map();area.forEach((id,i)=>{const previous=hubs.get(id);if(previous===undefined||adj[i].length>adj[previous].length)hubs.set(id,i)});
+  const name=id=>{if(named)return String(id).slice(0,32);if(id==='unlinked')return 'Unlinked';if(id==='smaller')return 'Smaller groups';return String(nodes[hubs.get(id)].name).replace(/\.md$/i,'').split(/\s+[·:–-]\s+/)[0].slice(0,32)};
+  const AREAS=areaIds.map((id,k)=>({id,name:name(id),hue:HUES[k%HUES.length][0],hueL:HUES[k%HUES.length][1],count:counts.get(id)||0}));
   // area centres: a golden spiral (Map) and a Fibonacci sphere (Volume), larger areas nearer the middle
   const total=nodes.length||1,ga=Math.PI*(3-Math.sqrt(5));
   const c2=[],c3=[],rad=[];
@@ -100,7 +104,6 @@ function build(nodes,links){
   let m2=0,m3=0;for(let i=0;i<nodes.length;i++){m2=Math.max(m2,Math.hypot(P2[i*3],P2[i*3+1]));m3=Math.max(m3,Math.hypot(P3[i*3],P3[i*3+1],P3[i*3+2]))}
   const s2=.95/(m2||1),s3=.95/(m3||1);for(let i=0;i<P2.length;i++){P2[i]*=s2;P3[i]*=s3}
   c2.forEach(c=>{c[0]*=s2;c[1]*=s2});c3.forEach(c=>{c[0]*=s3;c[1]*=s3;c[2]*=s3});
-  const time=firstSeen(nodes,links);
   const kindOf=n=>n.kind==='file'?(SHAPE_OF[n.role]||'file'):(SHAPE_OF[n.kind]||'file');
   const N=nodes.map((n,i)=>({id:n.id,name:String(n.name||'').replace(/\.md$/i,''),kind:kindOf(n),area:area[i],deg:adj[i].length,t:Math.floor((time.tn.get(n.id)-time.t0)/DAY),status:n.status}));
   const hubCut=[...adj].map(a=>a.length).sort((a,b)=>b-a)[Math.max(0,Math.floor(N.length*.015))]||99;
@@ -162,6 +165,7 @@ function onClick(e){
 function onInput(e){if(e.target.matches('[data-v7s-day]')){historyDay=+e.target.value;sp?.setTime(historyDay);sp?.setWindow?.(Math.max(0,historyDay-7));paint();host.querySelector('[data-v7s-day]')?.focus()}}
 function teardown(){if(sp){sp.destroy();sp=null}sig='';host?.remove();clearInterval(playTimer);playTimer=0;document.querySelector('.network-stage')?.classList.remove('v7s-on')}
 
+function graphSignature(spaceId,want,light,nodes,links,time){return JSON.stringify([spaceId,want,light,nodes.map(n=>[n.id,n.name,n.kind,n.role,n.vaultArea,n.status,Math.floor((time.tn.get(n.id)-time.t0)/DAY)]),links.map((l,i)=>[l.from,l.to,l.type,l.kind,Math.floor((time.tl[i]-time.t0)/DAY)]),Math.floor(time.t0/DAY),time.days,time.checkpoints,time.hasOwn]);}
 function sync(){
   const stage=document.querySelector('.network-stage');
   if(!stage){if(sp)teardown();return}
@@ -171,14 +175,17 @@ function sync(){
   if(!on()||failed||!['map','spatial'].includes(layout)){if(sp||host?.isConnected)teardown();return}
   const want=hist?'history':layout;
   const {nodes,links}=networkData();
-  const s=want+'|'+nodes.map(n=>n.id).join(',')+'|'+links.length+'|'+isLight();
+  const time=firstSeen(nodes,links);
+  const s=graphSignature(space.id,want,isLight(),nodes,links,time);
   ensure(stage);stage.classList.add('v7s-on');
   /* the drawing starts under the workspace heading and view switch, which stay readable above it */
   const sw=stage.querySelector('.map-view-switch'),st=stage.getBoundingClientRect();
   if(sw){let el=sw;while(el.parentElement&&el.parentElement!==stage)el=el.parentElement;const help=el.nextElementSibling?.matches?.('p')?el.nextElementSibling:null;const bottom=Math.max(el.getBoundingClientRect().bottom,help?.getBoundingClientRect().bottom||0);host.style.top=Math.max(0,Math.round(bottom-st.top+6))+'px'}
   if(s!==sig||!sp){
+    const previousCamera=sp&&mode===want&&model?.spaceId===space.id ? sp.cameraState : null;
+    if(model?.spaceId!==space.id){historyDay=null;clearInterval(playTimer);playTimer=0;}
     if(sp){sp.destroy();sp=null}
-    sig=s;mode=want;model=build(nodes,links);
+    sig=s;mode=want;model=build(nodes,links,time);model.spaceId=space.id;
     try{
       const eng=SpaceEngine.make(model.G,model.S);
       sp=eng.create(host.querySelector('.v7s-cv'),{labels:host.querySelector('.v7s-lb'),mode:want==='spatial'?'3d':'map',semantic,dist:3.2,home:want==='spatial'?null:model.home,spin:want==='spatial',light:isLight,
@@ -187,6 +194,7 @@ function sync(){
         time:want==='history'?(historyDay??model.time.days):-1,
         onSelect:i=>{if(syncing||i==null)return;const id=model.G.N[i].id;openNetworkNode(id)}});
       if(!sp)throw new Error('no webgl');
+      if(previousCamera)sp.camera({...previousCamera,jump:true});
     }catch(err){console.warn('Graph renderer unavailable, using the classic view',err);failed=true;teardown();render();return}
     paint();
   }
@@ -203,6 +211,6 @@ function addHistoryButton(stage,hist){
   b.setAttribute('aria-checked',String(hist));b.classList.toggle('active',hist);
   if(hist){const m=sw.querySelector('[data-key="map"]');m?.classList.remove('active');m?.setAttribute('aria-checked','false')}
 }
-new MutationObserver(()=>{if(!sync.q){sync.q=requestAnimationFrame(()=>{sync.q=0;try{sync()}catch(e){console.warn(e)}})}}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(changes=>{if(changes.every(m=>host&&host.contains(m.target)))return;if(!sync.q){sync.q=requestAnimationFrame(()=>{sync.q=0;try{sync()}catch(e){console.warn(e)}})}}).observe(document.querySelector('#content')||document.body,{childList:true,subtree:true});
 window.agenticGraph={on,renderer:()=>(on()&&!failed?'webgl':'svg'),use(v){try{localStorage.setItem(KEY,v)}catch{}teardown();failed=false;render()},get instance(){return sp},get model(){return model}};
 })();

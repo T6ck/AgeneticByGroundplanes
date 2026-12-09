@@ -24,7 +24,7 @@ function makeSnapshots({directory, now = () => new Date(), fsp = fs}) {
 
   async function list() {
     let names = [];
-    try { names = await fsp.readdir(dir); } catch { return []; }
+    try { names = await fsp.readdir(dir); } catch (e) { if(e?.code==='ENOENT')return [];throw e; }
     const out = [];
     for (const name of names) {
       const m = NAME.exec(name);
