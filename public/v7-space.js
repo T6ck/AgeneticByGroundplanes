@@ -171,7 +171,7 @@ function sync(){
   if(!on()||failed||!['map','spatial'].includes(layout)){if(sp||host?.isConnected)teardown();return}
   const want=hist?'history':layout;
   const {nodes,links}=networkData();
-  const s=want+'|'+nodes.map(n=>n.id).join(',')+'|'+links.length+'|'+isLight();
+  const s=JSON.stringify({want,light:isLight(),nodes:nodes.map(n=>[n.id,n.name,n.kind,n.type,n.vaultArea,n.status,n.createdAt,n.updatedAt]),links:links.map(l=>[l.from,l.to,l.kind,l.type,l.label,l.at]),history:want==='history'?(data.noteHistory||{}):null,checkpoints:want==='history'&&typeof historyFor==='function'?historyFor().map(c=>[c.at,c.id]):null});
   ensure(stage);stage.classList.add('v7s-on');
   /* the drawing starts under the workspace heading and view switch, which stay readable above it */
   const sw=stage.querySelector('.map-view-switch'),st=stage.getBoundingClientRect();
