@@ -1,4 +1,4 @@
-:root{--ax-bg:#111318;--ax-panel:#1b1e25;--ax-raised:#242932;--ax-ink:#e6eaf1;--ax-muted:#a0a9b8;--ax-line:#343c49;--ax-accent:#b8d9ed}
+:root{--ax-bg:#151a20;--ax-panel:#1b2027;--ax-raised:#282f38;--ax-ink:#f1f2f4;--ax-muted:#a3abb5;--ax-line:#3a444f;--ax-accent:#9fb4c9}
 html body{--bg:var(--ax-bg);--ink:var(--ax-ink);--muted:var(--ax-muted);--line:var(--ax-line);--soft:var(--ax-raised);--space-bg:var(--ax-bg);--space-text:var(--ax-ink);--space-muted:var(--ax-muted);--space-accent:var(--ax-accent);--violet:var(--ax-accent);color:var(--ax-ink)}
 body.knowledge-mode #content,body .network-stage,body .space-viewport{background:var(--ax-bg)!important}
 body .knowledge-header,body .knowledge-explorer,body .space-header,body .space-dock,body .graph-settings,body .network-add,body #space-inspector,body #space-library,body dialog{background:var(--ax-panel)!important;color:var(--ax-ink)!important;border-color:var(--ax-line)!important}
