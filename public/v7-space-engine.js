@@ -194,6 +194,7 @@ function create(cv,opt={}){
   reset(){Object.assign(goal,{tx:0,ty:0,tz:0,dist:opt.dist??2.6,k:opt.home?.k??1,px:opt.home?.px??0,py:opt.home?.py??0})},
   zoom(f){if(mode==='3d')goal.dist=Math.max(.85,Math.min(6,goal.dist/f));else goal.k=Math.max(.6,Math.min(16,goal.k*f))},
   camera(o){if('spin' in o)spin=o.spin;const c={...o};delete c.spin;delete c.jump;Object.assign(goal,c);if(o.jump)Object.assign(cam,c);dirty=true},
+  cameraState(){return {...goal,spin}},
   setMode(m){mode=m;spin=m==='3d'&&!RM;build()},setTime(t){T=t;applySel()},setWindow(t0){T0=t0;dirty=true},setSemantic(v){semantic=v;build()},
   setQuality(q){const re=QUALITY[q].seg!==QUALITY[quality].seg;quality=q;dpr=Math.min(QUALITY[q].dpr,devicePixelRatio||1);if(re)build();resize()},get quality(){return quality},rebuild(){build()},
   measure(n=40){const px=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let i=0;i<n;i++){draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}return {msPerFrame:+((performance.now()-a)/n).toFixed(2),records:NN,ribbonSegments:evc/6,pixels:cv.width+'×'+cv.height}},
