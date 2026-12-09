@@ -132,7 +132,11 @@ function create(cv,opt={}){
   gl.disable(gl.DEPTH_TEST);gl.useProgram(PE);att(PE,'aP',eb.p,3);att(PE,'aQ',eb.q,3);att(PE,'aSide',eb.s,1);att(PE,'aI',eb.i,1);att(PE,'aT',eb.t,1);att(PE,'aH',eb.h,1);
   gl.uniformMatrix4fv(u(PE,'uM'),false,MVP);gl.uniform1f(u(PE,'uPersp'),mode==='3d'?1:0);gl.uniform1f(u(PE,'uT'),T);gl.uniform1f(u(PE,'uT0'),T0);gl.uniform1f(u(PE,'uSel'),sel!=null?1:0);gl.uniform2f(u(PE,'uFog'),fog[0],fog[1]);
   gl.uniform2f(u(PE,'uView'),cv.width,cv.height);gl.uniform1f(u(PE,'uW'),(mode==='3d'?1.05:.95+Math.min(.6,cam.k*.06))*d);
-  gl.uniform1f(u(PE,'uAll'),(LT?1.1:1)*(mode==='3d'?1:Math.min(1.25,.85+cam.k*.08)));gl.uniform3fv(u(PE,'uE'),LT?[.14,.16,.2]:[.82,.85,.89]);gl.drawArrays(gl.TRIANGLES,0,evc);
+  // At overview scale, many links overlap into a dark mass. Keep all records and links;
+  // dim the crowded lines until the user zooms in or selects a record.
+  const density=Math.max(.25,Math.min(1,Math.sqrt(320/Math.max(320,L.length))));
+  const detail=mode==='3d'?Math.max(.6,Math.min(1,1.8/cam.dist)):Math.max(.6,Math.min(1,cam.k/2));
+  gl.uniform1f(u(PE,'uAll'),(LT?1.1:1)*(mode==='3d'?1:Math.min(1.25,.85+cam.k*.08))*density*detail);gl.uniform3fv(u(PE,'uE'),LT?[.14,.16,.2]:[.82,.85,.89]);gl.drawArrays(gl.TRIANGLES,0,evc);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.useProgram(PN);att(PN,'aP',nb.p,3);att(PN,'aS',nb.s,1);att(PN,'aK',nb.k,1);att(PN,'aC',nb.c,3);att(PN,'aT',nb.t,1);att(PN,'aH',nb.h,1);
   gl.uniformMatrix4fv(u(PN,'uM'),false,MVP);gl.uniform1f(u(PN,'uPx'),mode==='3d'?H*d*.0072:d*1.9*Math.pow(cam.k,.62));gl.uniform1f(u(PN,'uPersp'),mode==='3d'?1:0);gl.uniform1f(u(PN,'uT'),T);gl.uniform1f(u(PN,'uT0'),T0);gl.uniform1f(u(PN,'uSel'),sel!=null?1:0);gl.uniform2f(u(PN,'uFog'),fog[0],fog[1]);
   gl.uniform3fv(u(PN,'uRing'),LT?[.06,.07,.09]:[.96,.97,.98]);gl.uniform3fv(u(PN,'uBg'),LT?[.95,.955,.95]:[.05,.055,.065]);gl.uniform1f(u(PN,'uShade'),QUALITY[quality].shade*d);gl.uniform1f(u(PN,'uLight'),LT?.7:1);
@@ -150,7 +154,12 @@ function create(cv,opt={}){
   lx.textBaseline='middle';const areaA=1-ramp(zoom,3.2,5.5)*.55;
   S.areas.forEach((a,k)=>{const c=C[k];const x=c[0],y=-c[1],z=c[2];const m=MVP;const cw=m[3]*x+m[7]*y+m[11]*z+m[15];const sx=((m[0]*x+m[4]*y+m[8]*z+m[12])/cw*.5+.5)*W,sy=(1-((m[1]*x+m[5]*y+m[9]*z+m[13])/cw*.5+.5))*H;
    const t=G.AREAS[k].name.toUpperCase();lx.font='500 10px Inter,system-ui,sans-serif';if('letterSpacing' in lx)lx.letterSpacing='3px';const w=lx.measureText(t).width;const fa=mode==='3d'?Math.max(.35,Math.min(1,1.7-(cw-cam.dist+1)*.6)):1;
-   if(cw>0&&fits(sx-w/2-4,sy-40,w+8,18))txt(t,sx-w/2,sy-31,'500 10px Inter,system-ui,sans-serif',.62*fa*areaA);if('letterSpacing' in lx)lx.letterSpacing='0px'});
+   if(cw>0&&fits(sx-w/2-10,sy-44,w+20,24)){
+    const a=.62*fa*areaA;
+    lx.fillStyle=LT?'rgba(251,250,246,.88)':'rgba(16,18,22,.89)';
+    lx.beginPath();lx.roundRect(sx-w/2-10,sy-44,w+20,24,7);lx.fill();
+    txt(t,sx-w/2,sy-31,'500 10px Inter,system-ui,sans-serif',Math.min(1,a*1.2));
+   }if('letterSpacing' in lx)lx.letterSpacing='0px'});
   const want=[];if(sel!=null){want.push([sel,3,1]);adj[sel].forEach(([j])=>want.push([j,2,1]))}if(hover!=null)want.push([hover,3,1]);
   const cand=N.map((n,i)=>[i,n.deg]).filter(([i])=>pr[i][0]>0&&pr[i][0]<W&&pr[i][1]>0&&pr[i][1]<H&&pr[i][2]>0).sort((a,b)=>b[1]-a[1]);
   cand.slice(0,mode==='3d'?40:70).forEach(([i],r)=>{const need=1.3+r*.06;const a=ramp(zoom,need,need*1.35);if(a>.02)want.push([i,1,a])});
