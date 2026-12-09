@@ -28,7 +28,7 @@ test('the reading follows the chosen palette and steps aside on a narrow window'
   assert.match(css,/var\(--ax-accent\)/);
   assert.match(css,/@media \(max-width:1240px\)\{\.graph-reading\{display:none\}\}/);
 });
-test('the two house palettes match the website Night and Mineral surfaces's: obsidian and warm off-white with steel blue',()=>{
+test('Night and Mineral palette values match the Groundplanes site',()=>{
   assert.match(appearance,/porcelain:\{name:'Mineral',note:'Warm off-white and steel blue'/);
   assert.match(appearance,/graphite:\{name:'Night',note:'Near-black and steel blue'/);
   assert.match(appearance,/bg:"#f4f2ec"[^}]*ink:"#14171b"[^}]*accent:"#3d6a94"/);
