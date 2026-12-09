@@ -28,11 +28,11 @@ test('the reading follows the chosen palette and steps aside on a narrow window'
   assert.match(css,/var\(--ax-accent\)/);
   assert.match(css,/@media \(max-width:1240px\)\{\.graph-reading\{display:none\}\}/);
 });
-test('the two house palettes are the website\'s: obsidian and warm off-white with steel blue',()=>{
-  assert.match(appearance,/porcelain:\{name:'Groundplane',note:'Warm off-white and steel blue'/);
-  assert.match(appearance,/graphite:\{name:'Graphite',note:'Obsidian and steel blue'/);
+test('the two house palettes match the website Night and Mineral surfaces's: obsidian and warm off-white with steel blue',()=>{
+  assert.match(appearance,/porcelain:\{name:'Mineral',note:'Warm off-white and steel blue'/);
+  assert.match(appearance,/graphite:\{name:'Night',note:'Near-black and steel blue'/);
   assert.match(appearance,/bg:"#f4f2ec"[^}]*ink:"#14171b"[^}]*accent:"#3d6a94"/);
-  assert.match(appearance,/bg:"#0a0b0d"[^}]*ink:"#f1f2f4"[^}]*accent:"#9fb4c9"/);
+  assert.match(appearance,/bg:"#101216"[^}]*ink:"#f1f2f4"[^}]*accent:"#9fb4c9"/);
 });
 test('the survey sheet draws the graph in every palette and takes every colour from the palette',async()=>{
   const sheet=await readFile('public/graph-instrument.css','utf8');
