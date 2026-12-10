@@ -16,11 +16,12 @@ const path = require('node:path');
 
 const KEEP = 3;
 const MAX_BYTES = 256 * 1024 * 1024;
-const NAME = /^auto-(\d{8}T\d{6}Z)(?:-(\w{1,16}))?\.json$/;
+const NAME = /^auto-(\d{8}T\d{6}Z)(?:-(\w{1,16}))?(?:-(\d{6}))?\.json$/;
 
 function makeSnapshots({directory, now = () => new Date(), fsp = fs}) {
   const dir = path.join(directory, 'Snapshots');
   const stamp = () => now().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  let pending = Promise.resolve();
 
   async function list() {
     let names = [];
@@ -30,14 +31,21 @@ function makeSnapshots({directory, now = () => new Date(), fsp = fs}) {
       const m = NAME.exec(name);
       if (!m) continue;
       try {
-        const st = await fsp.stat(path.join(dir, name));
+        const st = await fsp.lstat(path.join(dir, name));
+        if (!st.isFile() || st.size > MAX_BYTES) continue;
         out.push({name, at: m[1], reason: m[2] || 'daily', bytes: st.size});
       } catch { /* removed meanwhile */ }
     }
-    return out.sort((a, b) => b.name.localeCompare(a.name));
+    return out.sort((a, b) => b.at.localeCompare(a.at) || Number(NAME.exec(b.name)[3] || 0) - Number(NAME.exec(a.name)[3] || 0) || b.name.localeCompare(a.name));
   }
 
-  async function write(text, reason = 'daily') {
+  function write(text, reason = 'daily') {
+    const next = pending.then(() => writeOne(text, reason));
+    pending = next.catch(() => {});
+    return next;
+  }
+
+  async function writeOne(text, reason) {
     if (typeof text !== 'string' || !text.startsWith('{')) throw new Error('A snapshot must be the workspace as JSON.');
     if (Buffer.byteLength(text) > MAX_BYTES) throw new Error('The workspace is larger than a local snapshot can hold. Use an encrypted backup to another drive.');
     let parsed;
@@ -45,7 +53,11 @@ function makeSnapshots({directory, now = () => new Date(), fsp = fs}) {
     if (parsed?.format !== 'agenetic-vault/1' || !Array.isArray(parsed.state)) throw new Error('That is not an Agenetic workspace.');
     const why = /^\w{1,16}$/.test(reason) ? reason : 'daily';
     await fsp.mkdir(dir, {recursive: true});
-    const name = `auto-${stamp()}-${why}.json`, final = path.join(dir, name), tmp = final + '.tmp';
+    const at = stamp();
+    const existing = (await fsp.readdir(dir)).map(n => NAME.exec(n)).filter(m => m && m[1] === at);
+    const seq = existing.length ? Math.max(...existing.map(m => Number(m[3] || 0))) + 1 : 0;
+    if (seq > 999999) throw new Error('Too many snapshots in one second. Try again.');
+    const name = `auto-${at}-${why}${seq ? '-' + String(seq).padStart(6, '0') : ''}.json`, final = path.join(dir, name), tmp = final + '.tmp';
     // A full disk (ENOSPC) or any other failure removes the partial file, so a failed snapshot
     // never takes space the disk does not have, and the previous snapshots are left as they were.
     try {
@@ -64,10 +76,13 @@ function makeSnapshots({directory, now = () => new Date(), fsp = fs}) {
 
   async function read(name) {
     if (typeof name !== 'string' || !NAME.test(name)) throw new Error('No such snapshot.');
-    const text = await fsp.readFile(path.join(dir, name), 'utf8');
+    const file = path.join(dir, name);
+    const st = await fsp.lstat(file);
+    if (!st.isFile() || st.size > MAX_BYTES) throw new Error('That snapshot cannot be read.');
+    const text = await fsp.readFile(file, 'utf8');
     let v;
     try { v = JSON.parse(text); } catch { throw new Error('That snapshot is damaged and cannot be restored. Choose another one.'); }
-    if (v?.format !== 'agenetic-vault/1') throw new Error('That snapshot cannot be read.');
+    if (v?.format !== 'agenetic-vault/1' || !Array.isArray(v.state)) throw new Error('That snapshot cannot be read.');
     return v;
   }
 

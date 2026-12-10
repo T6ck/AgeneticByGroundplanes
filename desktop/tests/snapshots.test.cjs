@@ -71,3 +71,23 @@ test('a damaged snapshot is refused with a sentence, not a parser error', async 
   fs.writeFileSync(path.join(s.dir, name), '{"format":"agenetic-vault/1","state":[[');
   await assert.rejects(s.read(name), /damaged and cannot be restored/);
 });
+
+test('simultaneous snapshots in the same second remain distinct and ordered', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snap-'));
+  const s = makeSnapshots({directory: dir, now: () => new Date(Date.UTC(2026, 11, 7))});
+  const result = await Promise.all([s.write(ws(1),'update'), s.write(ws(2),'daily'), s.write(ws(3),'daily')]);
+  assert.equal(new Set(result.map(r => r.name)).size, 3);
+  assert.deepEqual((await s.list()).map(r => r.name), result.map(r => r.name).reverse());
+  for (let i = 0; i < result.length; i++) assert.deepEqual((await s.read(result[i].name)).state, [['k',i+1]]);
+  await assert.rejects(s.write('invalid'), /JSON/);
+  await s.write(ws(4));
+  assert.equal((await s.list()).length, KEEP);
+  assert.equal(fs.readdirSync(s.dir).filter(n => n.endsWith('.tmp')).length, 0);
+});
+test('a snapshot without workspace state is refused before recovery', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snap-'));
+  const s = makeSnapshots({directory:dir});
+  const {name} = await s.write(ws(1));
+  fs.writeFileSync(path.join(s.dir,name), '{"format":"agenetic-vault/1"}');
+  await assert.rejects(s.read(name), /cannot be read/);
+});
