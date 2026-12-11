@@ -17,5 +17,8 @@ Use one selected state, one primary action per task, and inline errors. Preserve
 ## Qualification
 Check Night and Mineral on actual signed-in desktop/mobile surfaces and the packaged Agenetic desktop app. Inspect zero-data, stale, failed, disconnected, simulated, permission-limited and dense-data states. Verify importer evidence freshness and exact target checks with representative Cisco hardware. Do not claim a release is validated based on source review alone.
 
-## Remaining work
-Shared cross-repository design tokens and custom icon library, deeper workflow and dashboard consolidation, full native spreadsheet column mapping, hardware-verified faceplates, terrain refinement, customer handoff layouts, desktop first-launch deferral, and live browser/desktop accessibility qualification require follow-up. Keep existing safeguards and protected visuals intact.
+## Implementation status
+Updated with mirrored design tokens, 13 canonical navigation glyphs, graph chrome, runtime and onboarding controls, optional profile/theme/model steps, and protected mandatory disclosures. The graph engine, camera and orb are not edited. Full desktop packaging and visual qualification are pending.
+
+## Remaining qualification
+The token file is mirrored in both repositories; it is not yet an independently published component package. Complete full browser and desktop tests, contrast and responsive inspection, hardware qualification, and real print/export checks before release. Do not infer physical switch geometry or extend import formats without validated parsers.
