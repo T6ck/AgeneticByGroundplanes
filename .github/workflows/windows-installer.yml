@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths-ignore:
+      - '.github/workflows/windows-installer.yml'
       - '.github/workflows/verify-azure-signing.yml'
       - '.github/workflows/verify-hosted-installer.yml'
       - '.github/ISSUE_TEMPLATE/**'
@@ -177,7 +178,10 @@ jobs:
           fi
           if gh release view "$tag" --json isDraft --jq '.isDraft' >/tmp/agenetic-draft; then
             if test "$(cat /tmp/agenetic-draft)" = false; then
-              echo 'This release has already been published.'
+              echo 'This release has already been published; retry its hosting step.'
+              if test "$RELEASE_KIND" != preview; then
+                echo "tag=$tag" >> "$GITHUB_OUTPUT"
+              fi
               exit 0
             fi
             echo 'An unpublished draft for this tag exists. Resolve it before retrying.'
@@ -216,25 +220,31 @@ jobs:
       # checked against GitHub's SHA-256. Without this step the site kept offering the previous
       # version (7 Dec: 0.2.26 was released, the site still served 0.2.25).
       - name: Host the installer on groundplanes.com
-        if: steps.release.outputs.tag != ''
+        if: steps.release.outputs.tag != '' && needs.build.outputs.kind != 'preview'
         shell: bash
         run: |
           set -euo pipefail
           version="${TAG#v}"
-          for i in 1 2 3 4 5 6; do
-            out=$(curl -sS --max-time 300 -X POST https://groundplanes.com/api/release/ingest \
-              -H 'content-type: application/json' -d "{\"version\":\"$version\"}" || true)
-            echo "$out"
-            if echo "$out" | grep -q '"stored":true'; then
-              loc=$(curl -sI https://groundplanes.com/downloads/agenetic/latest | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
-              echo "latest -> $loc"
-              case "$loc" in *"/$version/"*) exit 0;; esac
+          # Use the same production Worker/storage origin as hosted-installer verification.
+          # The public website zone can challenge non-browser release requests.
+          for i in 1 2 3; do
+            if out=$(curl -fsS --max-time 120 -X POST "$SITE/api/release/ingest" \
+              -H 'content-type: application/json' -d "{\"version\":\"$version\"}"); then
+              if printf '%s' "$out" | node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{try{if(JSON.parse(s).stored!==true)process.exitCode=1}catch{process.exitCode=1}})'; then
+                loc=$(curl -fsSI --max-time 20 "$SITE/downloads/agenetic/latest" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}' || true)
+                echo "latest -> $loc"
+                case "$loc" in *"/$version/"*) exit 0;; esac
+              fi
             fi
-            sleep 30
+            echo "Mirror attempt $i did not confirm $version"
+            sleep 15
           done
-          echo "::error::groundplanes.com did not take release $version"; exit 1
+          echo "::error::Website mirror has not confirmed $version; the GitHub release remains published. Check the Worker sync status before retrying."
+          exit 1
         env:
           TAG: ${{ steps.release.outputs.tag }}
+          SITE: https://dry-feather-7a4f.t6ckmedia.workers.dev
+
   verify-beta-update:
     needs: [build, publish]
     if: needs.build.outputs.kind == 'beta'
