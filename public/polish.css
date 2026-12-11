@@ -99,3 +99,7 @@ html[data-grid=false] body .network-stage .grid-field{display:none!important}
 .advanced-graph-toggle{border-radius:var(--gp-radius-control,4px)}
 .record-provenance>span{font-size:11px;letter-spacing:.04em}
 @media(max-width:650px){.setup-main h1{font-size:26px}}
+
+.setup-main footer{flex-wrap:wrap;gap:var(--gp-gap-md,12px)}
+.setup-main footer [data-setup-skip]{color:var(--ax-muted);border-radius:var(--gp-radius-control,4px)}
+.setup-main footer [data-setup-skip]:focus-visible{outline:var(--gp-focus-width,2px) solid var(--ax-accent);outline-offset:2px}
