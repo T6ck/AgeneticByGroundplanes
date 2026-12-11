@@ -84,3 +84,18 @@ html[data-grid=false] body .network-stage .grid-field{display:none!important}
 
 /* Model Lab: compact hardware instrument and per-model qualification states. */
 .model-lab-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;border:1px solid color-mix(in srgb,currentColor 13%,transparent);border-radius:14px;overflow:hidden;margin:0 0 16px;background:color-mix(in srgb,currentColor 9%,transparent)}.model-lab-overview>div{display:grid;gap:6px;padding:16px;background:var(--panel,#14191f);min-width:0}.model-lab-overview strong{font-size:19px;font-weight:500;overflow-wrap:anywhere}.model-lab-overview small,.model-lab-state{font-size:12px;opacity:.76;line-height:1.4}.model-lab-actions{display:flex;gap:6px;flex-wrap:wrap}.model-lab-running{padding:10px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);display:flex;align-items:center;justify-content:space-between;gap:10px}.advanced-graph-toggle{white-space:nowrap}@media(max-width:880px){.model-lab-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.model-lab-overview>div{padding:12px}}
+
+/* Shared instrument hierarchy: solid work surfaces, quiet chrome, visible selection. */
+.setup-wizard{border-radius:12px;background:var(--ax-bg);color:var(--ax-ink)}
+.setup-main h1{font-family:Inter,system-ui,sans-serif;font-size:30px;font-weight:600;letter-spacing:-.025em}
+.setup-themes button,.setup-uses button{border-radius:6px}
+.setup-themes button>span{font-family:'IBM Plex Mono',ui-monospace,monospace;border-radius:4px}
+.setup-themes button[aria-pressed=true],.setup-uses button[aria-checked=true]{outline-offset:2px}
+.model-lab-overview{border-radius:8px;border-color:var(--ax-line);background:var(--ax-line)}
+.model-lab-overview>div{background:var(--ax-panel)}
+.model-lab-overview strong{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:17px}
+.model-lab-overview small,.model-lab-state{color:var(--ax-muted);opacity:1}
+.model-lab-running{border-radius:5px;border-color:var(--ax-line)}
+.advanced-graph-toggle{border-radius:4px}
+.record-provenance>span{font-size:11px;letter-spacing:.04em}
+@media(max-width:650px){.setup-main h1{font-size:26px}}
