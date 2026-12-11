@@ -3,8 +3,8 @@ const themePresets={
  linen:{name:'Plotter',note:'Chalk, vermilion and drafting blue',scheme:'light',bg:'#f3f0e6',panel:'#fffdf5',raised:'#e8e3d4',ink:'#242b32',muted:'#565852',line:'#ccc8b9',accent:'#a63c22',colors:['#335f8b','#a83d28','#647126','#815276']},
  cobalt:{name:'Blueprint',note:'Midnight ink, glacier and signal orange',scheme:'dark',bg:'#111e34',panel:'#172841',raised:'#20344d',ink:'#f2f3e8',muted:'#b0c1ce',line:'#405773',accent:'#a9d7f2',colors:['#a7d9f4','#f1a478','#cdd779','#d0b2d3']},
 
- porcelain:{name:'Groundplane',note:'Warm off-white and steel blue',scheme:'light',bg:"#f4f2ec",panel:"#fbfaf6",raised:"#ebe8e0",ink:"#14171b",muted:"#5a6068",line:"#d6d3ca",accent:"#3d6a94",colors:["#3d6a94","#8a6a3a","#5a6068","#4e6b5a"]},
- graphite:{name:'Graphite',note:'Obsidian and steel blue',scheme:'dark',bg:"#0a0b0d",panel:"#111316",raised:"#1a1c20",ink:"#f1f2f4",muted:"#9aa1a9",line:"#2a2d32",accent:"#9fb4c9",colors:["#9fb4c9","#c9a26a","#aab3bd","#8fb09c"]},
+ porcelain:{name:'Mineral',note:'Warm off-white and steel blue',scheme:'light',bg:"#f4f2ec",panel:"#fbfaf6",raised:"#ebe8e0",ink:"#14171b",muted:"#5a6068",line:"#d6d3ca",accent:"#3d6a94",colors:["#3d6a94","#8a6a3a","#5a6068","#4e6b5a"]},
+ graphite:{name:'Night',note:'Charcoal and steel blue',scheme:'dark',bg:"#151a20",panel:"#1b2027",raised:"#282f38",ink:"#f1f2f4",muted:"#a3abb5",line:"#3a444f",accent:"#9fb4c9",colors:["#9fb4c9","#c9a26a","#aab3bd","#8fb09c"]},
  midnight:{name:'Slate',note:'Blue-black with steel accents',scheme:'dark',bg:'#1b2229',panel:'#252e37',raised:'#323e49',ink:'#eff3f5',muted:'#b1c0ca',line:'#485b69',accent:'#bad5e2',colors:['#bad5e2','#c6cbd2','#b4bedd','#adcbbb']},
  ember:{name:'Paper',note:'Ivory with dark ink',scheme:'light',bg:'#f7f3ec',panel:'#fffcf7',raised:'#ebe3d7',ink:'#302c26',muted:'#6c6053',line:'#d9cfc0',accent:'#765a43',colors:['#765a43','#756a5d','#536b80','#536f59']},
  forest:{name:'Tide',note:'Green-grey with spruce accents',scheme:'light',bg:'#edf4f1',panel:'#f9fcfa',raised:'#dce9e2',ink:'#203b33',muted:'#4d685e',line:'#c2d5cb',accent:'#326b59',colors:['#326b59','#5b7066','#4d6d80','#6b724a']}

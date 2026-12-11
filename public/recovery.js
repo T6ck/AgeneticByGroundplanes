@@ -21,12 +21,25 @@ document.addEventListener('submit',e=>{if(!['vault-backup','vault-restore'].incl
    installed, a copy of the whole workspace is kept on this computer, the newest
    three. They are as private as the live workspace, and are listed in Backup &
    restore so a bad day can be undone without a backup file. */
+let snapshotFailure='',snapshotTask=null;
 async function autoSnapshot(reason='daily'){const s=window.ageneticDesktop?.snapshots;if(!s||running)return null;if(reason==='daily'&&!await s.due())return null;const v=await snapshotVault();return s.write(JSON.stringify(v),reason)}
-async function snapshotList(){const s=window.ageneticDesktop?.snapshots;if(!s)return;const host=document.querySelector('#vault-snapshots');if(!host)return;let list;try{list=await s.list()}catch{host.innerHTML='<p>Local snapshots could not be read.</p>';return}
+async function runDailySnapshot(manual=false){
+ if(snapshotTask)return snapshotTask;
+ snapshotTask=(async()=>{try{
+   if(running){if(manual)throw Error('Wait for the active model run before backing up.');return null}
+   if(!await saveEditor())throw Error('The current editor could not be saved.');
+   const result=await autoSnapshot(manual?'manual':'daily');snapshotFailure='';return result;
+ }catch(e){snapshotFailure=e.message||'Automatic snapshot failed.';toast('Backup not completed: '+snapshotFailure);return null}
+ finally{snapshotTask=null;await snapshotList()}})();return snapshotTask;
+}
+async function snapshotList(){const s=window.ageneticDesktop?.snapshots;if(!s)return;const host=document.querySelector('#vault-snapshots');if(!host)return;let list;try{list=await s.list()}catch{host.innerHTML='<p role="alert">Local snapshots could not be read.</p><button type="button" data-snapshot-now>Retry backup</button>';return}
  const when=a=>{const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/.exec(a);return m?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])).toLocaleString():a};
- host.innerHTML='<span class="section-kicker">ON THIS COMPUTER / AUTOMATIC</span>'+(list.length?'<ul class="snapshot-list">'+list.map(x=>'<li><span><strong>'+esc(when(x.at))+'</strong><small>'+(x.reason==='update'?'before an update':'daily')+' · '+(x.bytes/1048576).toFixed(1)+' MB</small></span><button type="button" data-snapshot-restore="'+esc(x.name)+'">Restore</button></li>').join('')+'</ul>':'<p>No automatic snapshot yet. One is kept each day you open Agenetic.</p>')}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-snapshot-restore]');if(!b)return;(async()=>{if(running)throw Error('Wait for the active model run before restoring.');if(!confirm('Replace this workspace with the snapshot from '+b.closest('li').querySelector('strong').textContent+'? Anything since then is replaced. A snapshot of the current workspace is kept first.'))return;if(!await saveEditor())return;await autoSnapshot('restore');const v=await window.ageneticDesktop.snapshots.read(b.dataset.snapshotRestore);await restoreVault(v)})().catch(report)});
-if(window.ageneticDesktop?.snapshots){setTimeout(()=>autoSnapshot('daily').catch(()=>{}),20000);}
+ const newest=list[0],stamp=newest?Date.parse(newest.at.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z')):NaN;
+ const overdue=!Number.isFinite(stamp)||Date.now()-stamp>24*3600000;
+ host.innerHTML='<span class="section-kicker">ON THIS COMPUTER / AUTOMATIC</span><p role="status">'+(newest?'Last snapshot: '+esc(when(newest.at)):'No successful snapshot recorded.')+(overdue?' · Backup due':'')+'</p>'+(snapshotFailure?'<p role="alert">Backup failed: '+esc(snapshotFailure)+'</p>':'')+'<button type="button" data-snapshot-now>Create snapshot now</button>'+(list.length?'<ul class="snapshot-list">'+list.map(x=>'<li><span><strong>'+esc(when(x.at))+'</strong><small>'+(x.reason==='update'?'before an update':x.reason==='manual'?'manual':x.reason==='restore'?'before restoring':'daily')+' · '+(x.bytes/1048576).toFixed(1)+' MB</small></span><button type="button" data-snapshot-restore="'+esc(x.name)+'">Restore</button></li>').join('')+'</ul>':'<p>No automatic snapshot yet. One is kept each day you open Agenetic.</p>')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-snapshot-restore]');if(!b)return;(async()=>{if(running)throw Error('Wait for the active model run before restoring.');if(!confirm('Replace this workspace with the snapshot from '+b.closest('li').querySelector('strong').textContent+'? Anything since then is replaced. A snapshot of the current workspace is kept first.'))return;if(!await saveEditor())return;const v=await window.ageneticDesktop.snapshots.read(b.dataset.snapshotRestore);await autoSnapshot('restore');await restoreVault(v)})().catch(report)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-snapshot-now]');if(!b)return;b.disabled=true;runDailySnapshot(true).finally(()=>{if(b.isConnected)b.disabled=false})});
+if(window.ageneticDesktop?.snapshots){setTimeout(()=>runDailySnapshot(),20000);}
 
 /* When the workspace cannot be opened at all (a damaged or missing record), the app around the
    usual Backup & restore dialog never starts. This screen stands in for it: restore an automatic
