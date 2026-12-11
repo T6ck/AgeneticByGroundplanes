@@ -1,0 +1,18 @@
+/* Groundplanes instrument tokens v1. Mirror this file byte-for-byte between
+   GroundplanesSite/app/instrument.css and AgeneticByGroundplanes/public/instrument.css.
+   Local theme engines supply their own ink, panel and status colors. */
+:root{
+ --gp-radius-control:4px;
+ --gp-radius-surface:8px;
+ --gp-radius-window:12px;
+ --gp-gap-xs:4px;
+ --gp-gap-sm:8px;
+ --gp-gap-md:12px;
+ --gp-gap-lg:16px;
+ --gp-control-height:30px;
+ --gp-font-ui:Inter,system-ui,sans-serif;
+ --gp-font-data:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+ --gp-focus-width:2px;
+ --gp-motion-fast:140ms;
+ --gp-motion-view:240ms;
+}

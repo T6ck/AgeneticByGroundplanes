@@ -11,3 +11,5 @@ test('a setup in progress on version 1 keeps its place',async()=>{const h=harnes
 test('commercial use is declared and acknowledged, never inferred',()=>{assert.match(code,/licenceAcknowledgedAt=Date\.now\(\)/);assert.match(code,/setup-licence/);assert.doesNotMatch(code,/split\(['"]@|\.email\b|domain/i)});
 test('hardware is read on the device and not sent',()=>{assert.match(code,/not sent anywhere/);assert.doesNotMatch(code.slice(code.indexOf('function setupHardware'),code.indexOf('function setupUseCopy')),/fetch|XMLHttpRequest|sendBeacon/)});
 test('memory comes from the desktop app exactly; a browser figure is called a lower bound',()=>{assert.match(code,/getHardware/);assert.match(code,/a browser reports 8 GB at most/);assert.match(code,/Graphics memory cannot be read here/)});
+
+test('only profile, appearance and model setup are deferrable',()=>{const h=harness();assert.deepEqual(Array.from(vm.runInContext('setupPages.map((_,i)=>canDeferSetupStep(i))',h.context)),[false,false,true,true,false,true,false]);assert.match(code,/setupOnlyUse\|\|!canDeferSetupStep\(setupStep\)/);});
