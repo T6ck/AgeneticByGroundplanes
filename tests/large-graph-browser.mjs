@@ -42,7 +42,7 @@ for(const n of sizes){
   return {first:Math.round(first),worstFrame:Math.round(worst),drawn:document.querySelectorAll('[data-knowledge-node]').length,heapMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):null};
  },n);
  const per=r.first/Math.max(1,r.drawn);results.push(per);
- const over=per>4;
+ const over=per>4 || r.drawn===0 || r.first>10000 || r.worstFrame>1000;
  if(over||errors.length)failed++;
  console.log(`${over||errors.length?'FAIL':'PASS'} ${n} notes: first draw ${r.first} ms (${per.toFixed(2)} ms a record), worst frame ${r.worstFrame} ms, ${r.drawn} records drawn, heap ${r.heapMB} MB${errors.length?' errors: '+errors.slice(0,2).join(' | '):''}`);
  await page.close();

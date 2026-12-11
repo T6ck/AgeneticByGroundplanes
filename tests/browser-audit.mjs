@@ -493,8 +493,11 @@ try{
   assert.match(await page.locator('#setup-error').textContent(),/Storage unavailable/);
   assert.equal(await page.evaluate(()=>setupStep),0);
   await page.evaluate(()=>{save=window.setupSave});
-  await page.locator('[data-setup-next]').click();await page.locator('#setup-name').waitFor();
+  await page.locator('[data-setup-next]').click();await page.locator('[data-setup-use="personal"]').waitFor();
   assert.equal(await page.evaluate(()=>appearance().onboarding.step),1);
+  await page.locator('[data-setup-use="personal"]').click();
+  await page.locator('[data-setup-next]').click();await page.locator('#setup-name').waitFor();
+  assert.equal(await page.evaluate(()=>appearance().onboarding.step),2);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.setup-wizard').count(),0);
   assert.equal(await page.locator('[data-navigate]').evaluate(el=>el===document.activeElement),true);
@@ -536,6 +539,9 @@ try{
    await fresh.goto(page.url());
    const wizard=fresh.locator('.setup-wizard'),next=wizard.locator('[data-setup-next]');
    await next.waitFor();await fresh.keyboard.press('Escape');assert.ok(await wizard.isVisible());
+   await next.click();await wizard.locator('[data-setup-use="personal"]').waitFor();
+   await next.click();assert.match(await wizard.locator('#setup-error').textContent(),/Choose how/);
+   await wizard.locator('[data-setup-use="personal"]').click();
    await next.click();await wizard.locator('#setup-name').fill('River');
    assert.ok(await wizard.evaluate(w=>w.scrollWidth<=w.clientWidth+1));
    await next.click();
