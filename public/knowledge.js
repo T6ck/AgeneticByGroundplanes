@@ -43,6 +43,7 @@ Object.assign(glyphPaths,{
  idea:'M8 15a7 7 0 1 1 8 0l-1 3H9l-1-3ZM9 21h6M12 7v5',
  download:'M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3'
 });
+Object.assign(glyphPaths,groundplanesNavPaths);
 function lineIcon(name) {
   return '<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(glyphPaths[name]||glyphPaths.note)+'"/></svg>';
 }
