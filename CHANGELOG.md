@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Folder vaults behave more like Obsidian. Links to PDFs, text files and images in the vault work instead of reading as broken. New notes, templates and daily notes follow the vault's own Obsidian settings (new note folder, template folder, daily note folder, template and date format). Renaming a note also repairs links written with their folder and Markdown links. A note moved or renamed in another editor keeps its history instead of appearing twice. A save is refused when another editor changed the text, even on drives whose clocks are too coarse to show it.
+
 - Review identical notes without deleting them. Repeated backlinks are grouped and folder refresh checks for intervening edits. Large generated canvases now fit the viewport and zoom into a selected card.
 
 - Returning users can answer the licence question in one compact dialog. Setup now uses readable choice rows, arrow-key selection and a smaller brand panel.

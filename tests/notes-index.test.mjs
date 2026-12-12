@@ -127,3 +127,30 @@ test('duplicate review groups matching notes without losing paths, metadata or o
   assert.deepEqual(index.duplicates.map(group => group.map(n=>n.path)), [['A/Plan.md','B/Copy.md']]);
   assert.equal(files[0].text,'One\r\nTwo');
 });
+
+test('links to attachments in the vault work; links to absent files do not', () => {
+  const ix = notes.buildIndex([{id:'a',name:'a.md',text:'[[LoRA.pdf]] [[RFC 9000 QUIC.txt]] [[Gone.pdf]] ![[diagram.png]]'}],
+    {attachments:['50 Sources/LLM training/LoRA.pdf','50 Sources/Networking/RFC 9000 QUIC.txt','img/diagram.png']});
+  assert.deepEqual(ix.outgoing.get('a').map(l => l.attachment || null), ['50 Sources/LLM training/LoRA.pdf','50 Sources/Networking/RFC 9000 QUIC.txt',null,'img/diagram.png']);
+  assert.deepEqual(ix.unresolved.map(u => u.target), ['Gone.pdf']);
+});
+
+test('rename repairs folder-qualified wiki links and Markdown links, and nothing else', () => {
+  const o = {oldPath:'00 Desk/Runner.md', newPath:'00 Desk/Agent runner.md'};
+  const fix = t => notes.renameLinks(t, 'Runner', 'Agent runner', o).text;
+  assert.equal(fix('[[00 Desk/Runner#Setup|s]]'), '[[00 Desk/Agent runner#Setup|s]]');
+  assert.equal(fix('[[Other/Runner]]'), '[[Other/Runner]]');
+  assert.equal(fix('[x](00%20Desk/Runner.md#a)'), '[x](00%20Desk/Agent%20runner.md#a)');
+  assert.equal(fix('[x](Runner.md)'), '[x](Agent%20runner.md)');
+  assert.equal(fix('[x](Elsewhere/Runner.md)'), '[x](Elsewhere/Runner.md)');
+  assert.equal(fix('[x](https://example.com/Runner.md)'), '[x](https://example.com/Runner.md)');
+  assert.equal(fix('`[[Runner]]` [[Runner preflight]]'), '`[[Runner]]` [[Runner preflight]]');
+});
+
+test('daily note dates use the moment.js tokens Obsidian writes', () => {
+  const d = new Date(2026, 11, 12, 9, 5, 7);
+  assert.equal(notes.formatDate(d, 'YYYY-MM-DD dddd'), '2026-12-12 Saturday');
+  assert.equal(notes.formatDate(d, 'D MMM YY'), '12 Dec 26');
+  assert.equal(notes.formatDate(d, '[Week of] YYYY-MM-DD'), 'Week of 2026-12-12');
+  assert.equal(notes.applyTemplate('{{date:HH:mm:ss}}', {date: d}), '09:05:07');
+});

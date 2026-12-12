@@ -67,7 +67,7 @@ app.whenReady().then(async()=>{
  const vaultCall=(name,fn)=>ipcMain.handle('vault:'+name,async(event,value)=>{verify(event);return fn(value);});
  vaultCall('current',()=>vault.current());vaultCall('choose',()=>vault.choose());vaultCall('forget',()=>vault.forget());
  vaultCall('list',()=>vault.list());vaultCall('read',paths=>vault.read(paths));vaultCall('write',value=>vault.write(value||{}));
- vaultCall('rename',value=>vault.rename(value||{}));vaultCall('image',rel=>vault.image(rel));vaultCall('export',notes=>vault.exportNotes(notes));
+ vaultCall('rename',value=>vault.rename(value||{}));vaultCall('settings',()=>vault.settings());vaultCall('image',rel=>vault.image(rel));vaultCall('export',notes=>vault.exportNotes(notes));
  const snapshots = makeSnapshots({directory:app.getPath('userData')});
  ipcMain.handle('snapshots:list',event=>{verify(event);return snapshots.list();});
  ipcMain.handle('snapshots:due',event=>{verify(event);return snapshots.due();});

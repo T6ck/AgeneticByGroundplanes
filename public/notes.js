@@ -23,7 +23,12 @@ function notesFiles() {
 }
 function notesTitle(file) { return notesModules.index.titleOf(file); }
 function notesCurrent() { return data.files.find(f => f.id === notesState.current) || null; }
-function notesIndexNow() { return notesModules.index.buildIndex(notesFiles()); }
+function notesIndexOptions() { return {attachments: notesState.vault?.others || []}; }
+function notesIndexNow() { return notesModules.index.buildIndex(notesFiles(), notesIndexOptions()); }
+// Obsidian's own settings for this vault (read only): new note folder, template folder, daily notes.
+function notesObsidian() { return notesState.vault?.obsidian || {newNotes: '', templates: '', daily: {folder: '', template: '', format: ''}}; }
+const notesFolderOf = (rel) => (rel && rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/') + 1) : '');
+const notesUnder = (rel, folder) => !!folder && String(rel || '').toLowerCase().startsWith(folder.toLowerCase() + '/');
 function notesWhen(time) {
   const d = new Date(time), now = new Date();
   const same = d.toDateString() === now.toDateString();
@@ -181,7 +186,7 @@ function renderNotes() {
     notesState.vault = null;
     notesVaultApi().current().then(v => { notesState.vault = v ? {...v} : null; if (v && page === 'Notes') { render(); notesVaultSync({quiet: true}).catch(report); } }).catch(() => {});
   }
-  const files = notesFiles(), index = notesModules.index.buildIndex(files);
+  const files = notesFiles(), index = notesModules.index.buildIndex(files, notesIndexOptions());
   const current = files.find(f => f.id === notesState.current) || files.slice().sort((a, b) => notesTitle(a).localeCompare(notesTitle(b)))[0] || null;
   notesState.current = current?.id || null;
   const host = $('#content');
@@ -259,8 +264,9 @@ function notesUniqueTitle(title, except) {
   return candidate;
 }
 
-async function notesCreate(title, text = '', {open = true, folder = ''} = {}) {
+async function notesCreate(title, text = '', {open = true, folder} = {}) {
   notesRevision++;
+  if (folder === undefined) folder = notesObsidian().newNotes ? notesObsidian().newNotes + '/' : '';
   const unique = notesUniqueTitle(title.trim() || 'Untitled');
   const file = {id: crypto.randomUUID(), name: unique + '.md', text, size: new Blob([text]).size};
   const space = activeSpace();
@@ -270,7 +276,7 @@ async function notesCreate(title, text = '', {open = true, folder = ''} = {}) {
   if (notesState.vault) {
     let path = folder + unique + '.md', made = await notesVaultApi().write({path, text, create: true}).catch(error => ({error}));
     for (let n = 2; made.conflict === 'exists' && n < 50; n++) { path = folder + unique + ' ' + n + '.md'; made = await notesVaultApi().write({path, text, create: true}).catch(error => ({error})); }
-    if (made.mtime) Object.assign(file, {vaultPath: path, vaultRoot: notesState.vault.root, vaultMtime: made.mtime});
+    if (made.mtime) Object.assign(file, {vaultPath: path, vaultRoot: notesState.vault.root, vaultMtime: made.mtime, vaultHash: made.hash});
     else toast('Saved in Agenetic only: ' + (made.error?.message || 'the folder refused the file.'));
   }
   await save();
@@ -289,17 +295,20 @@ async function notesRename(file, wanted) {
   if (notesFiles().some(f => f.id !== file.id && N.nameKey(notesTitle(f)) === N.nameKey(title))) return undo('Another note in this workspace already has that title.');
   if (!await notesSave()) return undo();
   const extension = (file.name.match(/\.(md|markdown|txt)$/i) || ['.md'])[0];
+  let moved = null;
   if (file.vaultPath && notesState.vault) {
     const folder = file.vaultPath.includes('/') ? file.vaultPath.slice(0, file.vaultPath.lastIndexOf('/') + 1) : '';
-    const moved = await notesVaultApi().rename({from: file.vaultPath, to: folder + title + extension}).catch(error => ({error}));
+    moved = await notesVaultApi().rename({from: file.vaultPath, to: folder + title + extension}).catch(error => ({error}));
     if (moved.conflict) return undo('A file with that name is already in the folder.');
     if (moved.error) return undo(moved.error.message);
+    moved.from = file.vaultPath;
     Object.assign(file, {vaultPath: folder + title + extension, vaultMtime: moved.mtime});
   }
+  const oldPath = file.vaultPath && moved ? moved.from : '';
   file.name = title + extension;
   let links = 0, touched = 0;
   for (const other of notesFiles()) {
-    const result = N.renameLinks(other.text, old, title);
+    const result = N.renameLinks(other.text, old, title, oldPath ? {oldPath, newPath: file.vaultPath} : {});
     if (!result.count) continue;
     other.text = result.text; links += result.count; touched++;
     await notesWriteOther(other).catch(report);
@@ -314,7 +323,7 @@ function notesTemplates() {
   const index = notesIndexNow();
   return notesFiles().filter(f => {
     const entry = index.notes.get(f.id);
-    return entry && (entry.properties.template === true || entry.tags.some(t => t.toLowerCase() === 'template') || /^templates\//i.test(f.vaultPath || ''));
+    return entry && (entry.properties.template === true || entry.tags.some(t => t.toLowerCase() === 'template') || /^templates\//i.test(f.vaultPath || '') || notesUnder(f.vaultPath, notesObsidian().templates));
   });
 }
 function notesFromTemplate(template, title) {
@@ -336,13 +345,13 @@ function notesTemplateDialog() {
 async function notesVaultWrite(file) {
   const api = notesVaultApi();
   if (!api || !notesState.vault || file.vaultRoot !== notesState.vault.root) return;
-  const result = await api.write({path: file.vaultPath, text: file.text, expected: file.vaultMtime});
-  if (result.mtime) { file.vaultMtime = result.mtime; file.vaultMissing = false; await save(); return; }
+  const result = await api.write({path: file.vaultPath, text: file.text, expected: file.vaultMtime, expectedHash: file.vaultHash});
+  if (result.mtime) { file.vaultMtime = result.mtime; file.vaultHash = result.hash; file.vaultMissing = false; await save(); return; }
   if (result.conflict === 'changed') {
     const [disk] = await api.read([file.vaultPath]);
     const mine = file.text;
-    file.text = disk.text; file.vaultMtime = disk.mtime; file.size = new Blob([file.text]).size;
-    await notesCreate(notesTitle(file) + ' (conflict)', mine, {open: false});
+    file.text = disk.text; file.vaultMtime = disk.mtime; file.vaultHash = disk.hash; file.size = new Blob([file.text]).size;
+    await notesCreate(notesTitle(file) + ' (conflict)', mine, {open: false, folder: notesFolderOf(file.vaultPath)});
     toast('This note was changed in another editor. The folder version is shown; your text is kept as “' + notesTitle(file) + ' (conflict)”.');
     if (notesState.current === file.id && page === 'Notes') render();
   }
@@ -364,11 +373,14 @@ async function notesReadFolder({quiet = false} = {}) {
   const listing = await api.list();
   if (stale() || listing.root !== vault.root) return;
   const root = listing.root;
+  vault.others = Array.isArray(listing.others) ? listing.others : [];
+  if (api.settings) vault.obsidian = await api.settings().catch(() => vault.obsidian);
   const mine = data.files.filter(f => f.vaultRoot === root && f.vaultPath);
   const byPath = new Map(mine.map(f => [f.vaultPath, f]));
   const wanted = listing.files.filter(item => { const f = byPath.get(item.path); return !f || f.vaultMtime !== item.mtime || f.vaultMissing; }).map(item => item.path);
-  let added = 0, updated = 0, restored = 0;
+  let added = 0, updated = 0, restored = 0, relocated = 0;
   const incoming = [];
+  const present = new Set(listing.files.map(f => f.path));
   for (let i = 0; i < wanted.length; i += 400) {
     incoming.push(...await api.read(wanted.slice(i, i + 400)));
     if (stale()) {
@@ -382,27 +394,36 @@ async function notesReadFolder({quiet = false} = {}) {
       if (existing) {
         if (existing.text !== item.text) { existing.text = item.text; existing.size = new Blob([item.text]).size; updated++; }
         if (existing.vaultMissing) restored++;
-        existing.vaultMtime = item.mtime; existing.vaultMissing = false;
+        existing.vaultMtime = item.mtime; existing.vaultHash = item.hash; existing.vaultMissing = false;
+        continue;
+      }
+      // A note moved or renamed in another editor: same text, old path gone. Keep the note,
+      // its history and its place in spaces, and follow it to the new path.
+      const moved = mine.find(f => !present.has(f.vaultPath) && !f.vaultMoved && f.text === item.text);
+      if (moved) {
+        byPath.delete(moved.vaultPath);
+        Object.assign(moved, {vaultPath: item.path, name: item.path.slice(item.path.lastIndexOf('/') + 1), vaultMtime: item.mtime, vaultHash: item.hash, vaultMissing: false, vaultMoved: true});
+        byPath.set(item.path, moved); relocated++;
         continue;
       }
       const name = item.path.slice(item.path.lastIndexOf('/') + 1);
-      const file = {id: crypto.randomUUID(), name, text: item.text, size: new Blob([item.text]).size, vaultPath: item.path, vaultRoot: root, vaultMtime: item.mtime};
+      const file = {id: crypto.randomUUID(), name, text: item.text, size: new Blob([item.text]).size, vaultPath: item.path, vaultRoot: root, vaultMtime: item.mtime, vaultHash: item.hash};
       data.files.push(file);
       if (space.id !== 'home' && !space.members.includes(file.id)) space.members.push(file.id);
       added++;
   }
-  const present = new Set(listing.files.map(f => f.path));
   let missing = 0;
-  for (const f of mine) if (!present.has(f.vaultPath) && !f.vaultMissing) { f.vaultMissing = true; missing++; }
+  for (const f of mine) { if (f.vaultMoved) { delete f.vaultMoved; continue; } if (!present.has(f.vaultPath) && !f.vaultMissing) { f.vaultMissing = true; missing++; } }
   const parts = [listing.files.length + ' Markdown files'];
   if (listing.attachments) parts.push(listing.attachments + ' other files left in place');
   if (listing.skipped.large) parts.push(listing.skipped.large + ' over 2 MB skipped');
   if (listing.skipped.more) parts.push(listing.skipped.more + ' beyond 20,000 skipped');
   notesState.vault.summary = parts.join(' · ');
-  if (added || updated || missing || wanted.length) await save();
+  if (added || updated || missing || relocated || wanted.length) await save();
   if (stale()) return;
-  if (!quiet || added || updated || missing || restored) toast(added || updated || missing || restored ? 'Folder read: ' + [restored && restored + ' restored', added && added + ' new', updated && updated + ' changed', missing && missing + ' missing'].filter(Boolean).join(', ') + '.' : 'The folder and Agenetic already match.');
-  if (page === 'Notes' && (!quiet || added || updated || missing || restored)) render();
+  const any = added || updated || missing || restored || relocated;
+  if (!quiet || any) toast(any ? 'Folder read: ' + [restored && restored + ' restored', added && added + ' new', updated && updated + ' changed', relocated && relocated + ' moved', missing && missing + ' missing'].filter(Boolean).join(', ') + '.' : 'The folder and Agenetic already match.');
+  if (page === 'Notes' && (!quiet || any)) render();
 }
 
 async function notesVaultOpen() {
@@ -522,11 +543,13 @@ document.addEventListener('click', e => {
     if (action === 'new') { if (!await notesSave()) return; await notesCreate('Untitled'); const title = $('#notes-title'); title?.focus(); title?.select(); return; }
     if (action === 'today') {
       if (!await notesSave()) return;
-      const N = notesModules.index, title = N.formatDate(new Date());
+      const N = notesModules.index, setup = notesObsidian().daily, title = N.formatDate(new Date(), setup.format || 'YYYY-MM-DD');
       const existing = notesFiles().find(f => N.nameKey(notesTitle(f)) === N.nameKey(title));
       if (existing) return notesOpen(existing.id);
-      const daily = notesTemplates().find(t => /daily/i.test(notesTitle(t)));
-      return notesCreate(title, daily ? notesFromTemplate(daily, title) : '# ' + title + '\n\n');
+      // Obsidian's daily notes setting first: its template and its folder.
+      const named = setup.template && notesFiles().find(f => f.vaultPath && N.nameKey(f.vaultPath) === N.nameKey(setup.template));
+      const daily = named || notesTemplates().find(t => /daily/i.test(notesTitle(t)));
+      return notesCreate(title, daily ? notesFromTemplate(daily, title) : '# ' + title + '\n\n', setup.folder ? {folder: setup.folder + '/'} : {});
     }
     if (action === 'template') return notesTemplateDialog();
     if (action === 'make-daily') {
