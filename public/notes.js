@@ -68,7 +68,7 @@ function notesListHtml(files, index, current) {
 function notesVaultHtml() {
   const api = notesVaultApi(), vault = notesState.vault;
   if (!api) return '';
-  if (!vault) return '<section class="notes-vault"><h3>Folder vault</h3><p>Open an Obsidian vault or any folder of Markdown files. Notes stay plain files you can edit anywhere.</p><button data-notes="vault-open">' + lineIcon('folder') + 'Open a folder</button></section>';
+  if (!vault) return '<section class="notes-vault"><h3>Folder vault</h3><p>Use a local Markdown folder or Obsidian vault.</p><button data-notes="vault-open">' + lineIcon('folder') + 'Open a folder</button></section>';
   return '<section class="notes-vault"><h3>Folder vault</h3><p><b>' + esc(vault.name) + '</b><small>' + esc(vault.root) + '</small></p>' +
     (vault.summary ? '<p class="notes-quiet">' + esc(vault.summary) + '</p>' : '') +
     '<div class="notes-row"><button data-notes="vault-sync">Read changes</button><button data-notes="vault-export">Export Markdown</button><button data-notes="vault-forget">Close folder</button></div></section>';
@@ -78,12 +78,13 @@ function notesLibrary(files, index, current) {
   const problems = index.unresolved.length + index.ambiguous.length;
   return '<aside class="notes-library" aria-label="Notes"><header><h2>Notes</h2><small>' + files.length + '</small></header>' +
     '<input type="search" id="notes-search" aria-label="Search notes" placeholder="Search notes" value="' + esc(notesState.query) + '" autocomplete="off">' +
-    '<p class="notes-hint">Try <code>tag:interview</code>, <code>"exact words"</code> or <code>-skip</code></p>' +
+    '<details class="notes-hint"><summary>Search tips</summary><code>tag:interview</code> · <code>"exact words"</code> · <code>-skip</code></details>' +
     '<div class="notes-row"><button data-notes="new">' + lineIcon('plus') + 'New note</button><button data-notes="today">Today</button><button data-notes="template">From template</button></div>' +
+    notesVaultHtml() +
     '<nav class="notes-list" id="notes-list">' + notesListHtml(files, index, current) + '</nav>' +
     (index.tags.length ? '<section class="notes-tags"><h3>Tags</h3><div>' + index.tags.slice(0, 60).map(t => '<button data-notes="tag" data-tag="' + esc(t.tag) + '" aria-pressed="' + (notesState.query.trim().toLowerCase() === 'tag:' + t.tag.toLowerCase()) + '">#' + esc(t.tag) + '<small>' + t.ids.length + '</small></button>').join('') + '</div></section>' : '') +
     (problems ? '<button class="notes-problems" data-notes="problems">' + problems + ' link' + (problems === 1 ? '' : 's') + ' need attention</button>' : '') +
-    notesVaultHtml() + '</aside>';
+    (index.duplicates.length ? '<button class="notes-problems" data-notes="duplicates">Review identical notes · ' + index.duplicates.length + '</button>' : '') + '</aside>';
 }
 
 function notesEditorHtml(file, index) {
@@ -115,7 +116,7 @@ function notesPropertyInput(key, value) {
 function notesContextHtml(file, index) {
   if (!file) return '';
   const N = notesModules.index, entry = index.notes.get(file.id) || {headings: [], properties: {}, propertyErrors: []};
-  const back = index.backlinks.get(file.id) || [], mentions = N.unlinkedMentions(index, file.id);
+  const back = [...new Map((index.backlinks.get(file.id) || []).map(link => [link.from, link])).values()], mentions = N.unlinkedMentions(index, file.id);
   const out = [], seen = new Set();
   for (const link of index.outgoing.get(file.id) || []) { const key = (link.to || '') + '|' + link.target.toLowerCase(); if (!seen.has(key)) { seen.add(key); out.push(link); } }
   const versions = (data.noteHistory?.[file.id] || []).slice().reverse();
@@ -207,7 +208,14 @@ function notesRefreshSide() {
 }
 
 // ── saving ───────────────────────────────────────────────────────────
+let notesSaving = null, notesRevision = 0;
 async function notesSave() {
+  while (notesSaving) if (!await notesSaving) return false;
+  if (!notesState.dirty) return true;
+  notesSaving = notesSaveCurrent();
+  try { return await notesSaving; } finally { notesSaving = null; }
+}
+async function notesSaveCurrent() {
   clearTimeout(notesState.timer);
   const file = notesCurrent();
   if (!notesState.dirty || !file) return true;
@@ -219,7 +227,7 @@ async function notesSave() {
   try {
     await save();
     if (file.vaultPath && notesState.vault) await notesVaultWrite(file);
-    notesStatus('Saved · ' + notesWords(file));
+    if (!notesState.dirty) notesStatus('Saved · ' + notesWords(file));
     notesRefreshSide();
     return true;
   } catch (error) {
@@ -230,6 +238,7 @@ async function notesSave() {
   }
 }
 function notesSchedule() {
+  notesRevision++;
   notesState.dirty = true;
   notesStatus('Unsaved changes');
   clearTimeout(notesState.timer);
@@ -238,6 +247,7 @@ function notesSchedule() {
   notesState.previewTimer = setTimeout(() => { const file = notesCurrent(); if (file) notesPaintPreview(file, notesIndexNow()); }, 180);
 }
 async function notesWriteOther(file) {
+  notesRevision++;
   file.size = new Blob([file.text]).size;
   if (file.vaultPath && notesState.vault) await notesVaultWrite(file);
 }
@@ -250,6 +260,7 @@ function notesUniqueTitle(title, except) {
 }
 
 async function notesCreate(title, text = '', {open = true, folder = ''} = {}) {
+  notesRevision++;
   const unique = notesUniqueTitle(title.trim() || 'Untitled');
   const file = {id: crypto.randomUUID(), name: unique + '.md', text, size: new Blob([text]).size};
   const space = activeSpace();
@@ -268,6 +279,7 @@ async function notesCreate(title, text = '', {open = true, folder = ''} = {}) {
 }
 
 async function notesRename(file, wanted) {
+  notesRevision++;
   const N = notesModules.index, title = wanted.trim().replace(/\s+/g, ' '), old = notesTitle(file);
   const input = $('#notes-title');
   const undo = (message) => { if (input) input.value = old; if (message) toast(message); };
@@ -336,22 +348,40 @@ async function notesVaultWrite(file) {
   }
 }
 
-async function notesVaultSync({quiet = false} = {}) {
+let notesSyncing = null;
+async function notesVaultSync(options = {}) {
+  if (notesSyncing) return notesSyncing;
+  notesSyncing = notesReadFolder(options);
+  try { return await notesSyncing; } finally { notesSyncing = null; }
+}
+async function notesReadFolder({quiet = false} = {}) {
   const api = notesVaultApi();
   if (!api || !notesState.vault) return;
   if (!await notesSave()) return;
+  const vault = notesState.vault, space = activeSpace(), revision = notesRevision;
+  const stale = () => !vault || vault !== notesState.vault || space.id !== activeSpace().id ||
+    notesState.dirty || notesSaving || revision !== notesRevision;
   const listing = await api.list();
-  const root = listing.root, space = activeSpace();
+  if (stale() || listing.root !== vault.root) return;
+  const root = listing.root;
   const mine = data.files.filter(f => f.vaultRoot === root && f.vaultPath);
   const byPath = new Map(mine.map(f => [f.vaultPath, f]));
   const wanted = listing.files.filter(item => { const f = byPath.get(item.path); return !f || f.vaultMtime !== item.mtime || f.vaultMissing; }).map(item => item.path);
-  let added = 0, updated = 0;
+  let added = 0, updated = 0, restored = 0;
+  const incoming = [];
   for (let i = 0; i < wanted.length; i += 400) {
-    for (const item of await api.read(wanted.slice(i, i + 400))) {
+    incoming.push(...await api.read(wanted.slice(i, i + 400)));
+    if (stale()) {
+      if (!quiet) toast('Notes changed during refresh. Read changes again after saving.');
+      return;
+    }
+  }
+  for (const item of incoming) {
       if (item.missing) continue;
       const existing = byPath.get(item.path);
       if (existing) {
         if (existing.text !== item.text) { existing.text = item.text; existing.size = new Blob([item.text]).size; updated++; }
+        if (existing.vaultMissing) restored++;
         existing.vaultMtime = item.mtime; existing.vaultMissing = false;
         continue;
       }
@@ -360,7 +390,6 @@ async function notesVaultSync({quiet = false} = {}) {
       data.files.push(file);
       if (space.id !== 'home' && !space.members.includes(file.id)) space.members.push(file.id);
       added++;
-    }
   }
   const present = new Set(listing.files.map(f => f.path));
   let missing = 0;
@@ -370,14 +399,17 @@ async function notesVaultSync({quiet = false} = {}) {
   if (listing.skipped.large) parts.push(listing.skipped.large + ' over 2 MB skipped');
   if (listing.skipped.more) parts.push(listing.skipped.more + ' beyond 20,000 skipped');
   notesState.vault.summary = parts.join(' · ');
-  await save();
-  if (!quiet || added || updated || missing) toast(added || updated || missing ? 'Folder read: ' + [added && added + ' new', updated && updated + ' changed', missing && missing + ' missing'].filter(Boolean).join(', ') + '.' : 'The folder and Agenetic already match.');
-  if (page === 'Notes') render();
+  if (added || updated || missing || wanted.length) await save();
+  if (stale()) return;
+  if (!quiet || added || updated || missing || restored) toast(added || updated || missing || restored ? 'Folder read: ' + [restored && restored + ' restored', added && added + ' new', updated && updated + ' changed', missing && missing + ' missing'].filter(Boolean).join(', ') + '.' : 'The folder and Agenetic already match.');
+  if (page === 'Notes' && (!quiet || added || updated || missing || restored)) render();
 }
 
 async function notesVaultOpen() {
   const api = notesVaultApi();
   if (!api) return;
+  if (!await notesSave()) return;
+  if (notesSyncing) await notesSyncing;
   const chosen = await api.choose();
   if (!chosen) return;
   notesState.vault = {...chosen};
@@ -449,6 +481,7 @@ async function notesOpen(id, heading) {
 }
 
 async function notesSetText(file, text) {
+  notesRevision++;
   file.text = text;
   const area = $('#notes-source');
   if (area && notesState.current === file.id) area.value = text;
@@ -511,6 +544,13 @@ document.addEventListener('click', e => {
     if (action === 'tag') { const tag = 'tag:' + b.dataset.tag; notesState.query = notesState.query.trim().toLowerCase() === tag.toLowerCase() ? '' : tag; return render(); }
     if (action === 'heading') return notesScrollToHeading(b.dataset.text);
     if (action === 'pick') return notesPick(Number(b.dataset.i));
+    if (action === 'duplicates') {
+      const groups = notesIndexNow().duplicates;
+      return modal('Identical notes', '<p>Compare the original notes before deciding which to keep. Nothing is deleted.</p>' +
+        groups.map(group => '<ul class="notes-problem-list">' + group.map(note =>
+          '<li><button data-notes="open" data-id="' + esc(note.id) + '">' + esc(note.path || note.title) + '</button></li>'
+        ).join('') + '</ul>').join(''));
+    }
     if (action === 'problems') return notesProblemsDialog();
     if (action === 'create') return notesCreate(b.dataset.target.slice(b.dataset.target.lastIndexOf('/') + 1));
     if (!file) return;
@@ -538,7 +578,7 @@ document.addEventListener('click', e => {
     }
     if (action === 'vault-open') return notesVaultOpen();
     if (action === 'vault-sync') return notesVaultSync();
-    if (action === 'vault-forget') { await notesVaultApi().forget(); notesState.vault = null; toast('Folder closed. The notes stay in Agenetic; the files stay in the folder.'); return render(); }
+    if (action === 'vault-forget') { if (!await notesSave()) return; notesRevision++; await notesVaultApi().forget(); notesState.vault = null; toast('Folder closed. The notes stay in Agenetic; the files stay in the folder.'); return render(); }
     if (action === 'vault-export') {
       const used = new Set();
       const notes = notesFiles().map(f => { let path = f.vaultPath || notesTitle(f).replace(/[\\/:*?"<>|]/g, '-') + '.md'; while (used.has(path.toLowerCase())) path = path.replace(/(\.md)$/i, ' copy$1'); used.add(path.toLowerCase()); return {path, text: f.text}; });
@@ -625,7 +665,7 @@ document.addEventListener('focusout', e => {
 });
 document.addEventListener('keyup', e => { if (e.target.id === 'notes-source' && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) notesPickerCheck(e.target); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && page === 'Notes') notesSave().catch(() => {}); });
-window.addEventListener('focus', () => { if (page === 'Notes' && notesState.vault) notesVaultSync({quiet: true}).catch(() => {}); });
+window.addEventListener('focus', () => { if (page === 'Notes' && notesState.vault) notesVaultSync({quiet: true}).catch(() => notesStatus('Folder unavailable · Retry Read changes')); });
 
 const notesBaseSaveEditor = saveEditor;
 saveEditor = async function (...args) {

@@ -11,3 +11,11 @@ test('a setup in progress on version 1 keeps its place',async()=>{const h=harnes
 test('commercial use is declared and acknowledged, never inferred',()=>{assert.match(code,/licenceAcknowledgedAt=Date\.now\(\)/);assert.match(code,/setup-licence/);assert.doesNotMatch(code,/split\(['"]@|\.email\b|domain/i)});
 test('hardware is read on the device and not sent',()=>{assert.match(code,/not sent anywhere/);assert.doesNotMatch(code.slice(code.indexOf('function setupHardware'),code.indexOf('function setupUseCopy')),/fetch|XMLHttpRequest|sendBeacon/)});
 test('memory comes from the desktop app exactly; a browser figure is called a lower bound',()=>{assert.match(code,/getHardware/);assert.match(code,/a browser reports 8 GB at most/);assert.match(code,/Graphics memory cannot be read here/)});
+test('returning users see a standalone use question with one tab stop for the choices', async () => {
+  const h = harness({completed:true,step:5});
+  await vm.runInContext('bootOnboarding()', h.context);
+  const html = vm.runInContext('setupDialog.innerHTML', h.context);
+  assert.doesNotMatch(html, /setup-side|data-setup-back|2 of 7/i);
+  assert.equal(html.match(/role="radio"/g)?.length, 3);
+  assert.equal(html.match(/tabindex="0"/g)?.length, 1);
+});

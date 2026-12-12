@@ -872,3 +872,114 @@ html body #content .knowledge-svg.has-changes .knowledge-node:not(.change-new,.c
 html body #content .knowledge-svg.has-changes .knowledge-node.change-new :is(text,.node-tether){opacity:1!important}
 
 .knowledge-svg[data-label-lines="1"] .node-state-label{display:none}
+
+/* Setup choices need room for multiple lines, including at high display scaling. */
+dialog.setup-wizard.setup-single[open] {
+  display: block;
+  width: min(660px, calc(100vw - 32px));
+}
+.setup-wizard .setup-main { min-width: 0; padding: clamp(20px, 4vw, 36px); }
+.setup-wizard .setup-main h1 { margin: 10px 0 14px; font-size: clamp(26px, 3vw, 34px); }
+.setup-wizard .setup-main h1[tabindex="-1"]:focus { outline: none !important; }
+.setup-wizard .setup-side .setup-brand-art { inline-size: 52px; margin-bottom: 12px; }
+.setup-wizard .setup-side ol { margin: 24px 0 0; }
+.setup-wizard .setup-side li { padding: 10px 0; }
+.setup-wizard .setup-uses { grid-template-columns: 1fr; margin-top: 20px; gap: 8px; }
+html body dialog.setup-wizard .setup-uses button,
+html body dialog.setup-wizard .setup-themes button {
+  border-radius: 12px !important;
+  height: auto !important;
+  white-space: normal;
+  text-align: left;
+  min-width: 0;
+}
+html body dialog.setup-wizard .setup-uses button {
+  display: grid !important;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 13px 16px !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink);
+}
+.setup-wizard .setup-uses button::before {
+  content: "";
+  grid-row: 1 / 3;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+.setup-wizard .setup-uses button strong { font-size: 14px; }
+.setup-wizard .setup-uses button small { font-size: 13px; }
+html body dialog.setup-wizard .setup-uses button[aria-checked=true] {
+  background: color-mix(in srgb, var(--ink) 6%, var(--bg)) !important;
+  border-color: var(--ink) !important;
+  outline: none;
+}
+.setup-wizard .setup-uses button[aria-checked=true]::before { border: 5px solid var(--ink); }
+html body dialog.setup-wizard .setup-uses button:focus-visible {
+  outline: 2px solid var(--ink) !important;
+  outline-offset: 2px;
+}
+.setup-wizard .setup-main footer { margin-top: 22px; padding-top: 16px; flex-wrap: wrap; }
+.setup-wizard [data-setup-next] { margin-left: auto; }
+.setup-wizard #setup-error:empty { display: none; }
+@media (max-width: 650px) {
+  .setup-wizard .setup-side .setup-brand-art { inline-size: 40px; margin: 0; }
+  .setup-wizard .setup-themes { grid-template-columns: 1fr; }
+}
+
+/* Keep navigation and reading controls consistent across the workspace. */
+html body .reading-workspace :is(.notes-library,.reading-library) header h2 {
+  margin: 0; font: 600 20px/1.3 var(--font-sans); letter-spacing: -.4px;
+}
+html body .reading-workspace :is(.notes-list .notes-item,.reading-list button) {
+  border-radius: 8px !important; min-height: 34px; padding: 7px 10px !important;
+}
+html body .reading-workspace :is(.notes-list .notes-item,.reading-list button)[aria-current=true] {
+  background: color-mix(in srgb,var(--ax-accent) 13%,transparent) !important;
+  color: var(--ax-ink) !important;
+}
+.notes-workspace .notes-library .notes-list {
+  flex: 1 1 auto; min-height: 145px; overflow-y: auto; scrollbar-width: thin;
+}
+.notes-workspace .notes-list .notes-item { flex-shrink: 0; }
+.notes-workspace .notes-library > :not(.notes-list) { flex-shrink: 0; }
+.notes-workspace .notes-vault { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--ax-line); overflow-wrap: anywhere; }
+.notes-workspace .notes-hint summary { cursor: pointer; }
+.notes-workspace .notes-modes {
+  border-radius: 20px; background: var(--ax-raised); padding: 3px; gap: 1px; box-shadow: none;
+}
+html:not(#_) body .notes-workspace .notes-modes button {
+  border-radius: 18px !important; padding: 6px 11px !important; transition: background .16s ease;
+}
+html:not(#_) body .notes-workspace .notes-modes button[aria-checked=true] {
+  background: var(--ax-panel) !important; box-shadow: 0 1px 3px #0002 !important;
+}
+html body .research-desk .agent-steps .agent-step { border-radius: 14px; padding: 18px; gap: 10px; }
+html body .research-desk .agent-step .agent-value { font-size: 15px; font-weight: 600; color: var(--ax-ink); }
+html body .research-desk .agent-step .agent-note { font-size: 14px; line-height: 1.5; }
+html body .research-desk .desk-setup > summary { padding-block: 10px; font-weight: 600; }
+html body.mindspace #content .space-world.overview .mind-card[data-card] {
+  background: color-mix(in srgb,var(--ax-accent) 18%,var(--ax-panel)) !important;
+  z-index: 2; opacity: 1 !important; visibility: visible !important;
+  border: 8px solid color-mix(in srgb,var(--ax-accent) 64%,var(--ax-panel)) !important; box-shadow: none !important;
+  border-radius: 35px !important; min-height: 185px; transition: none !important;
+}
+html body.mindspace #content .space-world.overview .mind-card[data-card]:is(:hover,:focus-visible,.is-selected) {
+  background: var(--ax-accent) !important; border-color: var(--ax-ink) !important;
+}
+.space-world.overview .mind-card > * { visibility: hidden; }
+.space-stage:not(.canvas-overview):has(.dense-links) ~ .space-caption { display: none !important; }
+.space-world.dense-links.overview .connection-layer,
+.space-world.dense-links .connection-layer .edge:not(.related) { display: none !important; }
+.space-world.overview .mind-card { will-change: auto !important; }
+.space-world.overview .mind-card::after {
+  content: ''; position: absolute; left: 17%; top: 28%; width: 66%; height: 14px;
+  background: var(--ax-muted); box-shadow: 0 44px var(--ax-muted); opacity: .6;
+}
+@media (min-width: 980px) {
+  html body .space-footer > div { margin-right: 150px; }
+}

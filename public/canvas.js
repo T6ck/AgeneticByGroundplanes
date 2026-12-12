@@ -27,13 +27,24 @@ function ensureStudio() {
   if(example?.name==='Dendral · Example')example.name='Agenetic · Example';
   const space=activeSpace();space.groups??=[];space.positions??={};
   const nodes=spaceNodes();
+  // Only reflow untouched generated grids. Keep hand-placed cards where they are.
+  const grid = (i, cols) => [100+(i%cols)*310, 130+Math.floor(i/cols)*280];
+  const columns = space.gridColumns || (nodes.length > 12 ? Math.ceil(Math.sqrt(nodes.length*1.55)) : 3);
+  const generated = space.id !== 'home' && columns > 3 && !space.groups.length &&
+    nodes.every((n,i)=>!space.positions[n.id] || space.positions[n.id].every((v,j)=>v===grid(i,3)[j]));
+  if (generated) {
+    space.gridColumns=columns;
+    nodes.forEach((n,i)=>{space.positions[n.id]=grid(i,columns)});
+    space.camera=null;
+    studio.fitted=false;
+  }
   const counts=new Map();
   for(const [i,n] of nodes.entries()) {
     const same=counts.get(n.kind)||0;
     counts.set(n.kind,same+1);
     if(space.positions[n.id])continue;
     const layouts={file:[100+(same%2)*310,130+Math.floor(same/2)*280],agent:[850,130+same*280],task:[1240,130+same*280],model:[850,-170+same*280]};
-    space.positions[n.id]=space.id==='home'?(data.positions?.[n.id]||layouts[n.kind]):[100+(i%3)*310,130+Math.floor(i/3)*280];
+    space.positions[n.id]=space.id==='home'?(data.positions?.[n.id]||layouts[n.kind]):grid(i,columns);
   }
   if(!studio.initialized){studio.initialized=true;if(space.camera)studio.view={...space.camera};}
 }
@@ -60,7 +71,7 @@ function cardMarkup(n) {
   const [x,y]=nodePosition(n.id),selected=studio.selected.has(n.id);
   const description=n.kind==='agent'?n.task:n.kind==='task'?n.description:n.kind==='model'?'Local model file':n.text||'Add a thought, a reference, or a question…';
   const status=n.kind==='agent'?(n.model?'Model assigned':'Needs a model'):n.kind==='task'?(n.status||'planned'):n.sample?'Example':n.kind==='model'?'GGUF':'Local note';
-  return '<article class="mind-card '+n.kind+(selected?' is-selected':'')+'" data-card="'+esc(n.id)+'" style="--card-x:'+x+'px;--card-y:'+y+'px" tabindex="0" aria-label="'+esc(n.name)+'"><div class="card-header"><span class="card-symbol">'+symbols[n.kind]+'</span><span>'+({file:'Knowledge',agent:'Agent',task:'Workflow step',model:'Model'}[n.kind])+'</span><span class="card-menu">⋯</span></div><h2>'+esc(n.name.replace(/\.md$/,''))+'</h2><div class="card-preview">'+esc(description.replace(/^#+\s/gm,'').slice(0,170))+'</div><div class="card-bottom"><span class="state-dot"></span>'+esc(status)+'<button type="button" class="connection-port" data-command="connect" data-key="'+esc(n.id)+'" aria-label="Connect '+esc(n.name)+'">＋</button></div></article>';
+  return '<article class="mind-card '+n.kind+(selected?' is-selected':'')+'" data-card="'+esc(n.id)+'" style="--card-x:'+x+'px;--card-y:'+y+'px" tabindex="0" title="'+esc(n.name)+'" aria-label="'+esc(n.name)+'"><div class="card-header"><span class="card-symbol">'+symbols[n.kind]+'</span><span>'+({file:'Knowledge',agent:'Agent',task:'Workflow step',model:'Model'}[n.kind])+'</span><span class="card-menu">⋯</span></div><h2>'+esc(n.name.replace(/\.md$/,''))+'</h2><div class="card-preview">'+esc(description.replace(/^#+\s/gm,'').slice(0,170))+'</div><div class="card-bottom"><span class="state-dot"></span>'+esc(status)+'<button type="button" class="connection-port" data-command="connect" data-key="'+esc(n.id)+'" aria-label="Connect '+esc(n.name)+'">＋</button></div></article>';
 }
 function groupMarkup(g) {
   const members=g.members.filter(id=>spaceNodes().some(n=>n.id===id));if(!members.length)return '';
@@ -74,20 +85,23 @@ render=function() {
     $('#content').insertAdjacentHTML('afterbegin','<div class="return-to-space">'+studioButton('home','← Back to workspace')+'</div>');return;
   }
   ensureStudio();document.body.classList.add('mindspace');document.body.classList.remove('studio','immersive');
-  const space=activeSpace(),nodes=spaceNodes();
-  $('#content').innerHTML='<div class="space-stage" tabindex="-1" aria-label="Mindspace canvas"><div class="space-world"><div class="group-layer">'+space.groups.map(groupMarkup).join('')+'</div><svg class="connection-layer" aria-label="Connections"><defs><marker id="edge-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="currentColor"/></marker></defs><g>'+studioLinks().map(l=>'<path data-edge="'+esc(connectionKey(l))+'" class="edge '+l.kind+'" d="'+edgePath(l)+'" marker-end="url(#edge-arrow)"/>').join('')+'</g></svg><div class="card-layer">'+nodes.map(cardMarkup).join('')+'</div></div><div class="selection-box" hidden></div></div>'+
+  const space=activeSpace(),nodes=spaceNodes(),edges=studioLinks();
+  $('#content').innerHTML='<div class="space-stage" tabindex="-1" aria-label="Mindspace canvas"><div class="space-world'+(edges.length>500?' dense-links':'')+'"><div class="group-layer">'+space.groups.map(groupMarkup).join('')+'</div><svg class="connection-layer" aria-label="Connections"><defs><marker id="edge-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10" fill="currentColor"/></marker></defs><g>'+edges.map(l=>'<path data-edge="'+esc(connectionKey(l))+'" class="edge '+l.kind+(studio.selected.has(l.from)||studio.selected.has(l.to)?' related':'')+'" d="'+edgePath(l)+'" marker-end="url(#edge-arrow)"/>').join('')+'</g></svg><div class="card-layer">'+nodes.map(cardMarkup).join('')+'</div></div><div class="selection-box" hidden></div></div>'+
   '<header class="space-header"><div class="brand-orbit" aria-label="Agenetic"><span>⋈</span><strong>dendral</strong></div><span class="header-divider"></span><button class="space-switcher" data-command="spaces">'+esc(space.name)+' <span>⌄</span></button><div class="header-right"><span class="local-indicator"><i></i> On this device</span>'+studioButton('search','⌕','', 'aria-label="Search mindspace" title="Search · Ctrl K"')+studioButton('share','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M4 13v8h16v-8"/></svg>','', 'aria-label="Export workflow"')+'</div></header>'+
   '<div class="space-caption"><span>WORKSPACE</span><h1>'+esc(space.name)+'</h1><p>'+ (nodes.length?'A place for connected thought.':'Start with a note. Give it room to grow.')+'</p></div>'+
   '<div class="space-dock">'+studioButton('library','▥<span>Library</span>','', 'title="Browse your knowledge" aria-expanded="'+studio.library+'" aria-controls="space-library"')+'<i></i>'+studioButton('note','▤<span>Note</span>','', 'title="New note · N"')+studioButton('agent','◈<span>Agent</span>')+studioButton('task','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 18 5M7 5h11v11"/></svg><span>Task</span>')+'<i></i>'+studioButton('run-batch','<span>Run tasks</span>')+studioButton('group','⊞<span>Group</span>','', 'title="Group selected cards · Ctrl G"')+studioButton('fit','⌗<span>Fit</span>','', 'title="Fit canvas · F"')+'</div>'+
   '<div class="space-footer"><span id="space-hint">Drag to explore · Scroll to zoom · Shift-drag to select</span><div>'+studioButton('undo','↶','', 'aria-label="Undo" '+(!studio.history.length?'disabled':''))+studioButton('redo','↷','', 'aria-label="Redo" '+(!studio.future.length?'disabled':''))+studioButton('zoomout','−','', 'aria-label="Zoom out"')+'<span id="zoom-value"></span>'+studioButton('zoomin','＋','', 'aria-label="Zoom in"')+'</div></div>'+
   '<aside id="space-library" '+(!studio.library?'hidden':'')+'></aside><aside id="space-inspector" '+(!studio.inspector?'hidden':'')+'></aside><div id="connect-banner" '+(!studio.connecting?'hidden':'')+'>Select another card to connect'+studioButton('cancel','Cancel')+'</div>';
   applyCamera();drawLibrary();drawInspector();
+  if(edges.length>500) $('#space-hint').textContent='Select a card to see its connections · Scroll to zoom';
   if(!space.camera&&!studio.fitted){studio.fitted=true;requestAnimationFrame(fitSpace);}
   if(!nodes.length)$('#space-hint').textContent='N creates a note · Files can be dropped onto the canvas';
 };
 function applyCamera() {
   const world=$('.space-world');if(!world)return;
   const {x,y,scale}=studio.view;world.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+  world.classList.toggle('overview', scale < .32);
+  world.closest('.space-stage').classList.toggle('canvas-overview',scale < .32);
   $('.space-stage').style.backgroundPosition=x+'px '+y+'px';
   $('.space-stage').style.backgroundSize=(28*scale)+'px '+(28*scale)+'px';
   $('#zoom-value').textContent=Math.round(scale*100)+'%';
@@ -97,8 +111,12 @@ function updateGeometry() {
     const p=nodePosition(el.dataset.card);el.style.setProperty('--card-x',p[0]+'px');el.style.setProperty('--card-y',p[1]+'px');
     el.classList.toggle('is-selected',studio.selected.has(el.dataset.card));
   }
-  const links=studioLinks();for(const el of document.querySelectorAll('[data-edge]')) {
-    const link=links.find(l=>connectionKey(l)===el.dataset.edge);if(link)el.setAttribute('d',edgePath(link));
+  const links=new Map(studioLinks().map(link=>[connectionKey(link),link]));
+  for(const el of document.querySelectorAll('[data-edge]')) {
+    const link=links.get(el.dataset.edge);if(link){
+      el.setAttribute('d',edgePath(link));
+      el.classList.toggle('related',studio.selected.has(link.from)||studio.selected.has(link.to));
+    }
   }
   $('.group-layer').innerHTML=activeSpace().groups.map(groupMarkup).join('');
 }
@@ -183,6 +201,12 @@ async function selectNode(id,extend=false) {
   if(!await saveEditor())return;
   if(studio.connecting){await connectStudio(id);return}
   if(extend){if(studio.selected.has(id))studio.selected.delete(id);else studio.selected.add(id)}else studio.selected=new Set([id]);
+  if (!extend && studio.view.scale < .32 && $('.space-stage')) {
+    const [x,y]=nodePosition(id), bounds=$('.space-stage').getBoundingClientRect();
+    studio.view={x:bounds.width*.38-x-125,y:bounds.height/2-y-105,scale:1};
+    applyCamera();
+    persistCamera();
+  }
   studio.inspector=studio.selected.size===1;updateGeometry();drawInspector();
 }
 async function connectStudio(to) {
@@ -208,16 +232,17 @@ async function unlinkStudio(key) {
   });
 }
 function fitSpace() {
+  if (!$('.space-stage')) return;
   const nodes=spaceNodes();if(!nodes.length){studio.view={x:0,y:0,scale:1};applyCamera();return}
   const points=nodes.map(n=>nodePosition(n.id)),bounds=$('.space-stage').getBoundingClientRect();
   const minX=Math.min(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1]));
   const width=Math.max(...points.map(p=>p[0]))-minX+250,height=Math.max(...points.map(p=>p[1]))-minY+210;
-  const scale=Math.max(.15,Math.min(1,(bounds.width-180)/width,(bounds.height-300)/height));
-  studio.view={x:(bounds.width-width*scale)/2-minX*scale,y:150+(bounds.height-300-height*scale)/2-minY*scale,scale};applyCamera();persistCamera();
+  const scale=Math.min(1,Math.max(80,bounds.width-120)/width,Math.max(80,bounds.height-245)/height);
+  studio.view={x:(bounds.width-width*scale)/2-minX*scale,y:(bounds.height-height*scale)/2-minY*scale,scale};applyCamera();persistCamera();
 }
 function persistCamera() { activeSpace().camera={...studio.view};save().catch(report); }
 function zoomAt(factor,x,y) {
-  const old=studio.view,scale=Math.max(.15,Math.min(2.5,old.scale*factor));
+  const old=studio.view,scale=Math.max(Math.min(.025,old.scale),Math.min(2.5,old.scale*factor));
   studio.view={x:x-(x-old.x)*scale/old.scale,y:y-(y-old.y)*scale/old.scale,scale};applyCamera();
 }
 function showSpaces() {
