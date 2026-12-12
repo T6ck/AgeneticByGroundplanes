@@ -262,8 +262,16 @@ function lineAround(text, index) {
 }
 
 // ── the index ────────────────────────────────────────────────────────────
-export function buildIndex(files) {
-  const notes = new Map(), keys = new Map();
+// `attachments` are vault paths of files that are not notes (PDFs, text files, images).
+// A link with an extension that names one of them is a working link, as in Obsidian.
+export function buildIndex(files, {attachments = []} = {}) {
+  const notes = new Map(), keys = new Map(), others = new Map();
+  for (const rel of attachments) {
+    const full = String(rel).replace(/\\/g, '/').toLowerCase();
+    if (!others.has(full)) others.set(full, rel);
+    const base = full.slice(full.lastIndexOf('/') + 1);
+    if (!others.has(base)) others.set(base, rel);
+  }
   const remember = (key, id) => {
     if (!key) return;
     if (!keys.has(key)) keys.set(key, new Set());
@@ -288,7 +296,11 @@ export function buildIndex(files) {
   const resolve = (target) => {
     const exact = keys.get(nameKey(target));
     const found = exact && exact.size ? exact : keys.get(baseKey(target));
-    if (!found || !found.size) return {status: 'missing', ids: []};
+    if (!found || !found.size) {
+      const wanted = String(target || '').trim().replace(/\\/g, '/').toLowerCase();
+      const file = OTHER_EXTENSION.test(wanted) && !/\.(md|markdown)$/.test(wanted) && (others.get(wanted) || others.get(wanted.slice(wanted.lastIndexOf('/') + 1)));
+      return file ? {status: 'attachment', path: file, ids: []} : {status: 'missing', ids: []};
+    }
     if (found.size > 1) return {status: 'ambiguous', ids: [...found]};
     return {status: 'found', id: [...found][0], ids: [...found]};
   };
@@ -304,6 +316,8 @@ export function buildIndex(files) {
           if (!backlinks.has(result.id)) backlinks.set(result.id, []);
           backlinks.get(result.id).push({from: note.id, title: note.title, context, link});
         }
+      } else if (result.status === 'attachment') {
+        out.push({...link, to: null, attachment: result.path});
       } else if (result.status === 'ambiguous') {
         out.push({...link, to: null, ambiguous: result.ids});
         ambiguous.push({from: note.id, title: note.title, target: link.target, ids: result.ids, context});
@@ -378,17 +392,36 @@ export function linkFirstMention(text, title) {
 }
 
 // Rewrites links to a renamed note, keeping headings, aliases and embeds.
-export function renameLinks(text, oldTitle, newTitle) {
+// With the vault paths it also rewrites links written with their folder
+// ([[Folder/Old]]) and Markdown links ([text](Folder/Old.md)) to the new name.
+export function renameLinks(text, oldTitle, newTitle, {oldPath = '', newPath = ''} = {}) {
   text = String(text ?? '');
   const {offset, body} = splitFrontmatter(text);
   const oldKey = nameKey(oldTitle), oldBase = baseKey(oldTitle);
+  const oldFull = oldPath ? nameKey(oldPath) : '', newFull = newPath ? String(newPath).replace(NOTE_EXTENSION, '') : '';
   let count = 0, result = '', last = 0;
   for (const link of extractLinks(body)) {
-    if (link.kind !== 'wiki') continue;
-    const key = nameKey(link.target);
-    if (key !== oldKey && key !== oldBase) continue;
-    const anchor = link.heading ? '#' + link.heading : link.block ? '#^' + link.block : '';
-    const replacement = (link.embed ? '!' : '') + '[[' + newTitle + anchor + (link.alias ? '|' + link.alias : '') + ']]';
+    let replacement;
+    if (link.kind === 'markdown') {
+      if (!oldPath || !newPath) continue;
+      const target = nameKey(link.target);
+      if (target !== oldFull && !oldFull.endsWith('/' + target) && target.slice(target.lastIndexOf('/') + 1) !== oldBase) continue;
+      if (target.includes('/') && target !== oldFull && !oldFull.endsWith('/' + target)) continue;
+      const href = /\(([^)\s]+)/.exec(link.raw)[1];
+      const at = href.lastIndexOf('/') + 1, hash = href.indexOf('#');
+      const file = String(newPath).slice(String(newPath).lastIndexOf('/') + 1);
+      const encoded = /%20/.test(href) || !/ /.test(href) ? encodeURI(file) : file;
+      const next = href.slice(0, at) + encoded + (hash < 0 ? '' : href.slice(hash));
+      replacement = link.raw.replace('(' + href, '(' + next);
+    } else {
+      const key = nameKey(link.target);
+      const qualified = oldFull && key.includes('/') && key === oldFull;
+      if (key !== oldKey && key !== oldBase && !qualified) continue;
+      if (key.includes('/') && !qualified && key !== oldKey) continue;
+      const anchor = link.heading ? '#' + link.heading : link.block ? '#^' + link.block : '';
+      const name = qualified && newFull ? newFull : newTitle;
+      replacement = (link.embed ? '!' : '') + '[[' + name + anchor + (link.alias ? '|' + link.alias : '') + ']]';
+    }
     const start = offset + link.index;
     result += text.slice(last, start) + replacement;
     last = start + link.length;
@@ -452,8 +485,17 @@ export function searchNotes(index, query, {limit = 50} = {}) {
 // ── templates ────────────────────────────────────────────────────────────
 export function formatDate(date, pattern = 'YYYY-MM-DD') {
   const pad = (n) => String(n).padStart(2, '0');
-  const parts = {YYYY: String(date.getFullYear()), MM: pad(date.getMonth() + 1), DD: pad(date.getDate()), HH: pad(date.getHours()), mm: pad(date.getMinutes())};
-  return pattern.replace(/YYYY|MM|DD|HH|mm/g, token => parts[token]);
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // The moment.js tokens Obsidian's daily notes and templates use most.
+  const parts = {
+    YYYY: String(date.getFullYear()), YY: String(date.getFullYear()).slice(-2),
+    MMMM: months[date.getMonth()], MMM: months[date.getMonth()].slice(0, 3), MM: pad(date.getMonth() + 1), M: String(date.getMonth() + 1),
+    DD: pad(date.getDate()), D: String(date.getDate()), dddd: days[date.getDay()], ddd: days[date.getDay()].slice(0, 3),
+    HH: pad(date.getHours()), mm: pad(date.getMinutes()), ss: pad(date.getSeconds())
+  };
+  // [text] is literal, as in moment.js.
+  return pattern.replace(/\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|mm|ss/g, (token, literal) => literal ?? parts[token]);
 }
 
 export function applyTemplate(template, {title = '', date = new Date()} = {}) {

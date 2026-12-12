@@ -97,3 +97,30 @@ test('export writes Markdown into a new folder and skips files that already exis
   assert.equal(await fs.readFile(path.join(target, 'Kept.md'), 'utf8'), 'original');
   assert.equal(await fs.readFile(path.join(target, 'Folder', 'Note.md'), 'utf8'), 'n');
 });
+
+test('a save on the same timestamp is still refused when another editor changed the text', async () => {
+  const fsp = fs;
+  const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'vault-hash-'));
+  const state = await fsp.mkdtemp(path.join(os.tmpdir(), 'vault-state-'));
+  await fsp.writeFile(path.join(root, 'A.md'), 'one');
+  const vault = makeVault({directory: state, choose: async () => root});
+  await vault.choose();
+  const [read] = await vault.read(['A.md']);
+  const stat = await fsp.stat(path.join(root, 'A.md'));
+  await fsp.writeFile(path.join(root, 'A.md'), 'two');
+  await fsp.utimes(path.join(root, 'A.md'), stat.atime, stat.mtime);      // coarse clock: same time
+  const result = await vault.write({path: 'A.md', text: 'mine', expected: read.mtime, expectedHash: read.hash});
+  assert.equal(result.conflict, 'changed');
+  assert.equal(await fsp.readFile(path.join(root, 'A.md'), 'utf8'), 'two');
+});
+
+test('Obsidian settings are read, never trusted outside the vault', async () => {
+  const fsp = fs;
+  const {obsidianSettings} = require('../vault.cjs');
+  const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'vault-obs-'));
+  await fsp.mkdir(path.join(root, '.obsidian'));
+  await fsp.writeFile(path.join(root, '.obsidian', 'app.json'), JSON.stringify({newFileLocation: 'folder', newFileFolderPath: '09 Journal'}));
+  await fsp.writeFile(path.join(root, '.obsidian', 'templates.json'), JSON.stringify({folder: '../outside'}));
+  await fsp.writeFile(path.join(root, '.obsidian', 'daily-notes.json'), '{broken');
+  assert.deepEqual(await obsidianSettings(root), {newNotes: '09 Journal', templates: '', daily: {folder: '', template: '', format: ''}});
+});

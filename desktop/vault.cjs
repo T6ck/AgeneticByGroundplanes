@@ -40,7 +40,7 @@ async function insideReal(root, full) {
 }
 
 async function walk(root) {
-  const files = [], skipped = {large: 0, more: 0, hidden: 0};
+  const files = [], others = [], skipped = {large: 0, more: 0, hidden: 0};
   let attachments = 0;
   const queue = [''];
   while (queue.length) {
@@ -54,14 +54,49 @@ async function walk(root) {
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) { queue.push(rel); continue; }
       if (!entry.isFile()) continue;
-      if (!MARKDOWN.test(entry.name)) { attachments++; continue; }
+      // Other files stay where they are, but their paths are listed so a link such as
+      // [[Report.pdf]] resolves the way Obsidian resolves it instead of reading as broken.
+      if (!MARKDOWN.test(entry.name)) { attachments++; if (others.length < LIMITS.files) others.push(rel); continue; }
       if (files.length >= LIMITS.files) { skipped.more++; continue; }
       const stat = await fs.stat(path.join(root, rel));
       if (stat.size > LIMITS.bytes) { skipped.large++; continue; }
       files.push({path: rel, mtime: Math.round(stat.mtimeMs), size: stat.size});
     }
   }
-  return {files, attachments, skipped};
+  return {files, attachments, others, skipped};
+}
+
+const digest = (text) => crypto.createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 32);
+
+// The few Obsidian settings that decide where notes go, read from .obsidian and
+// never written. Anything that is not a plain folder inside the vault is ignored.
+async function obsidianSettings(root) {
+  const readJson = async (name) => {
+    try {
+      const full = path.join(root, '.obsidian', name);
+      const stat = await fs.stat(full);
+      if (!stat.isFile() || stat.size > 65536) return {};
+      const value = JSON.parse(await fs.readFile(full, 'utf8'));
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch { return {}; }
+  };
+  const folder = (value) => {
+    if (typeof value !== 'string') return '';
+    const clean = value.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+    if (!clean) return '';
+    try { relativeParts(clean); return clean; } catch { return ''; }
+  };
+  const file = (value) => {
+    const clean = folder(value);
+    return clean ? clean.replace(/\.md$/i, '') : '';
+  };
+  const [app, templates, daily] = await Promise.all([readJson('app.json'), readJson('templates.json'), readJson('daily-notes.json')]);
+  const format = typeof daily.format === 'string' && /^[YMDHhmsdoQWwE\-_. ]{1,40}$/.test(daily.format) ? daily.format : '';
+  return {
+    newNotes: app.newFileLocation === 'folder' ? folder(app.newFileFolderPath) : '',
+    templates: folder(templates.folder),
+    daily: {folder: folder(daily.folder), template: file(daily.template), format}
+  };
 }
 
 async function writeAtomic(full, text) {
@@ -115,11 +150,13 @@ function makeVault({directory, choose}) {
         if (!(await insideReal(base, full))) throw new Error('That path is outside the vault.');
         const stat = await fs.stat(full).catch(() => null);
         if (!stat || !stat.isFile() || stat.size > LIMITS.bytes) { out.push({path: rel, missing: true}); continue; }
-        out.push({path: rel, text: await fs.readFile(full, 'utf8'), mtime: Math.round(stat.mtimeMs)});
+        const text = await fs.readFile(full, 'utf8');
+        out.push({path: rel, text, mtime: Math.round(stat.mtimeMs), hash: digest(text)});
       }
       return out;
     },
-    async write({path: rel, text, expected, create}) {
+    async settings() { return obsidianSettings(await need()); },
+    async write({path: rel, text, expected, expectedHash, create}) {
       const base = await need();
       if (typeof text !== 'string' || Buffer.byteLength(text) > LIMITS.bytes) throw new Error('Notes in a vault can be up to 2 MB.');
       const full = vaultTarget(base, rel);
@@ -127,7 +164,10 @@ function makeVault({directory, choose}) {
       const stat = await fs.stat(full).catch(() => null);
       if (create && stat) return {conflict: 'exists'};
       if (!create && stat && Number.isFinite(expected) && Math.abs(Math.round(stat.mtimeMs) - expected) > 1) return {conflict: 'changed', mtime: Math.round(stat.mtimeMs)};
-      return {mtime: await writeAtomic(full, text)};
+      // exFAT and FAT drives keep coarse times, so a save by another editor can land on the
+      // same timestamp. The content hash from the last read catches that case too.
+      if (!create && stat && typeof expectedHash === 'string' && /^[0-9a-f]{32}$/.test(expectedHash) && stat.size <= LIMITS.bytes && digest(await fs.readFile(full, 'utf8')) !== expectedHash) return {conflict: 'changed', mtime: Math.round(stat.mtimeMs)};
+      return {mtime: await writeAtomic(full, text), hash: digest(text)};
     },
     async rename({from, to}) {
       const base = await need();
@@ -165,4 +205,4 @@ function makeVault({directory, choose}) {
   };
 }
 
-module.exports = {makeVault, vaultTarget, LIMITS};
+module.exports = {makeVault, vaultTarget, obsidianSettings, LIMITS};
