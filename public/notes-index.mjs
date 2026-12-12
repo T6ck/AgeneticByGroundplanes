@@ -321,7 +321,17 @@ export function buildIndex(files) {
     tagCounts.get(key).ids.push(note.id);
   }
   const tags = [...tagCounts.values()].sort((a, b) => b.ids.length - a.ids.length || a.tag.localeCompare(b.tag));
-  return {notes, backlinks, outgoing, unresolved, ambiguous, tags, resolve};
+  // Compare complete non-empty notes, including metadata. Never merge automatically.
+  const byContent = new Map();
+  for (const file of files || []) {
+    if (!notes.has(file.id) || file.vaultMissing) continue;
+    const key = file.text.replace(/\r\n/g, '\n').trim();
+    if (!key) continue;
+    if (!byContent.has(key)) byContent.set(key, []);
+    byContent.get(key).push(notes.get(file.id));
+  }
+  const duplicates = [...byContent.values()].filter(group => group.length > 1);
+  return {notes, backlinks, outgoing, unresolved, ambiguous, tags, resolve, duplicates};
 }
 
 export function orphans(index) {

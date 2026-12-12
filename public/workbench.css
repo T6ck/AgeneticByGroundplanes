@@ -930,3 +930,56 @@ html body dialog.setup-wizard .setup-uses button:focus-visible {
   .setup-wizard .setup-side .setup-brand-art { inline-size: 40px; margin: 0; }
   .setup-wizard .setup-themes { grid-template-columns: 1fr; }
 }
+
+/* Keep navigation and reading controls consistent across the workspace. */
+html body .reading-workspace :is(.notes-library,.reading-library) header h2 {
+  margin: 0; font: 600 20px/1.3 var(--font-sans); letter-spacing: -.4px;
+}
+html body .reading-workspace :is(.notes-list .notes-item,.reading-list button) {
+  border-radius: 8px !important; min-height: 34px; padding: 7px 10px !important;
+}
+html body .reading-workspace :is(.notes-list .notes-item,.reading-list button)[aria-current=true] {
+  background: color-mix(in srgb,var(--ax-accent) 13%,transparent) !important;
+  color: var(--ax-ink) !important;
+}
+.notes-workspace .notes-library .notes-list {
+  flex: 1 1 auto; min-height: 145px; overflow-y: auto; scrollbar-width: thin;
+}
+.notes-workspace .notes-list .notes-item { flex-shrink: 0; }
+.notes-workspace .notes-library > :not(.notes-list) { flex-shrink: 0; }
+.notes-workspace .notes-vault { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--ax-line); overflow-wrap: anywhere; }
+.notes-workspace .notes-hint summary { cursor: pointer; }
+.notes-workspace .notes-modes {
+  border-radius: 20px; background: var(--ax-raised); padding: 3px; gap: 1px; box-shadow: none;
+}
+html:not(#_) body .notes-workspace .notes-modes button {
+  border-radius: 18px !important; padding: 6px 11px !important; transition: background .16s ease;
+}
+html:not(#_) body .notes-workspace .notes-modes button[aria-checked=true] {
+  background: var(--ax-panel) !important; box-shadow: 0 1px 3px #0002 !important;
+}
+html body .research-desk .agent-steps .agent-step { border-radius: 14px; padding: 18px; gap: 10px; }
+html body .research-desk .agent-step .agent-value { font-size: 15px; font-weight: 600; color: var(--ax-ink); }
+html body .research-desk .agent-step .agent-note { font-size: 14px; line-height: 1.5; }
+html body .research-desk .desk-setup > summary { padding-block: 10px; font-weight: 600; }
+html body.mindspace #content .space-world.overview .mind-card[data-card] {
+  background: color-mix(in srgb,var(--ax-accent) 18%,var(--ax-panel)) !important;
+  z-index: 2; opacity: 1 !important; visibility: visible !important;
+  border: 8px solid color-mix(in srgb,var(--ax-accent) 64%,var(--ax-panel)) !important; box-shadow: none !important;
+  border-radius: 35px !important; min-height: 185px; transition: none !important;
+}
+html body.mindspace #content .space-world.overview .mind-card[data-card]:is(:hover,:focus-visible,.is-selected) {
+  background: var(--ax-accent) !important; border-color: var(--ax-ink) !important;
+}
+.space-world.overview .mind-card > * { visibility: hidden; }
+.space-stage:not(.canvas-overview):has(.dense-links) ~ .space-caption { display: none !important; }
+.space-world.dense-links.overview .connection-layer,
+.space-world.dense-links .connection-layer .edge:not(.related) { display: none !important; }
+.space-world.overview .mind-card { will-change: auto !important; }
+.space-world.overview .mind-card::after {
+  content: ''; position: absolute; left: 17%; top: 28%; width: 66%; height: 14px;
+  background: var(--ax-muted); box-shadow: 0 44px var(--ax-muted); opacity: .6;
+}
+@media (min-width: 980px) {
+  html body .space-footer > div { margin-right: 150px; }
+}

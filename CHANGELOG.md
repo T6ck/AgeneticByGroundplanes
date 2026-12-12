@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Review identical notes without deleting them. Repeated backlinks are grouped and folder refresh checks for intervening edits. Large generated canvases now fit the viewport and zoom into a selected card.
+
 - Returning users can answer the licence question in one compact dialog. Setup now uses readable choice rows, arrow-key selection and a smaller brand panel.
 
 - A workspace that cannot be opened no longer ends at an error. A recovery screen offers the automatic snapshots on this computer, an encrypted backup, or a fresh start that keeps every damaged record aside. A saved profile list that names a profile which is gone opens the next one that is there.

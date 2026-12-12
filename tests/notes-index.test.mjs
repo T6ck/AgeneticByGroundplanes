@@ -114,3 +114,16 @@ test('templates fill title, date and time, and history keeps a readable trail', 
   assert.deepEqual(long.map(v => v.text), ['v45', 'v46', 'v47', 'v48', 'v49']);
   assert.deepEqual(notes.diffLines('a\nb\nc', 'a\nc\nd').map(d => d.op + d.text), ['=a', '-b', '=c', '+d']);
 });
+
+test('duplicate review groups matching notes without losing paths, metadata or originals', () => {
+  const files = [
+    file('a','Plan.md','One\r\nTwo',{vaultPath:'A/Plan.md'}),
+    file('b','Copy.md','One\nTwo\n',{vaultPath:'B/Copy.md'}),
+    file('c','Other.md','---\nstatus: done\n---\nOne\nTwo'),
+    file('d','Removed.md','One\nTwo',{vaultMissing:true}),
+    file('e','Empty.md',''),file('f','Blank.md','  ')
+  ];
+  const index = notes.buildIndex(files);
+  assert.deepEqual(index.duplicates.map(group => group.map(n=>n.path)), [['A/Plan.md','B/Copy.md']]);
+  assert.equal(files[0].text,'One\r\nTwo');
+});
