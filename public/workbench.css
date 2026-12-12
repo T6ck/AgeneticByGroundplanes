@@ -872,3 +872,61 @@ html body #content .knowledge-svg.has-changes .knowledge-node:not(.change-new,.c
 html body #content .knowledge-svg.has-changes .knowledge-node.change-new :is(text,.node-tether){opacity:1!important}
 
 .knowledge-svg[data-label-lines="1"] .node-state-label{display:none}
+
+/* Setup choices need room for multiple lines, including at high display scaling. */
+dialog.setup-wizard.setup-single[open] {
+  display: block;
+  width: min(660px, calc(100vw - 32px));
+}
+.setup-wizard .setup-main { min-width: 0; padding: clamp(20px, 4vw, 36px); }
+.setup-wizard .setup-main h1 { margin: 10px 0 14px; font-size: clamp(26px, 3vw, 34px); }
+.setup-wizard .setup-main h1[tabindex="-1"]:focus { outline: none !important; }
+.setup-wizard .setup-side .setup-brand-art { inline-size: 52px; margin-bottom: 12px; }
+.setup-wizard .setup-side ol { margin: 24px 0 0; }
+.setup-wizard .setup-side li { padding: 10px 0; }
+.setup-wizard .setup-uses { grid-template-columns: 1fr; margin-top: 20px; gap: 8px; }
+html body dialog.setup-wizard .setup-uses button,
+html body dialog.setup-wizard .setup-themes button {
+  border-radius: 12px !important;
+  height: auto !important;
+  white-space: normal;
+  text-align: left;
+  min-width: 0;
+}
+html body dialog.setup-wizard .setup-uses button {
+  display: grid !important;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 13px 16px !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink);
+}
+.setup-wizard .setup-uses button::before {
+  content: "";
+  grid-row: 1 / 3;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+.setup-wizard .setup-uses button strong { font-size: 14px; }
+.setup-wizard .setup-uses button small { font-size: 13px; }
+html body dialog.setup-wizard .setup-uses button[aria-checked=true] {
+  background: color-mix(in srgb, var(--ink) 6%, var(--bg)) !important;
+  border-color: var(--ink) !important;
+  outline: none;
+}
+.setup-wizard .setup-uses button[aria-checked=true]::before { border: 5px solid var(--ink); }
+html body dialog.setup-wizard .setup-uses button:focus-visible {
+  outline: 2px solid var(--ink) !important;
+  outline-offset: 2px;
+}
+.setup-wizard .setup-main footer { margin-top: 22px; padding-top: 16px; flex-wrap: wrap; }
+.setup-wizard [data-setup-next] { margin-left: auto; }
+.setup-wizard #setup-error:empty { display: none; }
+@media (max-width: 650px) {
+  .setup-wizard .setup-side .setup-brand-art { inline-size: 40px; margin: 0; }
+  .setup-wizard .setup-themes { grid-template-columns: 1fr; }
+}

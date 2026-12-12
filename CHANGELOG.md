@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Returning users can answer the licence question in one compact dialog. Setup now uses readable choice rows, arrow-key selection and a smaller brand panel.
+
 - A workspace that cannot be opened no longer ends at an error. A recovery screen offers the automatic snapshots on this computer, an encrypted backup, or a fresh start that keeps every damaged record aside. A saved profile list that names a profile which is gone opens the next one that is there.
 - A full disk is said plainly: the change that did not fit is not saved, and everything saved before it is intact. A snapshot that cannot be finished leaves no partial file behind, and a damaged snapshot is refused with a sentence.
 - Large graphs draw faster: membership is checked with a set instead of a list, and above 1,500 records labels are placed once a frame, at most 400 of them, the most important first. Measured in Chromium on a 2-vCPU machine: 10,000 notes from about 28 s to 18–23 s (the rest is the browser’s own drawing, linear in the number of records).

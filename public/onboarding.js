@@ -3,7 +3,7 @@ const setupPages=['Welcome','How you use it','Your identity','Appearance','Local
 /* Version 2 added "How you use it". A setup finished on version 1 is asked that one question on the next launch, and
    nothing else; a setup in progress on version 1 keeps its place (its saved steps after Welcome move down by one). */
 const SETUP_VERSION=2,SETUP_LAST=6,SETUP_USE=1;
-const SETUP_USES=[['personal','Personal','My own learning, research and projects. Free.'],['educational','Education','Study or teaching, not paid work. Free.'],['commercial','Commercial','Work for a business, paid client work or a company deployment. Needs a commercial licence.']];
+const SETUP_USES=[['personal','Personal','Free for personal projects, research and learning.'],['educational','Education','Free for unpaid study and teaching.'],['commercial','Commercial','Paid licence for business or client work.']];
 let setupUse=null,setupOnlyUse=false,setupHw=null,setupVault=null;
 /* What this computer reports, read here and never sent. The browser engine gives a GPU name; it does not give
    graphics memory, so none is shown, and device memory is a rounded lower bound. */
@@ -44,7 +44,7 @@ function setupCopy(){switch(setupStep){
  default:return '<h1>Open your first source</h1><p>Your workspace is ready to explore. No research files have been published.</p><ol class="setup-tour"><li><strong>Open “Start here” or a document in the explorer.</strong> Read its content and inspect its actual connections.</li><li><strong>Add your own material.</strong> Import files or create a note; switch between Graph and Canvas to organize the same workspace.</li><li><strong>Connect a model and verify a small run.</strong> Check the output and run trace before assigning larger tasks.</li><li><strong>Share deliberately.</strong> Community opens separately with its own sign-in. Review an export before publishing it.</li></ol><p>Installed updates are checked automatically only in configured signed builds. They install when you close the app, not in the middle of research. Self-signed test builds need explicit Windows certificate trust.</p><label class="setup-check"><input id="setup-privacy" type="checkbox"> I understand that model downloads, configured external tools, and community actions can use the network.</label>';
 }}
 function setupUseCopy(){
- return '<h1>How will you use Agenetic?</h1><p>This decides only whether a licence applies. It is your declaration; nothing in your files is inspected to work it out, and you can change it in About › Personal and commercial use.</p><div class="setup-uses" role="radiogroup" aria-label="Use">'+SETUP_USES.map(([k,t,d])=>'<button type="button" role="radio" data-setup-use="'+k+'" aria-checked="'+(setupUse===k)+'"><strong>'+t+'</strong><small>'+d+'</small></button>').join('')+'</div>'+(setupUse==='commercial'?'<p class="policy-detail">One licence per commercial user: $24.99 USD a month for the first user, then $11 a month for each user after that, or yearly at $249.90 and $110. Plus applicable tax. Buy seats in Navigate › Team &amp; billing; you can finish setup first.</p><label class="setup-check"><input id="setup-licence" type="checkbox"> I understand commercial use needs a paid licence for each commercial user.</label>':'');
+ return '<h1>How will you use Agenetic?</h1><p>Choose the licence that fits your work. You can change this in About. Agenetic never scans your files to decide.</p><div class="setup-uses" role="radiogroup" aria-label="Use">'+SETUP_USES.map(([k,t,d])=>'<button type="button" role="radio" tabindex="'+((setupUse||SETUP_USES[0][0])===k?0:-1)+'" data-setup-use="'+k+'" aria-checked="'+(setupUse===k)+'"><strong>'+t+'</strong><small>'+d+'</small></button>').join('')+'</div>'+(setupUse==='commercial'?'<p class="policy-detail">One licence per commercial user: $24.99 USD a month for the first user, then $11 a month for each user after that, or yearly at $249.90 and $110. Plus applicable tax. Buy seats in Navigate › Team &amp; billing; you can finish setup first.</p><label class="setup-check"><input id="setup-licence" type="checkbox"> I understand commercial use needs a paid licence for each commercial user.</label>':'');
 }
 function setupHardwareLine(){
  const h=setupHardware();
@@ -52,7 +52,40 @@ function setupHardwareLine(){
  const fit=!h.mem||(!h.exact&&h.mem>=8)?' The desktop app shows the exact figure.':h.mem>=16?' Small and medium local models (up to about 8B parameters, quantized) are a reasonable start.':h.mem>=8?' Small local models (up to about 4B parameters, quantized) are a reasonable start.':' A local model may be slow here; a provider key or no model at all both work.';
  return 'This computer: '+mem+(h.gpu?'; graphics: '+esc(h.gpu):'')+'. Read on this device and not sent anywhere. Graphics memory cannot be read here.'+fit;
 }
-function drawSetup(focusSelector){setupDialog.innerHTML='<div class="setup-side">'+(window.ageneticDesktop?'<img class="setup-brand-art" src="agenetic-brand.webp" width="384" height="384" alt="">':'')+'<strong>Agenetic</strong><small>by Groundplanes</small><ol>'+setupPages.map((x,i)=>'<li '+(i===setupStep?'aria-current="step"':'')+'><span>'+String(i+1).padStart(2,'0')+'</span>'+x+'</li>').join('')+'</ol></div><div class="setup-main"><p class="section-kicker">SETUP / '+(setupStep+1)+' OF '+setupPages.length+'</p><section>'+setupCopy().replace('<h1>','<h1 tabindex="-1">')+'</section><p id="setup-error" role="alert"></p><footer><button type="button" data-setup-back '+(!setupStep?'disabled':'')+'>Back</button>'+(setupCanClose?'<button type="button" data-setup-close>Close guide</button>':'<span>Device setup</span>')+'<button type="button" class="primary" data-setup-next>'+(setupStep===SETUP_LAST?'Open my workspace':setupOnlyUse?'Save':'Continue')+'</button></footer></div>';setupDialog.querySelector(focusSelector||'h1').focus()}
+function drawSetup(focusSelector) {
+ const steps = setupPages.map((title, index) =>
+  '<li ' + (index === setupStep ? 'aria-current="step"' : '') + '><span>' +
+  String(index + 1).padStart(2, '0') + '</span>' + title + '</li>'
+ ).join('');
+ const brand = window.ageneticDesktop
+  ? '<img class="setup-brand-art" src="agenetic-brand.webp" width="384" height="384" alt="">' : '';
+ const side = setupOnlyUse ? '' : '<div class="setup-side">' + brand +
+  '<strong>Agenetic</strong><small>by Groundplanes</small><ol>' + steps + '</ol></div>';
+ const kicker = setupOnlyUse ? 'Agenetic' : 'Step ' + (setupStep + 1) + ' of ' + setupPages.length;
+ const back = setupStep && !setupOnlyUse ? '<button type="button" data-setup-back>Back</button>' : '';
+ const close = setupCanClose ? '<button type="button" data-setup-close>Close guide</button>' : '';
+ const action = setupOnlyUse ? 'Save' : setupStep === SETUP_LAST ? 'Open my workspace' : 'Continue';
+ setupDialog.className = setupOnlyUse ? 'setup-wizard setup-single' : 'setup-wizard';
+ setupDialog.innerHTML = side + '<div class="setup-main"><p class="section-kicker">' + kicker +
+  '</p><section>' + setupCopy().replace('<h1>', '<h1 tabindex="-1">') +
+  '</section><p id="setup-error" role="alert"></p><footer>' + back + close +
+  '<button type="button" class="primary" data-setup-next>' + action + '</button></footer></div>';
+ setupDialog.querySelector(focusSelector || 'h1').focus();
+}
+
+document.addEventListener('keydown', event => {
+ const choice = event.target.closest?.('[data-setup-use]');
+ if (!choice || !setupDialog?.contains(choice) || setupBusy) return;
+ const keys = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'Home', 'End'];
+ if (!keys.includes(event.key)) return;
+ event.preventDefault();
+ const options = Array.from(setupDialog.querySelectorAll('[data-setup-use]'));
+ const offset = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
+ let index = (options.indexOf(choice) + offset + options.length) % options.length;
+ if (event.key === 'Home') index = 0;
+ if (event.key === 'End') index = options.length - 1;
+ if (options[index] !== choice) options[index].click();
+});
 async function storeSetupStep(step,changes={}){
  const prefs=appearance(),previous=prefs.onboarding;
  prefs.onboarding={...previous,...changes,step};
