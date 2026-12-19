@@ -49,16 +49,16 @@ html body .v7s-week{width:clamp(200px,24cqw,270px);padding:12px;scrollbar-gutter
 html body .v7s-week li button{min-height:28px;line-height:1.4}
 html body .v7s-week li button:focus-visible{outline:2px solid var(--ax-accent);outline-offset:-2px}
 @container v7-stage (max-width:1050px){
-  html body .v7s-time{left:12px;right:12px;bottom:54px}
-  html body .v7s-areas{max-height:calc(100% - 172px)}
-  html body .v7s-week{max-height:calc(100% - 204px)}
+  html body .v7s-time{left:12px;right:12px;bottom:66px}
+  html body .v7s:has(.v7s-time) .v7s-areas{max-height:calc(100% - 192px)}
+  html body .v7s-week{max-height:calc(100% - 244px)}
 }
 @container v7-stage (max-width:760px){
   html body .v7s-bar{top:10px;right:10px;max-width:calc(100% - 20px)}
   html body .v7s-bar button{padding-inline:8px}
   html body .v7s-areas{display:none}
   html body .v7s-week{display:none}
-  html body .v7s-time{left:10px;right:10px;bottom:48px;padding:9px}
+  html body .v7s-time{left:10px;right:10px;bottom:66px;padding:9px}
   html body .v7s-when b{font-size:12px}
 }
 @media (max-width:900px){html body .v7s-time{left:10px;right:10px}}
@@ -77,6 +77,7 @@ html body .reading-workspace :is(.reading-list button,.notes-list .notes-item)[a
   background:var(--ax-selected)!important;box-shadow:inset 2px 0 0 var(--ax-accent)!important;
   color:var(--ax-ink)!important;
 }
+html body .reading-toolbar select{width:clamp(180px,26vw,340px);max-width:100%;min-width:0}
 html body .reading-pages{border-radius:var(--ax-surface-radius);border-color:var(--ax-rule);box-shadow:none}
 html body .reading-page{scrollbar-gutter:stable}
 html body .reading-page h1,html body .reading-empty h1{
@@ -112,6 +113,7 @@ html body .appearance-panel{border-radius:var(--ax-surface-radius);scrollbar-gut
 html body .appearance-panel button[aria-pressed=true]{outline:1px solid var(--ax-accent);outline-offset:-1px}
 html body dialog .output{font-family:var(--font-mono);font-variant-numeric:tabular-nums;scrollbar-gutter:stable}
 @media(max-width:760px){
+  html body .reading-toolbar select{width:min(100%,260px)}
   html body .reading-page{padding:18px}
   html body .reading-page h1{font-size:clamp(25px,6vw,34px)!important}
   html body .reading-workspace :is(.reading-toolbar,.reading-bar) button{min-height:36px}
