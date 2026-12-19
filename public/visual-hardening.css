@@ -1,0 +1,125 @@
+/* Agenetic × Groundplanes — visual hardening.
+   No new artwork, graph geometry, data, or theme presets. Palette values
+   are resolved by appearance.js; only UI framing, hierarchy and controls
+   live here. Keep the spatial renderer and Reading Room's paper intact. */
+html body{
+  --ax-control-radius:6px;
+  --ax-surface-radius:10px;
+  --ax-rule:color-mix(in srgb,var(--ax-line) 86%,var(--ax-ink));
+  --ax-selected:color-mix(in srgb,var(--ax-accent) 12%,var(--ax-panel));
+}
+html body :is(.family-header,.reading-bar,.desk-header) {
+  border-color:var(--ax-rule)!important;
+  box-shadow:0 6px 20px -17px color-mix(in srgb,var(--ax-ink) 25%,transparent)!important;
+}
+html body :is(.family-header,.reading-bar,.desk-header) .view-switch button{
+  min-height:34px;line-height:1.25;
+}
+html body :is(.family-header,.reading-bar,.desk-header) .view-switch button.active{
+  box-shadow:inset 0 0 0 1px var(--ax-rule)!important;
+  font-weight:600;
+}
+html body :is(.family-header,.reading-bar,.desk-header) :is(button,a):focus-visible{
+  outline:2px solid var(--ax-accent)!important;outline-offset:-2px!important;
+}
+html body .v7s{
+  container-name:v7-stage;container-type:inline-size;
+}
+html body .v7s-glass{
+  border-radius:var(--ax-surface-radius);
+  background:color-mix(in srgb,var(--ax-panel) 97%,transparent);
+  border:1px solid var(--ax-rule);
+  box-shadow:0 8px 28px -20px color-mix(in srgb,var(--ax-ink) 32%,transparent);
+}
+html body .v7s-areas{width:clamp(190px,22cqw,242px);padding:14px 10px;scrollbar-gutter:stable}
+html body .v7s-areas h3{font:600 11.5px/1.3 var(--font-sans,'Instrument Sans',sans-serif);text-transform:none;letter-spacing:0;color:var(--ax-muted)}
+html body .v7s-areas li button{min-height:30px;grid-template-columns:11px minmax(0,1fr) auto;border-radius:var(--ax-control-radius)}
+html body .v7s-areas li button b,.v7s .v7s-k,.v7s .v7s-when small{font-family:var(--font-mono,'IBM Plex Mono',monospace);font-variant-numeric:tabular-nums;color:var(--ax-muted)}
+html body .v7s-areas p,.v7s .v7s-week p{color:var(--ax-muted);line-height:1.5}
+html body .v7s-bar{max-width:calc(100% - 28px);flex-wrap:wrap;justify-content:flex-end}
+html body .v7s-bar button{min-height:34px;border-radius:var(--ax-control-radius);padding:0 11px}
+html body .v7s-bar button[aria-pressed=true],html body .v7s-bar button.active{
+  background:var(--ax-selected)!important;box-shadow:inset 0 0 0 1px var(--ax-accent);
+  color:var(--ax-ink)!important;
+}
+html body .v7s-time{grid-template-columns:auto minmax(0,1fr) auto;left:clamp(208px,24cqw,260px);right:clamp(248px,27cqw,300px);gap:6px 10px;padding:12px 14px}
+html body .v7s-time input{min-width:0}
+html body .v7s-hist{min-width:0;overflow:hidden}
+html body .v7s-week{width:clamp(200px,24cqw,270px);padding:12px;scrollbar-gutter:stable}
+html body .v7s-week li button{min-height:28px;line-height:1.4}
+html body .v7s-week li button:focus-visible{outline:2px solid var(--ax-accent);outline-offset:-2px}
+@container v7-stage (max-width:1050px){
+  html body .v7s-time{left:12px;right:12px;bottom:66px}
+  html body .v7s:has(.v7s-time) .v7s-areas{max-height:calc(100% - 192px)}
+  html body .v7s-week{max-height:calc(100% - 244px)}
+}
+@container v7-stage (max-width:760px){
+  html body .v7s-bar{top:10px;right:10px;max-width:calc(100% - 20px)}
+  html body .v7s-bar button{padding-inline:8px}
+  html body .v7s-areas{display:none}
+  html body .v7s-week{display:none}
+  html body .v7s-time{left:10px;right:10px;bottom:66px;padding:9px}
+  html body .v7s-when b{font-size:12px}
+}
+@media (max-width:900px){html body .v7s-time{left:10px;right:10px}}
+@media(prefers-reduced-transparency:reduce){
+  html body .v7s-glass{background:var(--ax-panel);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+/* Reading and notes share one document surface; use the established
+   Source Serif text face and the original local record content. */
+html body .reading-workspace :is(.reading-library,.notes-library,.notes-context){
+  scrollbar-gutter:stable;border-color:var(--ax-rule);
+}
+html body .reading-workspace :is(.reading-list button,.notes-list .notes-item){
+  border-radius:var(--ax-control-radius)!important;min-height:36px;
+}
+html body .reading-workspace :is(.reading-list button,.notes-list .notes-item)[aria-current=true]{
+  background:var(--ax-selected)!important;box-shadow:inset 2px 0 0 var(--ax-accent)!important;
+  color:var(--ax-ink)!important;
+}
+html body .reading-toolbar select{width:clamp(180px,26vw,340px);max-width:100%;min-width:0}
+html body .reading-pages{border-radius:var(--ax-surface-radius);border-color:var(--ax-rule);box-shadow:none}
+html body .reading-page{scrollbar-gutter:stable}
+html body .reading-page h1,html body .reading-empty h1{
+  font-family:'Source Serif 4',Georgia,serif!important;line-height:1.15;letter-spacing:-.025em;
+}
+html body .reading-page :is(.reading-text,.reading-evidence),html body .notes-workspace .notes-preview{overflow-wrap:anywhere}
+html body .notes-workspace :is(.notes-body,.notes-editor){min-width:0}
+html body .notes-workspace #notes-source{scrollbar-gutter:stable}
+html body .notes-workspace #notes-source:focus-visible{outline:2px solid var(--ax-accent)!important;outline-offset:-2px}
+html body .notes-context .notes-ref{min-width:0;overflow-wrap:anywhere}
+/* Research execution: stages connect in a continuous ledger, not a row of
+   floating decorative cards. The only coloured state comes from the task. */
+html body .research-desk .agent-steps{gap:1px;border:1px solid var(--ax-line);border-radius:var(--ax-surface-radius);overflow:hidden;background:var(--ax-line)}
+html body .research-desk .agent-steps .agent-step{
+  padding:14px;gap:9px;min-width:0;border:0;border-radius:0;box-shadow:none;
+  background:var(--ax-panel);backdrop-filter:none;-webkit-backdrop-filter:none;transform:none;
+}
+html body .research-desk .agent-step[data-done=true]{box-shadow:inset 0 2px 0 var(--ax-accent)}
+html body .research-desk .agent-step h3{white-space:normal;overflow:visible;text-overflow:clip}
+html body .research-desk .agent-step .agent-value{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+html body .research-desk .agent-step .agent-note{font-size:13px;line-height:1.55}
+html body .research-desk .agent-go{padding:14px;background:var(--ax-panel);min-width:0}
+html body .research-desk .agent-go button.primary{min-height:40px;border-radius:var(--ax-control-radius)!important}
+html body .research-desk .agent-editor{border-radius:var(--ax-surface-radius);background:var(--ax-panel);box-shadow:none}
+html body .research-desk .agent-choice label:focus-within{outline:2px solid var(--ax-accent);outline-offset:2px}
+html body .research-desk .agent-feed li{padding:8px 0;border-bottom:1px solid var(--ax-line);line-height:1.5}
+html body .research-desk .agent-feed time{font-variant-numeric:tabular-nums}
+/* Records, import and runtime screens share the same quiet edges. */
+html body .model-row{padding-block:15px;gap:16px}
+html body .model-row p{line-height:1.5}
+html body .model-row button{min-height:36px}
+html body .appearance-panel{border-radius:var(--ax-surface-radius);scrollbar-gutter:stable}
+html body .appearance-panel button[aria-pressed=true]{outline:1px solid var(--ax-accent);outline-offset:-1px}
+html body dialog .output{font-family:var(--font-mono);font-variant-numeric:tabular-nums;scrollbar-gutter:stable}
+@media(max-width:760px){
+  html body .reading-toolbar select{width:min(100%,260px)}
+  html body .reading-page{padding:18px}
+  html body .reading-page h1{font-size:clamp(25px,6vw,34px)!important}
+  html body .reading-workspace :is(.reading-toolbar,.reading-bar) button{min-height:36px}
+  html body .research-desk .agent-step .agent-note{display:block}
+}
+@media(prefers-reduced-motion:reduce){
+  html body .agent-step,html body .v7s-bar button{transition:none!important}
+  html body .agent-feed li{animation:none!important}
+}
