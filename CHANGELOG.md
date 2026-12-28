@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Every page now shares one flat header, one set of button shapes and one serif for reading text. The header fits from the smallest window size up, headings in Files read as headings, and Model Lab follows the chosen palette.
+- When a local model could not fit all of the chosen source text, the app says how much it read, and Run history keeps that figure. Before, the text was shortened without a word.
+- A damaged list of local models or MCP servers is kept beside the original as `.unreadable`. Before, the next save wrote over it.
+
 - Folder vaults behave more like Obsidian. Links to PDFs, text files and images in the vault work instead of reading as broken. New notes, templates and daily notes follow the vault's own Obsidian settings (new note folder, template folder, daily note folder, template and date format). Renaming a note also repairs links written with their folder and Markdown links. A note moved or renamed in another editor keeps its history instead of appearing twice. A save is refused when another editor changed the text, even on drives whose clocks are too coarse to show it.
 
 - Review identical notes without deleting them. Repeated backlinks are grouped and folder refresh checks for intervening edits. Large generated canvases now fit the viewport and zoom into a selected card.

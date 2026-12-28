@@ -1,0 +1,72 @@
+/* One system. Loaded last. The app was drawn in passes, and each left pages the next one missed: two
+   pages kept the old capsule header, some buttons were never given a shape, and reading text used a
+   face the app does not ship. Palettes, the graph, the canvas and the reading room are untouched. */
+
+/* ── one header on every page ── */
+html:not(#_) body .library-navigation,
+html:not(#_) body.mindspace #content .community-shell>header.family-header{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;width:auto!important;height:64px!important;min-height:64px!important;
+  margin:0!important;padding:0 20px!important;border:0!important;border-bottom:1px solid var(--ax-line)!important;border-radius:0!important;
+  background:var(--ax-panel)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:40}
+html:not(#_) body .library-navigation button{height:38px;padding:0 13px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--ax-ink)!important;font:13px var(--font-sans)!important;box-shadow:none!important}
+html:not(#_) body .library-navigation>div button:hover{background:var(--ax-raised)!important}
+html:not(#_) body .library-navigation>button strong{font:600 17px/1 var(--font-sans)}
+
+/* the five tabs, the workspace and the tools fit from 760px up; nothing sits on anything else */
+@media (max-width:1080px){
+  html:not(#_) body .workspace-header{gap:8px!important}
+  html:not(#_) body .workspace-header .view-switch[data-tabs] button .line-icon{display:none}
+  html:not(#_) body .workspace-header .view-switch[data-tabs] button{padding-left:10px!important;padding-right:10px!important}
+}
+@media (max-width:980px){
+  html:not(#_) body .workspace-header :is(.knowledge-brand,.reading-brand){width:auto!important;min-width:0!important;flex:none}
+  html:not(#_) body .workspace-header .reading-space{flex:0 1 auto;min-width:92px;max-width:150px}
+  html:not(#_) body .workspace-header .workspace-tail>button:not(.account-control){width:34px}
+  html:not(#_) body .workspace-header .knowledge-header-actions{display:none!important}
+}
+@media (min-width:761px) and (max-width:840px){
+  html:not(#_) body .workspace-header .view-switch[data-tabs] button{padding-left:7px!important;padding-right:7px!important}
+  html:not(#_) body .workspace-header .workspace-tail{gap:0}
+}
+/* the page is as wide as the window, whatever its columns would like */
+html:not(#_) body .reading-workspace{width:100%;max-width:100vw;min-width:0;grid-template-columns:minmax(0,1fr)}
+html:not(#_) body .reading-workspace>*{min-width:0}
+html:not(#_) body .reading-workspace :is(.reading-desk,.reading-pages,.reading-page,.reading-toolbar){min-width:0}
+html:not(#_) body .reading-desk{grid-template-columns:minmax(0,1fr)}
+@media (max-width:980px){
+  html:not(#_) body .notes-workspace .notes-head{gap:10px}
+  html:not(#_) body .notes-workspace .notes-title{font-size:22px!important}
+}
+
+/* ── text is read in the text face; Playfair stays on titles ── */
+html body .md,html body .reading-text{font-family:'Source Serif 4',Georgia,serif}
+html body .reading-text .rt-h{font-weight:500;font-size:1.14em}
+html body .reading-text .rt-m{color:var(--ax-muted);opacity:.6;font-weight:400}
+html body .reading-text button.reader-reference{font:inherit!important}
+
+/* ── every button looks like one ── */
+html:not(#_) body dialog form button:not([class]):not([type=button]),
+html:not(#_) body .community-heading button{
+  display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:36px;padding:0 16px!important;border:1px solid var(--ax-line)!important;border-radius:999px!important;
+  background:transparent!important;color:var(--ax-ink)!important;font:500 13px/1 var(--font-sans)!important;box-shadow:none!important;cursor:pointer}
+html:not(#_) body :is(dialog form button:not([class]):not([type=button]),.community-heading button):hover{background:var(--ax-raised)!important}
+html:not(#_) body .community-heading button[data-community-compose],
+html:not(#_) body #vault-backup button:not([class]){background:var(--ax-ink)!important;color:var(--ax-panel)!important;border-color:transparent!important}
+html:not(#_) body dialog input[type=file]{padding:8px;border-radius:8px}
+html:not(#_) body dialog input[type=file]::file-selector-button{height:30px;margin-right:12px;padding:0 14px;border:1px solid var(--ax-line);border-radius:999px;background:transparent;color:var(--ax-ink);font:500 12.5px/1 var(--font-sans);cursor:pointer}
+html:not(#_) body dialog form+form{margin-top:22px;padding-top:20px;border-top:1px solid var(--ax-line)}
+
+/* ── Community: one left edge ── */
+html:not(#_) body .community-main>*{max-width:760px;margin-left:0!important;margin-right:auto!important}
+html:not(#_) body .community-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:10px}
+html:not(#_) body .community-heading>div:last-child{display:flex;gap:8px;flex:none}
+html:not(#_) body .community-nav>button,html:not(#_) body .community-nav nav button{justify-content:flex-start!important;text-align:left}
+
+/* ── Model Lab: the hardware figures follow the palette (they were dark in every one) ── */
+html:not(#_) body .model-lab-overview{background:var(--ax-line);border-color:var(--ax-line)}
+html:not(#_) body .model-lab-overview>*{background:var(--ax-panel)!important;color:var(--ax-ink)!important}
+html:not(#_) body .model-lab-overview :is(strong,b){color:var(--ax-ink)!important}
+html:not(#_) body .model-lab-overview :is(small,span,p){color:var(--ax-muted)!important}
+/* its way back is in the header */
+html:not(#_) body.model-library-page .return-to-space>button[data-command=home]{display:none}
+@media (min-width:841px) and (max-width:980px){html:not(#_) body .workspace-header .reading-space{max-width:200px}}
