@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Every page now shares one flat header, one set of button shapes and one serif for reading text. The header fits from the smallest window size up, headings in Files read as headings, and Model Lab follows the chosen palette.
+- Every page now shares one flat header, one set of button shapes and one serif for reading text. The header fits from the smallest window size up, headings in Files read as headings, and Model Lab follows the chosen palette. Graph settings and Export stay in the header in windows under 1000 pixels, where they used to vanish.
 - When a local model could not fit all of the chosen source text, the app says how much it read, and Run history keeps that figure. Before, the text was shortened without a word.
 - A damaged list of local models or MCP servers is kept beside the original as `.unreadable`. Before, the next save wrote over it.
 
