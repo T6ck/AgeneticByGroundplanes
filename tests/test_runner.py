@@ -46,6 +46,12 @@ class RunnerBoundary(unittest.TestCase):
         self.assertEqual(status,400)
         self.assertIn('passages',body['error'])
 
+    def test_a_cut_context_is_reported(self):
+        p=dict(model='audit.gguf',role='Reviewer',instructions='Cite sources',task='Review',context='a'*9000)
+        status,body=self.request('/run','POST',payload=p)
+        self.assertEqual((status,body['context_total']),(200,9000));self.assertTrue(0<body['context_read']<9000)
+        p['context']='short'
+        self.assertNotIn('context_read',self.request('/run','POST',payload=p)[1])
     def test_success_uses_cli_output(self):
         p=dict(model='audit.gguf',role='Reviewer',instructions='Cite sources',task='Review',context='')
         self.assertEqual(self.request('/run','POST',payload=p),(200,{'output':'fixture response'}))

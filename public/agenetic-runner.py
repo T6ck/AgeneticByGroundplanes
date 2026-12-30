@@ -89,12 +89,34 @@ def log_event(root,*parts):
         with f.open('a',encoding='utf-8') as out:out.write(time.strftime('%Y-%m-%dT%H:%M:%S ')+' | '.join(str(p).replace(chr(10),' ')[:400] for p in parts)+chr(10))
     except OSError:pass
 
+def saved_list(file, pick):
+    """A list this program saved earlier. A file that is there and cannot be read is kept beside
+    itself as <name>.unreadable, because the next save would otherwise write over it."""
+    try:
+        text = file.read_text(encoding='utf-8')
+    except FileNotFoundError:
+        return []
+    except (OSError, UnicodeError):
+        text = None
+    try:
+        rows = pick(json.loads(text)) if text is not None else None
+    except (ValueError, AttributeError, TypeError):
+        rows = None
+    if isinstance(rows, list):
+        return [row for row in rows if isinstance(row, dict)]
+    try:
+        file.replace(file.with_suffix(file.suffix + '.unreadable'))
+    except OSError:
+        pass
+    log_event(file.parent, 'could not read', file.name, 'kept as .unreadable')
+    return []
+
+
 class ModelLibrary:
     def __init__(self, root):
         self.root=Path(root).expanduser().resolve();self.root.mkdir(parents=True,exist_ok=True)
         self.registry=self.root/'models.json';self.lock=threading.Lock();self.job={'state':'idle'}
-        try:self.models=json.loads(self.registry.read_text())
-        except (OSError,ValueError):self.models=[]
+        self.models=[m for m in saved_list(self.registry,lambda v:v) if all(isinstance(m.get(k),str) for k in ('id','name','path'))]
     @staticmethod
     def keyring_backend():
         import keyring
@@ -218,8 +240,7 @@ class Connections:
     PROVIDERS={'anthropic':['https://api.anthropic.com','Anthropic'],'openai':['https://api.openai.com','OpenAI']}
     def __init__(self, root):
         self.file=Path(root).parent/'connections.json';self.lock=threading.Lock()
-        try:self.servers=[s for s in json.loads(self.file.read_text(encoding='utf-8')).get('servers',[]) if isinstance(s,dict) and isinstance(s.get('endpoint'),str)]
-        except (OSError,ValueError,AttributeError):self.servers=[]
+        self.servers=[s for s in saved_list(self.file,lambda v:v.get('servers',[])) if all(isinstance(s.get(k),str) for k in ('id','name','endpoint'))]
     def save(self):
         tmp=self.file.with_suffix('.tmp');tmp.write_text(json.dumps({'servers':self.servers},indent=1),encoding='utf-8');tmp.replace(self.file)
     @staticmethod
@@ -667,7 +688,7 @@ def main():
                     "Cite filenames for claims grounded in excerpts.\n"
                     f"<reference_excerpts>\n{context}\n</reference_excerpts>"
                 )
-                with tempfile.TemporaryDirectory(prefix="neuron-ops-") as folder:
+                with tempfile.TemporaryDirectory(prefix="agenetic-") as folder:
                     source = Path(folder) / "prompt.txt"
                     source.write_text(prompt, encoding="utf-8")
                     options = [executable, '-m', str(run_model), '-f', str(source), '-st',
@@ -707,7 +728,11 @@ def main():
                 output = generated_text(output_text, prompt)
                 if not output:
                     return self.send_json(502, {'error': 'The model returned no generated text. Try a shorter prompt or a smaller supported model.'})
-                self.send_json(200, {'output': output[:20000]})
+                answer = {'output': output[:20000]}
+                if len(context) < len(values['context']):
+                    # part of the sources did not fit: the app says so beside the answer
+                    answer.update(context_read=len(context), context_total=len(values['context']))
+                self.send_json(200, answer)
             except subprocess.TimeoutExpired:
                 self.send_json(504, {'error': (
                     f'{profile.title()} stopped after {timeout} seconds. For faster results, choose a smaller GGUF.'

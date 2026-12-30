@@ -47,7 +47,11 @@ function readerPassageHtml(file,workspace=false) {
   html+=esc(file.text.slice(offset,match.index))+(tail?'<span class="reference-glue">'+button+esc(tail)+'</span>':button);
   offset=end+tail.length;
  }
- return html+esc(file.text.slice(offset));
+ html+=esc(file.text.slice(offset));
+ // A heading reads as one. Every character stays in the page, so a quoted passage still matches its source.
+ // In a script or a settings file the same mark is a comment.
+ if(!workspace||/\.(py|rb|sh|ps1|ya?ml|toml|ini|cfg|conf|env|log|txt|r)$/i.test(file.name))return html;
+ return html.replace(/^(#{1,6}[ \t]+)(\S.*)$/gm,'<span class="rt-h"><span class="rt-m">$1</span>$2</span>');
 }
 let readingNode='';
 const workbenchInspector=drawInspector;

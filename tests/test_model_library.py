@@ -42,4 +42,11 @@ class ModelLibraryTests(unittest.TestCase):
    p=pathlib.Path(folder)/'bad.gguf';p.write_bytes(b'nope');lib=runner.ModelLibrary(pathlib.Path(folder)/'lib')
    with self.assertRaises(ValueError):lib.register(p)
    self.assertEqual(lib.models,[])
+ def test_an_unreadable_list_is_kept_not_written_over(self):
+  with tempfile.TemporaryDirectory() as folder:
+   root=pathlib.Path(folder)/'lib';root.mkdir();(root/'models.json').write_text('[{"id":"a","na')
+   connections=root.parent/'connections.json';connections.write_text('{"servers":[{"id"')
+   self.assertEqual(runner.ModelLibrary(root).models,[]);self.assertEqual(runner.Connections(root).servers,[])
+   self.assertEqual((root/'models.json.unreadable').read_text(),'[{"id":"a","na')
+   self.assertEqual((root.parent/'connections.json.unreadable').read_text(),'{"servers":[{"id"')
 if __name__=='__main__':unittest.main()
